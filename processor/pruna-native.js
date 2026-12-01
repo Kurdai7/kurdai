@@ -43,8 +43,8 @@ export function createPrunaNativeClient(config={},fetcher=fetch) {
     const url=new URL(uploaded.urls?.get);if(url.origin!==origin||url.username||url.password||url.search||url.hash||!/^\/v1\/files\/[A-Za-z0-9_-]+$/.test(url.pathname))throw new Error('Untrusted uploaded file URL.');
     body.input.image=url.href;
    }
-   const data=await json(`${origin}/v1/predictions`,{method:'POST',headers:{Model:i.model,'Content-Type':'application/json'},body:JSON.stringify(body)});
-   return {model:i.model,id:id(data.id)};
+   const data=await json(`${origin}/v1/predictions`,{method:'POST',headers:{Model:input.model,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   return {model:input.model,id:id(data.id)};
   },
   async poll(task){
    if(!['p-video','p-video-2'].includes(task?.model))throw new Error('Invalid Pruna task model.');
