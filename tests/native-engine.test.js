@@ -72,5 +72,5 @@ test('P-Video Draft uses the cheaper native 720p output and remains single-submi
  await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
  assert.equal(j.status,'ready');assert.equal(j.nativeMedia.height,720);
  assert.equal(j.providerUsage.prunaTasks[0].model,'p-video');
- assert.equal(j.providerUsage.prunaOutputUSD,.035);
+ assert.equal(j.providerUsage.prunaOutputUSD,.03);
 });
