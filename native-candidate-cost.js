@@ -52,7 +52,7 @@ function quotePruna(input,costs) {
  const reviewed=videoDraft?'2026-12-01':PRUNA_PRICE_REVIEWED;
  const priceSource=videoDraft?'https://docs.api.pruna.ai/guides/models/p-video':'https://docs.api.pruna.ai/guides/models/p-video-2';
  const result={model,provider:'pruna',draft:true,outputSeconds:input.duration,segments,segmentSeconds:Math.min(20,input.duration),reviewed,nativeAudio:true,audio:true,audioQuote:{native:true,language:input.language},retailMarkupEUR:0,apiUSD:null,apiEUR:null,mediaEUR:null,fxEUR:null,vatEUR:null,totalEUR:null,canStart:false,
-  ownerReview:{soraniAccepted:true,apiVerified:!videoDraft,apiTransportVerified:!videoDraft,apiSpeechVerified:false,badiniVerified:false,...(!videoDraft?{observedMedia:{width:1280,height:704,duration:4.041667,audioPresent:true}}:{})},
+  ownerReview:{soraniAccepted:!videoDraft,apiVerified:!videoDraft,apiTransportVerified:!videoDraft,apiSpeechVerified:false,badiniVerified:false,...(!videoDraft?{observedMedia:{width:1280,height:704,duration:4.041667,audioPresent:true}}:{})},
   providerReference:{provider:'Pruna',resolution:nativeResolution,outputUSD:Number((input.duration*rate).toFixed(6)),audio:true,draft:true,invoiceVerified:false,appliesToPreparedAdapter:true,billedBy:'returned whole seconds'},
   segmentDurations:Array.from({length:segments},(_,i)=>Math.min(20,input.duration-i*20)),nativeResolution,resolutionLabel:`${width}×${height} (native)`,estimateSeconds,blockedReasons:[]};
  result.apiUSD=prunaOutputCost(estimateSeconds,model);
@@ -80,6 +80,6 @@ function quotePruna(input,costs) {
   Object.assign(result,{apiUSD,apiEUR,mediaEUR,fxEUR,vatEUR,totalEUR:Math.ceil((apiEUR+mediaEUR+fxEUR+vatEUR)*10000)/10000});
  }
  result.blockedReasons=missing;result.canStart=known&&missing.length===0;
- result.limitations=[...(input.language==='badini'?['کوالێتی بادینی هێشتا پەسەند نەکراوە؛ ئەنجامەکە پێویستی بە گوێگرتن هەیە.']:[]),'نرخەکە هەڵسەنگاندنە؛ یەک چرکە بۆ خەرجی ڕاوێژکراوی ماوە زیاد کراوە.',`${nativeResolution}ی ڕاستەقینە؛ گەورەکردنەوە نییە.`];
+ result.limitations=[...(videoDraft?['کوالێتی دەنگ و دروستی شێوەزاری سۆرانی/بادینی بۆ ئەم مۆدێلە هێشتا بە تاقیکردنەوە پشتڕاست نەکراوەتەوە.']:[]),...(input.language==='badini'?['کوالێتی بادینی هێشتا پەسەند نەکراوە؛ ئەنجامەکە پێویستی بە گوێگرتن هەیە.']:[]),'نرخەکە هەڵسەنگاندنە؛ یەک چرکە بۆ خەرجی ڕاوێژکراوی ماوە زیاد کراوە.',`${nativeResolution}ی ڕاستەقینە؛ گەورەکردنەوە نییە.`];
  return result;
 }
