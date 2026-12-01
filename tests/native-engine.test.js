@@ -56,3 +56,21 @@ test('Pruna preserves native 704p pixels and audio without upscaling',async t=>{
  await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},{client:{poll:async()=>({status:'completed',url:'https://api.pruna.ai/test'})},download:async(u,p)=>{const {mkdir}=await import('node:fs/promises');await mkdir(dir,{recursive:true});await writeFile(p,'original native audio and pixels');},inspect:async()=>({width:1280,height:704,duration:6.04,audioPresent:true}),normalize:async()=>{throw new Error('Do not upscale');}});
  assert.equal(j.status,'ready');assert.equal(await readFile(join(dir,'final.mp4'),'utf8'),'original native audio and pixels');assert.equal(j.nativeMedia.height,704);
 });
+
+
+test('P-Video Draft uses the cheaper native 720p output and remains single-submit',async t=>{
+ const root=await directory(t),dir=join(root,'p-video'),j=job();j.input.model='p-video';j.input.resolution='720p';
+ Object.assign(j.quote,{model:'p-video',provider:'pruna',draft:true,apiUSD:.035});
+ j.approvedTotalEUR=.1;j.quote.totalEUR=.1;
+ let submits=0;
+ const deps={client:{submit:async input=>{submits++;return {id:'p-video-task',model:input.model};},poll:async()=>({status:'completed',url:'https://api.pruna.ai/test'})},
+  download:async(u,p)=>{const {mkdir}=await import('node:fs/promises');await mkdir(dir,{recursive:true});await writeFile(p,'native draft clip');},
+  inspect:async()=>({width:1280,height:720,duration:6,audioPresent:true}),
+  normalize:async()=>{throw new Error('P-Video Draft must preserve native output');}};
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ assert.equal(submits,1);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ assert.equal(j.status,'ready');assert.equal(j.nativeMedia.height,720);
+ assert.equal(j.providerUsage.prunaTasks[0].model,'p-video');
+ assert.equal(j.providerUsage.prunaOutputUSD,.035);
+});
