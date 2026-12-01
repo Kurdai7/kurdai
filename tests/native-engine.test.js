@@ -46,8 +46,8 @@ test('Pruna native route uses its own explicit gate and reserves exactly one nat
  const make=()=>{const j=job();j.input.model='p-video-2';Object.assign(j.quote,{model:'p-video-2',provider:'pruna',draft:true});return j;};
  const deps={client:{submit:async input=>{submissions++;return {id:'pruna-task',model:input.model};},poll:async()=>({status:'IN_PROGRESS'})}};
  const blocked=make();await advanceNative(blocked,join(root,'blocked'),config,deps);assert.equal(submissions,0);assert.equal(blocked.status,'failed');
- const j=make();await advanceNative(j,join(root,'allowed'),{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);assert.equal(submissions,1);assert.equal(publicLongJob(j).totalSegments,1);
- await advanceNative(j,join(root,'allowed'),{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);assert.equal(submissions,1);
+ const j=make();await advanceNative(j,join(root,'allowed'),{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);assert.equal(submissions,1);assert.equal(publicLongJob(j).totalSegments,1);
+ await advanceNative(j,join(root,'allowed'),{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);assert.equal(submissions,1);
 });
 
 test('Pruna preserves native 704p pixels and audio without upscaling',async t=>{
