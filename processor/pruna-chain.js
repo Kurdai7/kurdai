@@ -38,9 +38,9 @@ export async function advancePrunaChain(job,directory,config,deps={}){
   if(!job.inflight){
    const age=Date.now()-Date.parse(job.approvedAt);
    if(config.PRUNA_NATIVE_ENABLED!=='true'||config.NATIVE_GENERATION_ENABLED!=='true'||config.NATIVE_BILLING_VERIFIED!=='true'||config.LONG_DURABLE_STORAGE!=='true')throw new Error('Disabled chain.');
-   if(q?.model!=='p-video-2'||q.provider!=='pruna'||q.draft!==true||q.canStart!==true||q.outputSeconds!==input.duration||!Number.isFinite(q.totalEUR)||q.totalEUR<=0||job.approvedTotalEUR!==q.totalEUR||!Number.isFinite(age)||age<0||age>86400000||!Number.isFinite(q.apiUSD)||q.apiUSD<=0)throw new Error('Current complete approval required.');
+   if(q?.model!==input.model||q.provider!=='pruna'||q.draft!==true||q.canStart!==true||q.outputSeconds!==input.duration||!Number.isFinite(q.totalEUR)||q.totalEUR<=0||job.approvedTotalEUR!==q.totalEUR||!Number.isFinite(age)||age<0||age>86400000||!Number.isFinite(q.apiUSD)||q.apiUSD<=0)throw new Error('Current complete approval required.');
    if(index>=parts.length)throw new Error('Saved chain needs reconciliation.');
-   const part=parts[index],cost=prunaOutputCost(part.seconds+1);
+   const part=parts[index],cost=prunaOutputCost(part.seconds+1,input.model);
    if(!Number.isFinite(job.reservedAPIUSD)||job.reservedAPIUSD<0||job.reservedAPIUSD+cost>q.apiUSD+.000001)throw new Error('Approved budget exceeded.');
    let image=index?null:input.image;
    if(index){const path=join(directory,'continuation.jpg');await (deps.lastFrame||lastFrame)(join(directory,`clip-${index-1}.mp4`),path);image='data:image/jpeg;base64,'+(await readFile(path)).toString('base64');}
@@ -48,7 +48,7 @@ export async function advancePrunaChain(job,directory,config,deps={}){
    const task=await client.submit({...input,duration:part.seconds,dialogueText:part.dialogueText,image,prompt:`${index?'Continue the exact final frame in the supplied image. Same faces, outfits, lighting and camera motion; no reset, recap or cut. ':''}${input.prompt}\nProgress the story, part ${index+1}/${parts.length}. Do not repeat earlier actions or dialogue.`},{silent:!part.dialogueText});
    job.inflight={...job.inflight,state:'polling',task};await persist();return;
   }
-  const pending=job.inflight;if(pending.kind!=='pruna-chain'||pending.index!==index||pending.seconds!==parts[index]?.seconds||pending.task?.model!=='p-video-2')throw new Error('Invalid saved task.');
+  const pending=job.inflight;if(pending.kind!=='pruna-chain'||pending.index!==index||pending.seconds!==parts[index]?.seconds||pending.task?.model!==input.model)throw new Error('Invalid saved task.');
   const result=await client.poll(pending.task);if(result.status!=='completed')return;
   const source=join(directory,`source-${index}.mp4`),clip=join(directory,`clip-${index}.mp4`);
   await (deps.download||client.download)(result.url,source);const info=await (deps.inspect||inspect)(source);
