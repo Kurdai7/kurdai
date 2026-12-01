@@ -55,7 +55,7 @@ select{line-height:1.6;min-height:48px}
     </svg>
     <div><div class="brand-name">Kurd<span>AI</span></div><div class="tagline">داهێنان بە زمانی کوردی</div></div>
   </div>
-  <div class="top-profile"><div class="top-avatar">DB</div><div><strong>Darin Barznji</strong><small>👑 ئەدمین</small></div><span class="top-bell">♧<i></i></span></div>
+  <div class="top-profile"><div class="top-avatar">K</div><div><strong>KurdAI</strong><small>خزمەتگوزاریی کوردی</small></div></div>
   <button type="button" id="languageToggle" class="top-locale" aria-label="Change website language"><span class="top-flag">🌐</span><span id="languageLabel">KU / EN</span></button>
   <nav class="studio-nav" aria-label="Main navigation"><a href="#studio">ستۆدیۆ</a><a href="#preview">پێشبینین</a><a href="#account">ئەکاونت</a></nav>
 <a class="chat-nav" href="/chat.html">💬 چاتی بەخۆڕایی</a>
@@ -75,7 +75,7 @@ select{line-height:1.6;min-height:48px}
   </section>
 
 <aside class="dashboard-sidebar" aria-label="KurdAI dashboard navigation">
-  <div class="sidebar-user"><div class="user-avatar">DB</div><div><strong>Darin Barznji</strong><small>ئەکاونتی KurdAI</small></div></div>
+  <div class="sidebar-user"><div class="user-avatar">K</div><div><strong>KurdAI</strong><small>بەخێربێیت</small></div></div>
   <nav class="sidebar-links">
     <a href="#home" class="side-link active"><span>⌂</span> ماڵەوە</a><a href="#studio" class="side-link"><span>▣</span> ستۆدیۆ</a>
     <a href="/image.html" class="side-link"><span>▧</span> وێنە دروستکردن</a><a href="/admin.html" class="side-link" id="adminStudioNav" hidden><span>▱</span> ستۆدیۆی ئەدمین</a>
@@ -89,16 +89,16 @@ select{line-height:1.6;min-height:48px}
 
   <section class="hero">
     <div class="eyebrow"><span class="sun">☀</span> KurdAI Public Beta</div>
-    <h1>بیرۆکەکەت بکە بە <em>ڤیدیۆ</em></h1>
-    <p>بەخێربێیت بۆ وەشانی گشتیی تاقیکردنەوەی KurdAI؛ هەژمار دروست بکە و ستۆدیۆ و ڕێکخستنەکانی ببینە.</p>
-    <a class="hero-cta" href="#studio">ستۆدیۆی ڤیدیۆ <span>▶</span></a>
+    <h1>داهێنان و داهێنانی <em>کوردی</em></h1>
+    <p>بەخێربێیت بۆ KurdAI؛ هەژمار دروست بکە و چات و خزمەتگوزارییە بەردەستەکانی بەکاربهێنە.</p>
+    <a class="hero-cta" href="/chat.html">دەستپێکردنی چات <span>▶</span></a>
     <p id="launchStatus" class="toast show" role="status">وەشانی Public Beta کراوەیە. هەژمار و ستۆدیۆ بەردەستن؛ بەڵام دروستکردنی ڤیدیۆی AI لەم وەشانەدا ناچالاکە. هیچ پارەیەک بۆ ڤیدیۆ وەرناگیرێت.</p>
 
   </section>
 
   <section class="dashboard-shortcuts" aria-label="KurdAI tools">
     <a class="shortcut shortcut-image" href="/image.html"><span>▧</span><strong>وێنە دروستکردن</strong></a>
-    <a class="shortcut shortcut-video" href="#studio"><span>▣</span><strong>دروستکردنی ڤیدیۆ</strong></a>
+    <a class="shortcut shortcut-video" href="#studio" hidden><span>▣</span><strong>ڤیدیۆ — لە تاقیکردنەوەدایە</strong></a>
     <a class="shortcut shortcut-extend" href="/admin.html" id="adminStudioShortcut" hidden><span>▤</span><strong>ستۆدیۆی ئەدمین</strong></a>
     <a class="shortcut shortcut-projects" href="#recentProjects"><span>▱</span><strong>پڕۆژەکانم</strong></a>
   </section>
@@ -183,7 +183,7 @@ select{line-height:1.6;min-height:48px}
       <div class="preview-footer"><span class="status"><span class="dot"></span><span id="previewStatus">ڤیدیۆی AI هێشتا پشتڕاست نەکراوەتەوە</span></span><span id="previewDuration">٨ چرکە</span></div>
     </div>
   </section>
-  <section id="fibPaymentPanel" class="panel account-panel" aria-labelledby="fibPaymentTitle">
+  <section id="fibPaymentPanel" class="panel account-panel" aria-labelledby="fibPaymentTitle" hidden>
     <h2 id="fibPaymentTitle">Pay with FIB</h2>
     <p class="sub">پارەدان بە ئەپی First Iraqi Bank (FIB) بە دیناری عێراقی. دوگمەکە تا وەرگرتنی ڕێگەپێدان و کلیلی فەرمی API ناچالاکە؛ هیچ پارەیەک وەرناگیرێت.</p>
     <div class="account-actions">
@@ -193,7 +193,7 @@ select{line-height:1.6;min-height:48px}
   </section>
   <section id="billingPanel" class="panel account-panel" aria-labelledby="billingTitle" hidden="">
     <h2 id="billingTitle">کرییدیتی کڕدراو · Stripe (EUR)</h2>
-    <p class="sub">🇪🇺 پارەدانی کڕیارانی ئەوروپا بە Stripe و یۆرۆ. هەژماری S-Bank بۆ وەرگرتنی پارە لە Stripe تۆمار کراوە؛ پارەدان تەنها کاتێک چالاک دەبێت کە Stripe Live، نرخنامە و پشکنینەکانی KurdAI پەسەند کرابن. زیادکردنی هەژماری بانکێکی تر پێویست نییە.</p>
+    <p class="sub">پارەدان و کڕینی کرێدیت لە وەشانی ئێستادا ناچالاکە. هیچ پارەیەک وەرناگیرێت.</p>
     <p id="billingBalance" class="sub"></p>
     <div id="billingPacks" class="account-actions"></div>
     <p id="billingMessage" role="status" aria-live="polite"></p>
