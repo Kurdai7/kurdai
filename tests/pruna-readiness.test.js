@@ -16,7 +16,8 @@ test('public readiness reports the selected Pruna route without authorizing spen
  t.after(async()=>{await new Promise(resolve=>processor.server.close(resolve));await processor.close();await rm(root,{recursive:true,force:true});});
  const url=`http://127.0.0.1:${processor.server.address().port}/readiness`;
  const first=await(await fetch(url)).json();
- assert.equal(first.selectedVideoModel,'p-video-2');
+ assert.equal(first.selectedVideoModel,'p-video');
+ assert.equal(first.prunaSetup.videoDraftVerified,false);
  assert.equal(first.prunaSetup.apiKeyPresent,true);
  assert.equal(first.prunaVideoReady,false);
  assert.ok(first.prunaSetup.pendingSetup.includes('api_spending_disabled'));
