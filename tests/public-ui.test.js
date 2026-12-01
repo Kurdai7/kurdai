@@ -62,3 +62,16 @@ test('public model selector exposes Pruna controls without enabling the legacy p
  assert.equal(calls.filter(c=>c.options?.method==='POST').length,0);
  dom.window.close();
 });
+
+
+test('private admin entry points are absent from public navigation and excluded from crawlers',()=>{
+ const index=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ const admin=readFileSync(new URL('../public/admin.html',import.meta.url),'utf8');
+ const video=readFileSync(new URL('../public/admin-video.html',import.meta.url),'utf8');
+ const robots=readFileSync(new URL('../public/robots.txt',import.meta.url),'utf8');
+ assert.doesNotMatch(index,/href=["']\\/admin(?:-video)?(?:\\.html)?["']/i);
+ assert.match(admin,/<meta name="robots" content="noindex,nofollow,noarchive">/i);
+ assert.match(video,/<meta name="robots" content="noindex,nofollow,noarchive">/i);
+ assert.match(robots,/Disallow: \\/admin/i);
+ assert.match(robots,/Disallow: \\/admin-video\\.html/i);
+});
