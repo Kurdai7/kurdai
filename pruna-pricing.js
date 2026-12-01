@@ -1,5 +1,5 @@
-// Reviewed against https://docs.api.pruna.ai/guides/models/p-video-2 on 2026-10-21.
-// Applies only to our fixed 720p, draft=true transport. Provider invoices win.
+// Official Draft rates: P-Video $0.005/s (reviewed 2026-12-01); P-Video 2 $0.015/s (reviewed 2026-10-21).
+// Sources: https://docs.api.pruna.ai/guides/models/p-video and /guides/models/p-video-2. Provider invoices win.
 export const PRUNA_DRAFT_USD_PER_SECOND=0.015;
 export const PRUNA_VIDEO_DRAFT_USD_PER_SECOND=0.005;
 export const PRUNA_PRICE_REVIEWED='2026-10-21';
