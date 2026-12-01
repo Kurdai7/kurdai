@@ -12,7 +12,7 @@ export function validateNativeCandidate(body,{internalPrompt=false}={}) {
  if(!Number.isInteger(body.duration)||body.duration<3||body.duration>maxSeconds)throw new Error(`Choose 3–${maxSeconds} seconds.`);
  if(!['sorani','badini'].includes(body.language))throw new Error('Choose Sorani or Badini separately.');
  let image=null;
- if(body.model==='p-video-2'&&body.image){
+ if(['p-video','p-video-2'].includes(body.model)&&body.image){
   if(typeof body.image!=='string'||body.image.length>5600000||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(body.image))throw new Error('Use an uploaded PNG/JPEG up to 4 MiB.');
   const bytes=atob(body.image.split(',')[1]);if(bytes.length>4194304||!(body.image.startsWith('data:image/png;')?bytes.startsWith('\x89PNG\r\n\x1a\n'):bytes.startsWith('\xff\xd8\xff')))throw new Error('Image content does not match type.');
   image=body.image;
