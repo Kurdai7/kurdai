@@ -28,7 +28,7 @@ export async function advanceNative(job,directory,config,dependencies={}) {
   const client=dependencies.client||(pruna?createPrunaNativeClient({apiKey:config.PRUNA_API_KEY,enabled:config.NATIVE_GENERATION_ENABLED==='true'&&config.PRUNA_NATIVE_ENABLED==='true'}):createNativeCandidateClient({apiKey:config.FAL_KEY,enabled:config.NATIVE_GENERATION_ENABLED==='true'}));
   if(!job.inflight){
    const q=job.quote,age=Date.now()-Date.parse(job.approvedAt);
-   if(pruna && (config.PRUNA_NATIVE_ENABLED!=='true'||q?.provider!=='pruna'||q?.draft!==true))throw new Error('Pruna activation and Draft quote are required.');
+   if(pruna && (config.PRUNA_NATIVE_ENABLED!=='true'||(input.model==='p-video'&&config.PRUNA_VIDEO_DRAFT_VERIFIED!=='true')||q?.provider!=='pruna'||q?.draft!==true))throw new Error('Pruna activation and Draft quote are required.');
    if(config.NATIVE_GENERATION_ENABLED!=='true'||config.NATIVE_BILLING_VERIFIED!=='true'||config.LONG_DURABLE_STORAGE!=='true')throw new Error('Candidate configuration is disabled.');
    if(!NATIVE_CANDIDATE_MODELS.includes(q?.model)||q.model!==input.model||q.canStart!==true||q.provider!==(pruna?'pruna':'fal')||q.outputSeconds!==input.duration||!Number.isFinite(q.apiUSD)||q.apiUSD<=0||!Number.isFinite(q.totalEUR)||q.totalEUR<=0)throw new Error('A route-specific complete quote is required.');
    if(!Number.isFinite(age)||age<0||age>86400000||job.approvedTotalEUR!==q.totalEUR||(job.reservedAPIUSD||0)!==0)throw new Error('Current approval and an unused reservation are required.');
