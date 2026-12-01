@@ -85,3 +85,20 @@ test('P-Video 2 accepts a validated PNG/JPEG reference image without enabling pa
  assert.throws(()=>longInput({...base,model:'p-video-2',resolution:'704p',image:'data:image/png;base64,ZmFrZQ=='}),/content does not match type/);
  assert.throws(()=>longInput({...base,model:'p-video-2',resolution:'704p',image:'data:image/gif;base64,R0lGODlh'}),/PNG\/JPEG/);
 });
+
+
+test('P-Video Draft is the lower-cost 720p Pruna option and stays blocked until explicitly verified',()=>{
+ const input=longInput({...base,model:'p-video',resolution:'720p',duration:70});
+ const quote=quoteLong(input,{});
+ assert.equal(quote.model,'p-video');assert.equal(quote.apiUSD,.37);
+ assert.equal(quote.providerReference.outputUSD,.35);
+ assert.equal(quote.providerReference.draft,true);
+ assert.equal(quote.nativeResolution,'720p');
+ assert.equal(quote.canStart,false);
+ assert.match(quote.blockedReasons.join(' '),/P-Video Draft/);
+ const costs={prunaEnabled:true,prunaConfigured:true,prunaBillingVerified:true,prunaVideoDraftVerified:true,durableStorage:true,usdPerEUR:1.1,mediaEUR:.01,fxPercent:2,vatPercent:0};
+ const verified=quoteLong(input,costs);
+ assert.equal(verified.canStart,true);assert.equal(verified.apiUSD,.37);
+ assert.equal(verified.providerReference.outputUSD,.35);
+ assert.throws(()=>longInput({...base,model:'p-video',duration:71}),/3–70/);
+});
