@@ -46,14 +46,14 @@ test('Pruna native route uses its own explicit gate and reserves exactly one nat
  const make=()=>{const j=job();j.input.model='p-video-2';Object.assign(j.quote,{model:'p-video-2',provider:'pruna',draft:true});return j;};
  const deps={client:{submit:async input=>{submissions++;return {id:'pruna-task',model:input.model};},poll:async()=>({status:'IN_PROGRESS'})}};
  const blocked=make();await advanceNative(blocked,join(root,'blocked'),config,deps);assert.equal(submissions,0);assert.equal(blocked.status,'failed');
- const j=make();await advanceNative(j,join(root,'allowed'),{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);assert.equal(submissions,1);assert.equal(publicLongJob(j).totalSegments,1);
- await advanceNative(j,join(root,'allowed'),{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);assert.equal(submissions,1);
+ const j=make();await advanceNative(j,join(root,'allowed'),{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);assert.equal(submissions,1);assert.equal(publicLongJob(j).totalSegments,1);
+ await advanceNative(j,join(root,'allowed'),{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);assert.equal(submissions,1);
 });
 
 test('Pruna preserves native 704p pixels and audio without upscaling',async t=>{
  const root=await directory(t),dir=join(root,'native704'),j=job();j.input.model='p-video-2';j.input.resolution='704p';
  Object.assign(j.quote,{model:'p-video-2',provider:'pruna',draft:true});j.inflight={kind:'native',state:'polling',task:{id:'native-task',model:'p-video-2'}};
- await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},{client:{poll:async()=>({status:'completed',url:'https://api.pruna.ai/test'})},download:async(u,p)=>{const {mkdir}=await import('node:fs/promises');await mkdir(dir,{recursive:true});await writeFile(p,'original native audio and pixels');},inspect:async()=>({width:1280,height:704,duration:6.04,audioPresent:true}),normalize:async()=>{throw new Error('Do not upscale');}});
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},{client:{poll:async()=>({status:'completed',url:'https://api.pruna.ai/test'})},download:async(u,p)=>{const {mkdir}=await import('node:fs/promises');await mkdir(dir,{recursive:true});await writeFile(p,'original native audio and pixels');},inspect:async()=>({width:1280,height:704,duration:6.04,audioPresent:true}),normalize:async()=>{throw new Error('Do not upscale');}});
  assert.equal(j.status,'ready');assert.equal(await readFile(join(dir,'final.mp4'),'utf8'),'original native audio and pixels');assert.equal(j.nativeMedia.height,704);
 });
 
@@ -67,9 +67,9 @@ test('P-Video Draft uses the cheaper native 720p output and remains single-submi
   download:async(u,p)=>{const {mkdir}=await import('node:fs/promises');await mkdir(dir,{recursive:true});await writeFile(p,'native draft clip');},
   inspect:async()=>({width:1280,height:720,duration:6,audioPresent:true}),
   normalize:async()=>{throw new Error('P-Video Draft must preserve native output');}};
- await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);
  assert.equal(submits,1);
- await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);
  assert.equal(j.status,'ready');assert.equal(j.nativeMedia.height,720);
  assert.equal(j.providerUsage.prunaTasks[0].model,'p-video');
  assert.equal(j.providerUsage.prunaOutputUSD,.03);
@@ -94,10 +94,10 @@ test('P-Video Draft continues a 25-second owner video in two durable 720p segmen
   lastFrame:async(s,p)=>writeFile(p,'frame'),
   assemble:async(d,count,seconds)=>writeFile(join(d,'final.mp4'),'assembled '+count+' '+seconds)
  };
- await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
- await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
- await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
- await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true',PRUNA_VIDEO_DRAFT_VERIFIED:'true'},deps);
  assert.equal(submits,2);assert.equal(j.status,'ready');assert.equal(j.completedSegments,2);
  assert.equal(j.reservedAPIUSD,.135);assert.equal(j.nativeMedia.width,1280);
  assert.equal(await readFile(join(dir,'final.mp4'),'utf8'),'assembled 2 25');
