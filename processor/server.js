@@ -164,7 +164,7 @@ export async function createProcessor(config, dependencies = {}) {
     && Number.isFinite(Date.parse(`${config.LONG_PRICING_REVIEW_VALID_UNTIL}T23:59:59Z`))
     && new Date(`${config.LONG_PRICING_REVIEW_VALID_UNTIL}T23:59:59Z`).toISOString().slice(0,10)===config.LONG_PRICING_REVIEW_VALID_UNTIL
     && pricingDate() <= config.LONG_PRICING_REVIEW_VALID_UNTIL;
-  const costs = input => ({ prunaEnabled:config.PRUNA_NATIVE_ENABLED==='true'&&config.NATIVE_GENERATION_ENABLED==='true',prunaConfigured:!!config.PRUNA_API_KEY,prunaBillingVerified:config.NATIVE_BILLING_VERIFIED==='true',usdPerEUR:config.LONG_USD_PER_EUR,mediaEUR: config.LONG_MEDIA_EUR, fxPercent: config.LONG_FX_PERCENT,
+  const costs = input => ({ prunaEnabled:config.PRUNA_NATIVE_ENABLED==='true'&&config.NATIVE_GENERATION_ENABLED==='true',prunaConfigured:!!config.PRUNA_API_KEY,prunaBillingVerified:config.NATIVE_BILLING_VERIFIED==='true',prunaVideoDraftVerified:config.PRUNA_VIDEO_DRAFT_VERIFIED==='true',usdPerEUR:config.LONG_USD_PER_EUR,mediaEUR: config.LONG_MEDIA_EUR, fxPercent: config.LONG_FX_PERCENT,
     vatPercent: config.LONG_VAT_PERCENT,
     omniInputTokensPerSegment: config.OMNI_INPUT_TOKENS_PER_SEGMENT,
     omniTextTokensPerSegment: config.OMNI_TEXT_TOKENS_PER_SEGMENT,
