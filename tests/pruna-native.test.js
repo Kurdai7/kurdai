@@ -42,3 +42,16 @@ test('Pruna initial frame upload precedes one paid generation and validates file
  await client.submit({...input,image:png});assert.equal(seen.length,2);assert.ok(seen[0].options.body instanceof FormData);const body=JSON.parse(seen[1].options.body);assert.equal(body.input.image,'https://api.pruna.ai/v1/files/frame1');assert.equal(body.input.save_audio,true);
  const bad=createPrunaNativeClient({enabled:true,apiKey:'private'},async()=>Response.json({urls:{get:'https://attacker.example/file'}}));await assert.rejects(bad.submit({...input,image:png}),/Untrusted/);
 });
+
+
+test('P-Video Draft uses the official p-video model header and native audio settings',async()=>{
+ const draft={...input,model:'p-video',resolution:'720p',duration:20};
+ const body=prunaNativeRequest(draft).input;
+ assert.equal(body.resolution,'720p');assert.equal(body.draft,true);assert.equal(body.save_audio,true);
+ let submitted;
+ const client=createPrunaNativeClient({apiKey:'private',enabled:true},async(url,options)=>{
+  submitted={url,options};return Response.json({id:'draft-task'});
+ });
+ const task=await client.submit(draft);
+ assert.equal(task.model,'p-video');assert.equal(submitted.options.headers.Model,'p-video');
+});
