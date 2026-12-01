@@ -211,7 +211,7 @@ export async function createProcessor(config, dependencies = {}) {
       if (req.method === 'GET' && publicPath === '/readiness') {
         // Public diagnostic exposes no keys, billing details, owner IDs or file paths.
         const flags=configurationStatus(config);
-        const pruna=quoteLong({model:'p-video-2',duration:5,language:'sorani',resolution:'704p',aspectRatio:'16:9'},costs());
+        const pruna=quoteLong({model:'p-video',duration:5,language:'sorani',resolution:'720p',aspectRatio:'16:9'},costs());
         const prunaPending=[
           ...pruna.blockedReasons,
           ...(!flags.apiSpendingEnabled?['api_spending_disabled']:[])
@@ -219,12 +219,12 @@ export async function createProcessor(config, dependencies = {}) {
         return send(res,{
           processorOnline:true,
           readinessVersion:2,
-          selectedVideoModel:'p-video-2',
+          selectedVideoModel:'p-video',
           prunaVideoReady:pruna.canStart && flags.apiSpendingEnabled,
           prunaSetup:{
             apiKeyPresent:!!config.PRUNA_API_KEY,
             generationEnabled:config.PRUNA_NATIVE_ENABLED==='true' && config.NATIVE_GENERATION_ENABLED==='true',
-            billingVerified:config.NATIVE_BILLING_VERIFIED==='true',
+            billingVerified:config.NATIVE_BILLING_VERIFIED==='true',videoDraftVerified:config.PRUNA_VIDEO_DRAFT_VERIFIED==='true',
             missingCostSettings:['LONG_USD_PER_EUR','LONG_MEDIA_EUR','LONG_FX_PERCENT','LONG_VAT_PERCENT'].filter(key=>config[key]===undefined || String(config[key]).trim()===''),
             pendingSetup:prunaPending
           },
