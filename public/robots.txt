@@ -2,3 +2,10 @@ User-agent: *
 Allow: /
 
 Sitemap: https://kurdai.net/sitemap.xml
+
+# Private owner pages must not be indexed.
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /admin.js
+Disallow: /admin-video.html
+Disallow: /admin-video.js
