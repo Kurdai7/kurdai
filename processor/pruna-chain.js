@@ -37,7 +37,7 @@ export async function advancePrunaChain(job,directory,config,deps={}){
   const client=deps.client||createPrunaNativeClient({apiKey:config.PRUNA_API_KEY,enabled:true});
   if(!job.inflight){
    const age=Date.now()-Date.parse(job.approvedAt);
-   if(config.PRUNA_NATIVE_ENABLED!=='true'||config.NATIVE_GENERATION_ENABLED!=='true'||config.NATIVE_BILLING_VERIFIED!=='true'||config.LONG_DURABLE_STORAGE!=='true')throw new Error('Disabled chain.');
+   if(config.PRUNA_NATIVE_ENABLED!=='true'||(input.model==='p-video'&&config.PRUNA_VIDEO_DRAFT_VERIFIED!=='true')||config.NATIVE_GENERATION_ENABLED!=='true'||config.NATIVE_BILLING_VERIFIED!=='true'||config.LONG_DURABLE_STORAGE!=='true')throw new Error('Disabled chain.');
    if(q?.model!==input.model||q.provider!=='pruna'||q.draft!==true||q.canStart!==true||q.outputSeconds!==input.duration||!Number.isFinite(q.totalEUR)||q.totalEUR<=0||job.approvedTotalEUR!==q.totalEUR||!Number.isFinite(age)||age<0||age>86400000||!Number.isFinite(q.apiUSD)||q.apiUSD<=0)throw new Error('Current complete approval required.');
    if(index>=parts.length)throw new Error('Saved chain needs reconciliation.');
    const part=parts[index],cost=prunaOutputCost(part.seconds+1,input.model);
