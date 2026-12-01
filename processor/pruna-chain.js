@@ -32,7 +32,7 @@ export async function advancePrunaChain(job,directory,config,deps={}){
  if(job.status!=='running')return;const persist=()=>save(job,directory);
  try{
   const input=validateNativeCandidate(job.input),parts=prunaSegments(input),index=job.completedSegments||0,q=job.quote;
-  if(input.model!=='p-video-2'||input.duration<=20||input.resolution!=='704p')throw new Error('Invalid chain.');
+  if(!['p-video','p-video-2'].includes(input.model)||input.duration<=20||input.resolution!==(input.model==='p-video'?'720p':'704p'))throw new Error('Invalid chain.');
   if(job.inflight?.state==='submitting')throw new Error('Uncertain saved submission.');
   const client=deps.client||createPrunaNativeClient({apiKey:config.PRUNA_API_KEY,enabled:true});
   if(!job.inflight){
@@ -52,8 +52,8 @@ export async function advancePrunaChain(job,directory,config,deps={}){
   const result=await client.poll(pending.task);if(result.status!=='completed')return;
   const source=join(directory,`source-${index}.mp4`),clip=join(directory,`clip-${index}.mp4`);
   await (deps.download||client.download)(result.url,source);const info=await (deps.inspect||inspect)(source);
-  recordPrunaUsage(job,pending.task.id,info.duration);await persist();
-  const expected=input.aspectRatio==='16:9'?[1280,704]:[704,1280];
+  recordPrunaUsage(job,pending.task.id,info.duration,input.model);await persist();
+  const height=input.model==='p-video-2'?704:720;const expected=input.aspectRatio==='16:9'?[1280,height]:[height,1280];
   if(info.width!==expected[0]||info.height!==expected[1]||!info.audioPresent||!Number.isFinite(info.duration)||Math.abs(info.duration-pending.seconds)>.15)throw new Error('Native media mismatch.');
   await (deps.trim||trimPrunaClip)(source,clip,pending.seconds);
   job.nativeClips=[...(job.nativeClips||[]),{taskId:pending.task.id,...info}];job.completedSegments=index+1;job.inflight=null;
