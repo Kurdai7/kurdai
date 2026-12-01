@@ -46,7 +46,7 @@ export function quoteNativeCandidate(input, costs={}) {
 
 function quotePruna(input,costs) {
  const model=input.model,videoDraft=model==='p-video';
- const rate=videoDraft?.005:.015;
+ const rate=videoDraft ? 0.005 : 0.015;
  const segments=Math.ceil(input.duration/20),estimateSeconds=input.duration+segments;
  const nativeResolution=videoDraft?'720p':'704p',width=1280,height=videoDraft?720:704;
  const reviewed=videoDraft?'2026-12-01':PRUNA_PRICE_REVIEWED;
