@@ -1,5 +1,5 @@
 import {KURDISH_WARDROBE} from './kurdish-wardrobe.js';
-// Native P-Video 2 transport. The caller reserves durably before the sole POST.
+// Native Pruna P-Video transports. The caller reserves durably before the sole POST.
 import {writeFile} from 'node:fs/promises';
 import {validateNativeCandidate} from '../native-candidate-cost.js';
 const origin='https://api.pruna.ai';
