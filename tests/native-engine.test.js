@@ -74,3 +74,31 @@ test('P-Video Draft uses the cheaper native 720p output and remains single-submi
  assert.equal(j.providerUsage.prunaTasks[0].model,'p-video');
  assert.equal(j.providerUsage.prunaOutputUSD,.03);
 });
+
+
+test('P-Video Draft continues a 25-second owner video in two durable 720p segments',async t=>{
+ const root=await directory(t),dir=join(root,'p-video-chain'),j=job();
+ j.input.model='p-video';j.input.duration=25;j.input.resolution='720p';
+ Object.assign(j.quote,{model:'p-video',provider:'pruna',draft:true,canStart:true,outputSeconds:25,apiUSD:.135,totalEUR:.2});
+ j.approvedTotalEUR=.2;
+ let submits=0;
+ const {mkdir}=await import('node:fs/promises');
+ const deps={
+  client:{
+   submit:async input=>({model:input.model,id:'draft-'+(++submits)}),
+   poll:async task=>({status:'completed',url:'https://api.pruna.ai/'+task.id})
+  },
+  download:async(u,p)=>{await mkdir(dir,{recursive:true});await writeFile(p,'source');},
+  inspect:async p=>({width:1280,height:720,duration:p.includes('source-0')?20:p.includes('source-1')?5:25,audioPresent:true}),
+  trim:async(s,p)=>writeFile(p,'clip'),
+  lastFrame:async(s,p)=>writeFile(p,'frame'),
+  assemble:async(d,count,seconds)=>writeFile(join(d,'final.mp4'),'assembled '+count+' '+seconds)
+ };
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ await advanceNative(j,dir,{...config,PRUNA_NATIVE_ENABLED:'true'},deps);
+ assert.equal(submits,2);assert.equal(j.status,'ready');assert.equal(j.completedSegments,2);
+ assert.equal(j.reservedAPIUSD,.135);assert.equal(j.nativeMedia.width,1280);
+ assert.equal(await readFile(join(dir,'final.mp4'),'utf8'),'assembled 2 25');
+});
