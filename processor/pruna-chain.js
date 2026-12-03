@@ -32,15 +32,15 @@ export async function advancePrunaChain(job,directory,config,deps={}){
  if(job.status!=='running')return;const persist=()=>save(job,directory);
  try{
   const input=validateNativeCandidate(job.input),parts=prunaSegments(input),index=job.completedSegments||0,q=job.quote;
-  if(input.model!=='p-video-2'||input.duration<=20||input.resolution!=='704p')throw new Error('Invalid chain.');
+  if(!['p-video','p-video-2'].includes(input.model)||input.duration<=20||input.resolution!==(input.model==='p-video'?'720p':'704p'))throw new Error('Invalid chain.');
   if(job.inflight?.state==='submitting')throw new Error('Uncertain saved submission.');
   const client=deps.client||createPrunaNativeClient({apiKey:config.PRUNA_API_KEY,enabled:true});
   if(!job.inflight){
    const age=Date.now()-Date.parse(job.approvedAt);
-   if(config.PRUNA_NATIVE_ENABLED!=='true'||config.NATIVE_GENERATION_ENABLED!=='true'||config.NATIVE_BILLING_VERIFIED!=='true'||config.LONG_DURABLE_STORAGE!=='true')throw new Error('Disabled chain.');
-   if(q?.model!=='p-video-2'||q.provider!=='pruna'||q.draft!==true||q.canStart!==true||q.outputSeconds!==input.duration||!Number.isFinite(q.totalEUR)||q.totalEUR<=0||job.approvedTotalEUR!==q.totalEUR||!Number.isFinite(age)||age<0||age>86400000||!Number.isFinite(q.apiUSD)||q.apiUSD<=0)throw new Error('Current complete approval required.');
+   if(config.PRUNA_NATIVE_ENABLED!=='true'||(input.model==='p-video'&&config.PRUNA_VIDEO_DRAFT_VERIFIED!=='true')||config.NATIVE_GENERATION_ENABLED!=='true'||config.NATIVE_BILLING_VERIFIED!=='true'||config.LONG_DURABLE_STORAGE!=='true')throw new Error('Disabled chain.');
+   if(q?.model!==input.model||q.provider!=='pruna'||q.draft!==true||q.canStart!==true||q.outputSeconds!==input.duration||!Number.isFinite(q.totalEUR)||q.totalEUR<=0||job.approvedTotalEUR!==q.totalEUR||!Number.isFinite(age)||age<0||age>86400000||!Number.isFinite(q.apiUSD)||q.apiUSD<=0)throw new Error('Current complete approval required.');
    if(index>=parts.length)throw new Error('Saved chain needs reconciliation.');
-   const part=parts[index],cost=prunaOutputCost(part.seconds+1);
+   const part=parts[index],cost=prunaOutputCost(part.seconds+1,input.model);
    if(!Number.isFinite(job.reservedAPIUSD)||job.reservedAPIUSD<0||job.reservedAPIUSD+cost>q.apiUSD+.000001)throw new Error('Approved budget exceeded.');
    let image=index?null:input.image;
    if(index){const path=join(directory,'continuation.jpg');await (deps.lastFrame||lastFrame)(join(directory,`clip-${index-1}.mp4`),path);image='data:image/jpeg;base64,'+(await readFile(path)).toString('base64');}
@@ -48,12 +48,12 @@ export async function advancePrunaChain(job,directory,config,deps={}){
    const task=await client.submit({...input,duration:part.seconds,dialogueText:part.dialogueText,image,prompt:`${index?'Continue the exact final frame in the supplied image. Same faces, outfits, lighting and camera motion; no reset, recap or cut. ':''}${input.prompt}\nProgress the story, part ${index+1}/${parts.length}. Do not repeat earlier actions or dialogue.`},{silent:!part.dialogueText});
    job.inflight={...job.inflight,state:'polling',task};await persist();return;
   }
-  const pending=job.inflight;if(pending.kind!=='pruna-chain'||pending.index!==index||pending.seconds!==parts[index]?.seconds||pending.task?.model!=='p-video-2')throw new Error('Invalid saved task.');
+  const pending=job.inflight;if(pending.kind!=='pruna-chain'||pending.index!==index||pending.seconds!==parts[index]?.seconds||pending.task?.model!==input.model)throw new Error('Invalid saved task.');
   const result=await client.poll(pending.task);if(result.status!=='completed')return;
   const source=join(directory,`source-${index}.mp4`),clip=join(directory,`clip-${index}.mp4`);
   await (deps.download||client.download)(result.url,source);const info=await (deps.inspect||inspect)(source);
-  recordPrunaUsage(job,pending.task.id,info.duration);await persist();
-  const expected=input.aspectRatio==='16:9'?[1280,704]:[704,1280];
+  recordPrunaUsage(job,pending.task.id,info.duration,input.model);await persist();
+  const height=input.model==='p-video-2'?704:720;const expected=input.aspectRatio==='16:9'?[1280,height]:[height,1280];
   if(info.width!==expected[0]||info.height!==expected[1]||!info.audioPresent||!Number.isFinite(info.duration)||Math.abs(info.duration-pending.seconds)>.15)throw new Error('Native media mismatch.');
   await (deps.trim||trimPrunaClip)(source,clip,pending.seconds);
   job.nativeClips=[...(job.nativeClips||[]),{taskId:pending.task.id,...info}];job.completedSegments=index+1;job.inflight=null;
