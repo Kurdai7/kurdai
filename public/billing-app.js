@@ -39,7 +39,7 @@
    Object.assign(c,await api('capabilities',c));
    if(!active(c))return;
    if(!c.configured || !c.accountId){
-    panel.hidden=false;
+    panel.hidden=true;
     $('billingBalance').textContent=ku('🇪🇺 پارەدان بە یۆرۆ لە ڕێگەی Stripe. هەژماری بانکی فینلەندی بۆ وەرگرتنی پارە تۆمار کراوە.','🇪🇺 EUR payments via Stripe. A Finnish payout bank account has been registered.');
     $('billingMessage').textContent=ku('پارەدانی ڕاستەقینە هێشتا چالاک نییە. هیچ پارەیەک وەرناگیرێت.','Live checkout is not enabled yet. No payment will be taken.');
     $('billingRefresh').disabled=true;
