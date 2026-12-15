@@ -136,7 +136,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         bottomBar = {
             NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
                 NavigationBarItem(selected = page == "home", onClick = { page = "home" }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("سەرەتا") })
-                NavigationBarItem(selected = page == "chat", onClick = { page = "chat" }, icon = { Icon(Icons.AutoMirrored.Filled.Chat, null) }, label = { Text("چات") })
+                NavigationBarItem(selected = page == "chat", onClick = { page = "chat" }, icon = { Icon(Icons.Filled.Chat, null) }, label = { Text("چات") })
                 NavigationBarItem(selected = page == "image", onClick = { page = "image" }, icon = { Icon(Icons.Default.AutoAwesome, null) }, label = { Text("وێنە") })
                 NavigationBarItem(selected = page == "account", onClick = { page = "account" }, icon = { Icon(Icons.Default.Person, null) }, label = { Text("هەژمار") })
             }
@@ -155,7 +155,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                         Text("هەموو لە یەک شوێن", fontSize = 11.sp, color = Muted)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ToolCard("چاتی زیرەک", "پرسیار و وەرگێڕان", Icons.AutoMirrored.Filled.Chat, Color(0xFFEAF2ED), Modifier.weight(1f)) { page = "chat" }
+                        ToolCard("چاتی زیرەک", "پرسیار و وەرگێڕان", Icons.Filled.Chat, Color(0xFFEAF2ED), Modifier.weight(1f)) { page = "chat" }
                         ToolCard("دروستکردنی وێنە", "بیرۆکە بکە بە وێنە", Icons.Default.AutoAwesome, Color(0xFFFFF5DD), Modifier.weight(1f)) { page = "image" }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -241,7 +241,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                     busy = false
                                 }
                             }, enabled = !busy && chatInput.isNotBlank(), modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
-                                Icon(Icons.AutoMirrored.Filled.Send, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "چاوەڕێ بکە..." else "ناردنی پرسیار")
+                                Icon(Icons.Filled.Send, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "چاوەڕێ بکە..." else "ناردنی پرسیار")
                             }
                         }
                     }
@@ -304,7 +304,7 @@ private fun HomeHero(account: String, onAccount: () -> Unit) {
                     Spacer(Modifier.width(8.dp))
                     Text(account, color = Color.White, fontSize = 11.sp, maxLines = 1)
                     Spacer(Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(16.dp))
                 }
             }
             Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Gold))
