@@ -71,11 +71,11 @@ class MainActivity : Activity() {
         setContentView(webView)
         if (savedInstanceState == null) webView.loadUrl(homeUrl) else webView.restoreState(savedInstanceState)
 
-        onBackPressedDispatcher.addCallback(this, object : android.window.OnBackInvokedCallback {
-            override fun onBackInvoked() {
-                if (webView.canGoBack()) webView.goBack() else finish()
-            }
-        })
+    }
+
+    @Deprecated("Deprecated in Android API")
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
 
     @Deprecated("Deprecated in Android API")
