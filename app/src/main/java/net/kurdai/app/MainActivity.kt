@@ -1,6 +1,9 @@
 package net.kurdai.app
 
 import android.os.Bundle
+import android.content.ContentValues
+import android.provider.MediaStore
+import android.os.Build
 import android.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -94,6 +97,14 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var password by remember { mutableStateOf("") }
     var account by remember { mutableStateOf("هەژمارەکەت") }
     var accountMessage by remember { mutableStateOf("") }
+    var registerMode by remember { mutableStateOf(false) }
+    var chatMode by remember { mutableStateOf("chat") }
+    var chatLanguage by remember { mutableStateOf("auto") }
+    var targetLanguage by remember { mutableStateOf("sorani") }
+    val chatMessages = remember { mutableStateListOf<Pair<String, String>>() }
+    var imageQuotaStatus by remember { mutableStateOf("پشکنینی بەردەستبوونی وێنە...") }
+    var imageEnabled by remember { mutableStateOf(false) }
+    var imageRemaining by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var chatInput by remember { mutableStateOf("") }
     var chatAnswer by remember { mutableStateOf("") }
@@ -113,8 +124,12 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 val me = api("/api/me", token = token)
                 account = me.optString("email").ifBlank { "هەژماری KurdAI" } +
                     " · کرێدیتی ئەمڕۆ: " + me.optInt("dailyCredits")
-            } catch (e: Exception) { account = e.message ?: "هەژمار بەردەست نییە" }
-        } else account = "بۆ چوونەژوورەوە کرتە لێرە بکە"
+                val quota = api("/api/image", token = token)
+                imageEnabled = quota.optBoolean("enabled", false)
+                imageRemaining = quota.optInt("remaining", 0)
+                imageQuotaStatus = if (imageEnabled) "٢ وێنەی بەخۆڕایی بۆ هەر ٥ کاتژمێر. ماوە: $imageRemaining" else "دروستکردنی وێنە لە سێرڤەرەوە هێشتا چالاک نەکراوە."
+            } catch (e: Exception) { account = e.message ?: "هەژمار بەردەست نییە"; imageEnabled = false; imageQuotaStatus = e.message ?: "نەتوانرا دۆخی وێنە بپشکنرێت." }
+        } else { account = "بۆ چوونەژوورەوە کرتە لێرە بکە"; imageEnabled = false; imageQuotaStatus = "بۆ بینینی کرێدیتی وێنە بچۆ ژوورەوە." }
     }
 
     Scaffold(
@@ -201,24 +216,34 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             }
                             if (token == null) {
                                 OutlinedTextField(email, { email = it }, label = { Text("ئیمەیڵ") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true, shape = RoundedCornerShape(13.dp))
-                                OutlinedTextField(password, { password = it }, label = { Text("وشەی نهێنی") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true, shape = RoundedCornerShape(13.dp))
+                                OutlinedTextField(password, { password = it }, label = { Text(if (registerMode) "وشەی نهێنی (لانیکەم ١٢ پیت)" else "وشەی نهێنی") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true, shape = RoundedCornerShape(13.dp))
                                 Button(
                                     onClick = {
                                         scope.launch {
                                             busy = true; accountMessage = ""
                                             try {
-                                                val data = api("/api/login", JSONObject().put("email", email.trim()).put("password", password))
-                                                val newToken = data.optString("token")
-                                                if (newToken.isBlank()) throw IOException("توکنی چوونەژوورەوە وەرنەگیرا.")
-                                                token = newToken; saveToken(newToken); password = ""; accountMessage = "بە سەرکەوتوویی چوویتەژوورەوە."
+                                                if (registerMode) {
+                                                    val result = api("/api/register", JSONObject().put("email", email.trim()).put("password", password))
+                                                    accountMessage = result.optString("message", "ئیمەیڵەکەت بپشکنە و لینکی پشتڕاستکردنەوە بکەرەوە.")
+                                                    registerMode = false
+                                                } else {
+                                                    val data = api("/api/login", JSONObject().put("email", email.trim()).put("password", password))
+                                                    val newToken = data.optString("token")
+                                                    if (newToken.isBlank()) throw IOException("توکنی چوونەژوورەوە وەرنەگیرا.")
+                                                    token = newToken; saveToken(newToken); password = ""; accountMessage = "بە سەرکەوتوویی چوویتەژوورەوە."
+                                                }
                                             } catch (e: Exception) { accountMessage = e.message ?: "هەڵەیەک ڕوویدا." }
                                             busy = false
                                         }
-                                    }, enabled = !busy && email.isNotBlank() && password.isNotBlank(),
+                                    }, enabled = !busy && email.isNotBlank() && password.isNotBlank() && (!registerMode || password.length >= 12),
                                     modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp)
-                                ) { Text(if (busy) "چاوەڕێ بکە..." else "چوونەژوورەوە") }
-                                Text("ئەکاونتت نییە؟ لە KurdAI.net ئەکاونت دروست بکە.", fontSize = 12.sp, color = Muted)
+                                ) { Text(if (busy) "چاوەڕێ بکە..." else if (registerMode) "دروستکردنی هەژمار" else "چوونەژوورەوە") }
+                                TextButton(onClick = { registerMode = !registerMode; accountMessage = "" }) {
+                                    Text(if (registerMode) "هەژماری هەیە؟ بچۆ ژوورەوە" else "هەژمارت نییە؟ هەژمار دروست بکە")
+                                }
+                                Text("هەژماری نوێ پێویستی بە پشتڕاستکردنەوەی ئیمەیڵ هەیە. ئەگەر هەژمارت پێشتر لە وێبسایت دروست کردووە، تەنها بچۆ ژوورەوە.", fontSize = 12.sp, color = Muted)
                             } else {
+                                Text("دۆخی وێنە: $imageQuotaStatus", color = Muted, fontSize = 12.sp)
                                 OutlinedButton(onClick = {
                                     val old = token
                                     token = null; clearToken(); account = "چوویتە دەرەوە"
@@ -230,29 +255,68 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                 }
                 "chat" -> {
-                    SectionTitle("چاتی KurdAI", "پرسیارەکەت بە کوردی یان هەر زمانێک بنووسە")
+                    SectionTitle("چاتی KurdAI", "چات و وەرگێڕان وەک وێبسایت")
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedTextField(chatInput, { chatInput = it }, label = { Text("نامەکەت لێرە بنووسە...") }, modifier = Modifier.fillMaxWidth(), minLines = 4, shape = RoundedCornerShape(14.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = chatMode == "chat", onClick = { chatMode = "chat" }, label = { Text("چات") })
+                                FilterChip(selected = chatMode == "translate", onClick = { chatMode = "translate" }, label = { Text("وەرگێڕان") })
+                                Spacer(Modifier.weight(1f))
+                                TextButton(onClick = { chatMessages.clear(); chatAnswer = "" }) { Text("چاتی نوێ") }
+                            }
+                            var langExpanded by remember { mutableStateOf(false) }
+                            Box {
+                                OutlinedButton(onClick = { langExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("زمانی وەڵام: " + when(chatLanguage) { "sorani" -> "سۆرانی"; "badini" -> "بادینی"; "english" -> "ئینگلیزی"; "finnish" -> "فینلەندی"; else -> "خۆکار" })
+                                }
+                                DropdownMenu(expanded = langExpanded, onDismissRequest = { langExpanded = false }) {
+                                    listOf("auto" to "خۆکار", "sorani" to "سۆرانی", "badini" to "بادینی", "english" to "ئینگلیزی", "finnish" to "فینلەندی").forEach { (value,label) ->
+                                        DropdownMenuItem(text = { Text(label) }, onClick = { chatLanguage = value; langExpanded = false })
+                                    }
+                                }
+                            }
+                            if (chatMode == "translate") {
+                                var targetExpanded by remember { mutableStateOf(false) }
+                                Box {
+                                    OutlinedButton(onClick = { targetExpanded = true }, modifier = Modifier.fillMaxWidth()) { Text("وەرگێڕان بۆ: $targetLanguage") }
+                                    DropdownMenu(expanded = targetExpanded, onDismissRequest = { targetExpanded = false }) {
+                                        listOf("sorani","badini","english","finnish","turkish","german","arabic","persian").forEach { value ->
+                                            DropdownMenuItem(text = { Text(value) }, onClick = { targetLanguage = value; targetExpanded = false })
+                                        }
+                                    }
+                                }
+                            }
+                            chatMessages.forEach { (role, content) ->
+                                Surface(color = if (role == "user") Color(0xFFEAF2ED) else Color(0xFFF5F7F2), shape = RoundedCornerShape(14.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                        Text(if (role == "user") "تۆ" else "KurdAI", color = Forest, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(content, color = Ink, lineHeight = 23.sp)
+                                    }
+                                }
+                            }
+                            OutlinedTextField(chatInput, { chatInput = it }, label = { Text(if (chatMode == "translate") "دەقەکەت بۆ وەرگێڕان بنووسە..." else "نامەکەت لێرە بنووسە...") }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 7, shape = RoundedCornerShape(14.dp))
                             Button(onClick = {
                                 scope.launch {
+                                    val prompt = chatInput.trim()
+                                    if (prompt.isBlank()) return@launch
                                     busy = true; chatAnswer = ""
                                     try {
-                                        val data = api("/api/chat", JSONObject().put("message", chatInput.trim()).put("mode", "chat").put("language", "auto").put("history", org.json.JSONArray()))
-                                        chatAnswer = data.optString("answer", "وەڵام وەرنەگیرا.")
-                                    } catch (e: Exception) { chatAnswer = e.message ?: "چات بەردەست نییە." }
+                                        val history = org.json.JSONArray()
+                                        if (chatMode == "chat") chatMessages.takeLast(8).forEach { (role, content) -> history.put(JSONObject().put("role", role).put("content", content)) }
+                                        val body = JSONObject().put("message", prompt).put("mode", chatMode).put("language", chatLanguage).put("targetLanguage", targetLanguage).put("history", history)
+                                        chatMessages.add("user" to prompt)
+                                        chatInput = ""
+                                        val data = api("/api/chat", body)
+                                        val answer = data.optString("answer", "وەڵام وەرنەگیرا.")
+                                        chatMessages.add("assistant" to answer)
+                                        chatAnswer = answer
+                                    } catch (e: Exception) { chatAnswer = e.message ?: "چات بەردەست نییە."; chatMessages.add("assistant" to chatAnswer) }
                                     busy = false
                                 }
                             }, enabled = !busy && chatInput.isNotBlank(), modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
-                                Icon(Icons.Filled.Send, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "چاوەڕێ بکە..." else "ناردنی پرسیار")
+                                Icon(Icons.Filled.Send, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "چاوەڕێ بکە..." else if (chatMode == "translate") "وەرگێڕان" else "ناردنی پرسیار")
                             }
-                        }
-                    }
-                    if (chatAnswer.isNotBlank()) Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                            Text("وەڵامی KurdAI", color = Forest, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(8.dp))
-                            Text(chatAnswer, color = Ink, lineHeight = 24.sp)
                         }
                     }
                 }
@@ -313,31 +377,56 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                 }
                 "image" -> {
-                    SectionTitle("دروستکردنی وێنە", "بیرۆکەکەت بە وشە وەسف بکە")
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    SectionTitle("دروستکردنی وێنە", "وەسفی وێنەکەت بنووسە؛ بەکارهێنان و کرێدیت وەک وێبسایت")
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedTextField(imagePrompt, { imagePrompt = it }, label = { Text("چی دەتەوێت دروستی بکەیت؟") }, modifier = Modifier.fillMaxWidth(), minLines = 4, shape = RoundedCornerShape(14.dp))
+                            Text(imageQuotaStatus, color = if (imageEnabled) Forest else Muted, fontSize = 12.sp, lineHeight = 19.sp)
+                            OutlinedTextField(imagePrompt, { imagePrompt = it }, label = { Text("چی دەتەوێت دروستی بکەیت؟") }, modifier = Modifier.fillMaxWidth(), minLines = 4, maxLines = 8, shape = RoundedCornerShape(14.dp))
                             Button(onClick = {
                                 scope.launch {
                                     busy = true; notice = ""
                                     try {
-                                        if (token == null) throw IOException("سەرەتا لە بەشی هەژمار بچۆ ژوورەوە.")
+                                        if (token == null) throw IOException("سەرەتا بچۆ ژوورەوە.")
+                                        if (!imageEnabled) throw IOException("دروستکردنی وێنە لە سێرڤەرەوە چالاک نییە.")
                                         val data = api("/api/image", JSONObject().put("prompt", imagePrompt.trim()), token)
                                         val encoded = data.optString("image").substringAfter("base64,", "")
                                         val bytes = Base64.decode(encoded, Base64.DEFAULT)
                                         generatedImage = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                                        notice = if (generatedImage != null) "وێنەکە دروست کرا." else "وێنەکە نەخوێندرایەوە."
+                                        imageRemaining = data.optInt("remaining", (imageRemaining - 1).coerceAtLeast(0))
+                                        notice = if (generatedImage != null) "وێنەکە دروست کرا. وێنەی بەخۆڕایی ماوە: $imageRemaining" else "وێنەکە نەخوێندرایەوە."
                                     } catch (e: Exception) { notice = e.message ?: "خزمەتی وێنە بەردەست نییە." }
+                                    try {
+                                        val quota = api("/api/image", token = token)
+                                        imageEnabled = quota.optBoolean("enabled", false)
+                                        imageRemaining = quota.optInt("remaining", imageRemaining)
+                                        imageQuotaStatus = if (imageEnabled) "وێنەی بەخۆڕایی ماوە: $imageRemaining" else "دروستکردنی وێنە لە سێرڤەرەوە چالاک نییە."
+                                    } catch (_: Exception) {}
                                     busy = false
                                 }
-                            }, enabled = !busy && imagePrompt.isNotBlank(), modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
+                            }, enabled = !busy && imagePrompt.isNotBlank() && imageEnabled && token != null, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
                                 Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "وێنەکە دروست دەکرێت..." else "دروستکردنی وێنە")
                             }
+                            if (notice.isNotBlank()) Text(notice, color = Forest, fontSize = 13.sp)
+                            generatedImage?.let { bitmap ->
+                                Image(bitmap.asImageBitmap(), contentDescription = "KurdAI generated image", modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).heightIn(max = 440.dp))
+                                OutlinedButton(onClick = {
+                                    try {
+                                        val values = ContentValues().apply {
+                                            put(MediaStore.Images.Media.DISPLAY_NAME, "KurdAI-${System.currentTimeMillis()}.jpg")
+                                            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/KurdAI")
+                                        }
+                                        val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                                            ?: throw IOException("نەتوانرا فایل دروست بکرێت.")
+                                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                                            if (!bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, out)) throw IOException("پاشەکەوتکردن سەرکەوتوو نەبوو.")
+                                        }
+                                        notice = "وێنەکە لە گەلەری مۆبایل پاشەکەوت کرا."
+                                    } catch (e: Exception) { notice = e.message ?: "پاشەکەوتکردن سەرکەوتوو نەبوو." }
+                                }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Download, null); Spacer(Modifier.width(8.dp)); Text("پاشەکەوتکردن لە گەلەری") }
+                            }
                         }
-                    }
-                    if (notice.isNotBlank()) Text(notice, color = Forest, fontSize = 13.sp)
-                    generatedImage?.let { bitmap ->
-                        Image(bitmap.asImageBitmap(), contentDescription = "KurdAI generated image", modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).heightIn(max = 440.dp))
                     }
                 }
             }
