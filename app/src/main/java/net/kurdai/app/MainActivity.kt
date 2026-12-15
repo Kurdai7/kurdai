@@ -108,6 +108,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     val localPrefs = remember { context.getSharedPreferences("kurdai_local", android.content.Context.MODE_PRIVATE) }
     val chatSessions = remember { mutableStateListOf<JSONObject>() }
     var showChatHistory by remember { mutableStateOf(false) }
+    var activeChatTitle by remember { mutableStateOf("") }
     var pageBeforeSettings by remember { mutableStateOf("home") }
     var appLanguage by remember { mutableStateOf("ku") }
     var settingsNotice by remember { mutableStateOf("") }
@@ -191,7 +192,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             Text("زمانی ئەپ", fontWeight = FontWeight.Bold, color = Forest)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(selected = appLanguage == "ku", onClick = { appLanguage = "ku"; localPrefs.edit().putString("app_language", "ku").apply(); settingsNotice = "زمانی بنەڕەتی ئەپ هێشتا سۆرانییە." }, label = { Text("کوردی سۆرانی") })
-                                FilterChip(selected = appLanguage == "en", onClick = { appLanguage = "en"; localPrefs.edit().putString("app_language", "en").apply(); settingsNotice = "هەڵبژاردنی ئینگلیزی تۆمار کرا؛ وەرگێڕانی تەواوی ڕووکار هێشتا پێویستی بە زیادکردنی هەیە." }, label = { Text("English") })
+                                Text("زمانی ڕووکار: کوردی سۆرانی. زمانەکانی دیکە لە وەشانی داهاتوودا زیاد دەکرێن.", color = Muted, fontSize = 12.sp)
                             }
                             Divider()
                             Text("هەژمار و پاراستن", fontWeight = FontWeight.Bold, color = Forest)
@@ -303,7 +304,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 FilterChip(selected = chatMode == "chat", onClick = { chatMode = "chat" }, label = { Text("چات") })
                                 FilterChip(selected = chatMode == "translate", onClick = { chatMode = "translate" }, label = { Text("وەرگێڕان") })
                                 Spacer(Modifier.weight(1f))
-                                TextButton(onClick = { chatMessages.clear(); chatAnswer = ""; chatInput = "" }) { Text("چاتی نوێ") }
+                                TextButton(onClick = { chatMessages.clear(); chatAnswer = ""; chatInput = ""; activeChatTitle = "" }) { Text("چاتی نوێ") }
                 TextButton(onClick = { showChatHistory = true }) { Text("مێژوو (${chatSessions.size})") }
                             }
                             var langExpanded by remember { mutableStateOf(false) }
@@ -353,11 +354,13 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                         val answer = data.optString("answer", "وەڵام وەرنەگیرا.")
                                         chatMessages.add("assistant" to answer)
                                         chatAnswer = answer
-                                        val title = (chatMessages.firstOrNull { it.first == "user" }?.second ?: prompt).take(42)
+                                        val title = activeChatTitle.ifBlank { (chatMessages.firstOrNull { it.first == "user" }?.second ?: prompt).take(42) }
+                                        activeChatTitle = title
                                         val savedMessages = org.json.JSONArray()
                                         chatMessages.takeLast(30).forEach { (role, content) -> savedMessages.put(JSONObject().put("role", role).put("content", content)) }
                                         val session = JSONObject().put("title", title).put("updated", System.currentTimeMillis()).put("messages", savedMessages)
-                                        if (chatSessions.isNotEmpty() && chatSessions.first().optString("title") == title) chatSessions[0] = session else chatSessions.add(0, session)
+                                        val existingIndex = chatSessions.indexOfFirst { it.optString("title") == title }
+                                        if (existingIndex >= 0) chatSessions[existingIndex] = session else chatSessions.add(0, session)
                                         while (chatSessions.size > 30) chatSessions.removeAt(chatSessions.lastIndex)
                                         val allSessions = org.json.JSONArray()
                                         chatSessions.forEach { allSessions.put(it) }
@@ -498,6 +501,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 val item = savedMessages.optJSONObject(i) ?: continue
                                 chatMessages.add(item.optString("role") to item.optString("content"))
                             }
+                            activeChatTitle = session.optString("title")
                             showChatHistory = false
                             page = "chat"
                         }, modifier = Modifier.fillMaxWidth()) {
