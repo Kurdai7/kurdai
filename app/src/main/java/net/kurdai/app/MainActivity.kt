@@ -230,7 +230,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         ) {
             when (page) {
                 "admin" -> {
-                    SectionTitle("داشبۆردی ئەدمین", "بەشی تایبەتی بەڕێوەبردنی KurdAI")
+                    SectionTitle(tr("داشبۆردی ئەدمین", "Admin Dashboard"), tr("بەشی تایبەتی بەڕێوەبردنی KurdAI", "KurdAI administration workspace"))
                     LaunchedEffect(token, page) {
                         if (page == "admin" && token != null) {
                             try { adminOverview = api("/api/admin/overview", token = token) }
@@ -251,8 +251,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                         }
                     }
                     Text("نرخی ئەدمین لە ستۆدیۆی ئەدمین جیاوازە؛ کرێدیتی کڕیار کەم ناکرێتەوە. سنووری مانگانەی سێرڤەر بەپێی ڕێکخستنەکانی ئەدمینە.", color = Muted, fontSize = 12.sp)
-                    Button(onClick = { page = "adminVideo" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Movie, null); Spacer(Modifier.width(8.dp)); Text("کردنەوەی ستۆدیۆی تایبەتی ڤیدیۆ") }
-                    OutlinedButton(onClick = { scope.launch { try { adminOverview = api("/api/admin/overview", token = token) } catch (e: Exception) { notice = e.message ?: "نوێکردنەوە سەرکەوتوو نەبوو." } } }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Refresh, null); Text("نوێکردنەوەی داشبۆرد") }
+                    Button(onClick = { page = "adminVideo" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Movie, null); Spacer(Modifier.width(8.dp)); Text(tr("کردنەوەی ستۆدیۆی تایبەتی ڤیدیۆ", "Open admin video studio")) }
+                    OutlinedButton(onClick = { scope.launch { try { adminOverview = api("/api/admin/overview", token = token) } catch (e: Exception) { notice = e.message ?: "نوێکردنەوە سەرکەوتوو نەبوو." } } }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Refresh, null); Text(tr("نوێکردنەوەی داشبۆرد", "Refresh dashboard")) }
                     if (notice.isNotBlank()) Text(notice, color = Muted, fontSize = 12.sp)
                 }
                 "adminVideo" -> {
@@ -266,22 +266,22 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                            OutlinedTextField(videoPrompt, { videoPrompt = it; videoQuote = null; videoApproved = false }, label = { Text("چیرۆک و کردارەکانی ڤیدیۆ") }, modifier = Modifier.fillMaxWidth(), minLines = 5)
-                            OutlinedTextField(videoIdentity, { videoIdentity = it; videoQuote = null; videoApproved = false }, label = { Text("ناسنامەی کارەکتەر، ڕوخسار و جل") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-                            OutlinedTextField(videoDialogue, { videoDialogue = it; videoQuote = null; videoApproved = false }, label = { Text("دیالۆگی ڕاستەوخۆ (ناو: قسە)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-                            Text("زمانی دەنگ", fontWeight = FontWeight.Bold, color = Forest)
+                            OutlinedTextField(videoPrompt, { videoPrompt = it; videoQuote = null; videoApproved = false }, label = { Text(tr("چیرۆک و کردارەکانی ڤیدیۆ", "Video story and action")) }, modifier = Modifier.fillMaxWidth(), minLines = 5)
+                            OutlinedTextField(videoIdentity, { videoIdentity = it; videoQuote = null; videoApproved = false }, label = { Text(tr("ناسنامەی کارەکتەر، ڕوخسار و جل", "Character identity, appearance and clothing")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                            OutlinedTextField(videoDialogue, { videoDialogue = it; videoQuote = null; videoApproved = false }, label = { Text(tr("دیالۆگی ڕاستەوخۆ (ناو: قسە)", "Spoken dialogue (name: line)")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                            Text(tr("زمانی دەنگ", "Dialogue language"), fontWeight = FontWeight.Bold, color = Forest)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = videoLanguage == "sorani", onClick = { videoLanguage = "sorani"; videoQuote = null; videoApproved = false }, label = { Text("کوردی سۆرانی") })
-                                FilterChip(selected = videoLanguage == "badini", onClick = { videoLanguage = "badini"; videoQuote = null; videoApproved = false }, label = { Text("کوردی بادینی") })
+                                FilterChip(selected = videoLanguage == "sorani", onClick = { videoLanguage = "sorani"; videoQuote = null; videoApproved = false }, label = { Text(tr("کوردی سۆرانی", "Sorani Kurdish")) })
+                                FilterChip(selected = videoLanguage == "badini", onClick = { videoLanguage = "badini"; videoQuote = null; videoApproved = false }, label = { Text(tr("کوردی بادینی", "Badini Kurdish")) })
                             }
-                            Text("ماوە: $videoDuration چرکە", color = Forest, fontWeight = FontWeight.Bold)
+                            Text(tr("ماوە: $videoDuration چرکە", "Duration: $videoDuration seconds"), color = Forest, fontWeight = FontWeight.Bold)
                             Slider(value = videoDuration.toFloat(), onValueChange = { videoDuration = it.toInt().coerceIn(3,70); videoQuote=null; videoApproved=false }, valueRange = 4f..70f, steps = 65)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(selected = videoAspect == "16:9", onClick = { videoAspect = "16:9"; videoQuote=null; videoApproved=false }, label = { Text("16:9 ئاسۆیی") })
                                 FilterChip(selected = videoAspect == "9:16", onClick = { videoAspect = "9:16"; videoQuote=null; videoApproved=false }, label = { Text("9:16 ستوونی") })
                             }
                             OutlinedButton(onClick = { referencePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text(if (videoReference == null) "زیادکردنی وێنەی ڕەفەرەنس" else "گۆڕینی وێنەی ڕەفەرەنس") }
-                            if (videoReference != null) Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.CheckCircle, null, tint = Forest); Text("وێنەی سەرچاوە ئامادەیە: $videoReferenceName", color = Muted, fontSize = 11.sp); TextButton(onClick = { videoReference=null; videoReferenceName=""; videoQuote=null; videoApproved=false }) { Text("لابردن") } }
+                            if (videoReference != null) Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.CheckCircle, null, tint = Forest); Text("وێنەی سەرچاوە ئامادەیە: $videoReferenceName", color = Muted, fontSize = 11.sp); TextButton(onClick = { videoReference=null; videoReferenceName=""; videoQuote=null; videoApproved=false }) { Text(tr("لابردن", "Remove")) } }
                             Button(onClick = {
                                 scope.launch {
                                     busy = true; videoQuote = null; videoApproved = false; videoQuoteStatus = "نرخ و ئامادەبوونی سێرڤەر هەژمار دەکرێت..."
@@ -306,7 +306,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                         Text("خەرجی API: ${if (q.isNull("apiUSD")) "نادیار" else "${q.optDouble("apiUSD")}"} · نرخی کڕیار: ٠ کرێدیت (ئەدمین)", color = Ink, fontSize = 12.sp)
                                         Text("سنووری مانگانەی ئەدمین: €${q.optDouble("adminMonthlyLimitEUR", 10.0)} · ماوە: ${q.optInt("outputSeconds", videoDuration)} چرکە", color = Ink, fontSize = 12.sp)
                                         if (blockers != null) for (i in 0 until blockers.length()) Text("• ${blockers.optString(i)}", color = Color(0xFF8A5A16), fontSize = 11.sp)
-                                        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = videoApproved, onCheckedChange = { videoApproved = it }); Text("من ئەم نرخ و سنوورانەم خوێندەوە و پەسەندم کرد") }
+                                        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = videoApproved, onCheckedChange = { videoApproved = it }); Text(tr("من ئەم نرخ و سنوورانەم خوێندەوە و پەسەندم کرد", "I have reviewed and approve this quote and its limits")) }
                                         Button(onClick = {
                                             scope.launch {
                                                 busy = true
@@ -319,7 +319,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                                 } catch (e: Exception) { videoQuoteStatus = e.message ?: "ناردنی داواکاری سەرکەوتوو نەبوو. هەمان quote دووبارە بەکارمەهێنە تا دۆخی داواکاری پشکنرێت." }
                                                 busy = false
                                             }
-                                        }, enabled = !busy && videoApproved && q.optBoolean("canStart", false) && !q.isNull("totalEUR"), modifier = Modifier.fillMaxWidth()) { Text("پەسەندکردن و دەستپێکردنی ڤیدیۆ") }
+                                        }, enabled = !busy && videoApproved && q.optBoolean("canStart", false) && !q.isNull("totalEUR"), modifier = Modifier.fillMaxWidth()) { Text(tr("پەسەندکردن و دەستپێکردنی ڤیدیۆ", "Approve and start video")) }
                                     }
                                 }
                             }
@@ -355,7 +355,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Text(tr("زمانی ئەپ", "App language"), fontWeight = FontWeight.Bold, color = Forest)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = appLanguage == "ku", onClick = { appLanguage = "ku"; localPrefs.edit().putString("app_language", "ku").apply(); settingsNotice = "زمانی ئەپ گۆڕدرا بۆ کوردی سۆرانی." }, label = { Text("کوردی سۆرانی") })
+                                FilterChip(selected = appLanguage == "ku", onClick = { appLanguage = "ku"; localPrefs.edit().putString("app_language", "ku").apply(); settingsNotice = "زمانی ئەپ گۆڕدرا بۆ کوردی سۆرانی." }, label = { Text(tr("کوردی سۆرانی", "Sorani Kurdish")) })
                                 FilterChip(selected = appLanguage == "en", onClick = { appLanguage = "en"; localPrefs.edit().putString("app_language", "en").apply(); settingsNotice = "App language changed to English." }, label = { Text("English") })
                             }
                             Divider()
