@@ -112,6 +112,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var pageBeforeSettings by remember { mutableStateOf("home") }
     var appLanguage by remember { mutableStateOf("ku") }
     var settingsNotice by remember { mutableStateOf("") }
+    fun tr(ku: String, en: String): String = if (appLanguage == "en") en else ku
     LaunchedEffect(Unit) {
         appLanguage = localPrefs.getString("app_language", "ku") ?: "ku"
         try {
@@ -164,7 +165,10 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text("KurdAI", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Text("داهێنان بە زمانی کوردی", color = Color.White.copy(alpha = .78f), fontSize = 11.sp)
+                    Text(tr("داهێنان بە زمانی کوردی", "Create in Kurdish"), color = Color.White.copy(alpha = .78f), fontSize = 11.sp)
+                }
+                IconButton(onClick = { page = "settings" }) {
+                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 IconButton(onClick = { page = "account" }) {
                     Icon(Icons.Default.AccountCircle, contentDescription = "هەژمار", tint = Color.White, modifier = Modifier.size(27.dp))
@@ -173,10 +177,10 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         },
         bottomBar = {
             NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
-                NavigationBarItem(selected = page == "home", onClick = { page = "home" }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("سەرەتا") })
-                NavigationBarItem(selected = page == "chat", onClick = { page = "chat" }, icon = { Icon(Icons.Filled.Chat, null) }, label = { Text("چات") })
-                NavigationBarItem(selected = page == "image", onClick = { page = "image" }, icon = { Icon(Icons.Default.AutoAwesome, null) }, label = { Text("وێنە") })
-                NavigationBarItem(selected = page == "account", onClick = { page = "account" }, icon = { Icon(Icons.Default.Person, null) }, label = { Text("هەژمار") })
+                NavigationBarItem(selected = page == "home", onClick = { page = "home" }, icon = { Icon(Icons.Default.Home, null) }, label = { Text(tr("سەرەتا", "Home")) })
+                NavigationBarItem(selected = page == "chat", onClick = { page = "chat" }, icon = { Icon(Icons.Filled.Chat, null) }, label = { Text(tr("چات", "Chat")) })
+                NavigationBarItem(selected = page == "image", onClick = { page = "image" }, icon = { Icon(Icons.Default.AutoAwesome, null) }, label = { Text(tr("وێنە", "Images")) })
+                NavigationBarItem(selected = page == "account", onClick = { page = "account" }, icon = { Icon(Icons.Default.Person, null) }, label = { Text(tr("هەژمار", "Account")) })
             }
         }
     ) { padding ->
@@ -186,13 +190,13 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         ) {
             when (page) {
                 "settings" -> {
-                    SectionTitle("ڕێکخستنەکانی KurdAI", "کۆنترۆڵی ئەپ و زانیارییەکانی خۆت")
+                    SectionTitle(tr("ڕێکخستنەکانی KurdAI", "KurdAI Settings"), tr("کۆنترۆڵی ئەپ و زانیارییەکانی خۆت", "Manage app preferences and your data"))
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Text("زمانی ئەپ", fontWeight = FontWeight.Bold, color = Forest)
+                            Text(tr("زمانی ئەپ", "App language"), fontWeight = FontWeight.Bold, color = Forest)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = appLanguage == "ku", onClick = { appLanguage = "ku"; localPrefs.edit().putString("app_language", "ku").apply(); settingsNotice = "زمانی بنەڕەتی ئەپ هێشتا سۆرانییە." }, label = { Text("کوردی سۆرانی") })
-                                Text("زمانی ڕووکار: کوردی سۆرانی. زمانەکانی دیکە لە وەشانی داهاتوودا زیاد دەکرێن.", color = Muted, fontSize = 12.sp)
+                                FilterChip(selected = appLanguage == "ku", onClick = { appLanguage = "ku"; localPrefs.edit().putString("app_language", "ku").apply(); settingsNotice = "زمانی ئەپ گۆڕدرا بۆ کوردی سۆرانی." }, label = { Text("کوردی سۆرانی") })
+                                FilterChip(selected = appLanguage == "en", onClick = { appLanguage = "en"; localPrefs.edit().putString("app_language", "en").apply(); settingsNotice = "App language changed to English." }, label = { Text("English") })
                             }
                             Divider()
                             Text("هەژمار و پاراستن", fontWeight = FontWeight.Bold, color = Forest)
@@ -211,17 +215,17 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 "home" -> {
                     HomeHero(account = account, onAccount = { page = "account" })
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("ئامرازەکان", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
+                        Text(tr("ئامرازەکان", "Tools"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
                         Spacer(Modifier.weight(1f))
-                        Text("هەموو لە یەک شوێن", fontSize = 11.sp, color = Muted)
+                        Text(tr("هەموو لە یەک شوێن", "All in one place"), fontSize = 11.sp, color = Muted)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ToolCard("چاتی زیرەک", "پرسیار و وەرگێڕان", Icons.Filled.Chat, Color(0xFFEAF2ED), Modifier.weight(1f)) { page = "chat" }
-                        ToolCard("دروستکردنی وێنە", "بیرۆکە بکە بە وێنە", Icons.Default.AutoAwesome, Color(0xFFFFF5DD), Modifier.weight(1f)) { page = "image" }
+                        ToolCard(tr("چاتی زیرەک", "AI Chat"), tr("پرسیار و وەرگێڕان", "Ask questions and translate"), Icons.Filled.Chat, Color(0xFFEAF2ED), Modifier.weight(1f)) { page = "chat" }
+                        ToolCard(tr("دروستکردنی وێنە", "Image Generator"), tr("بیرۆکە بکە بە وێنە", "Turn ideas into images"), Icons.Default.AutoAwesome, Color(0xFFFFF5DD), Modifier.weight(1f)) { page = "image" }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ToolCard("ستۆدیۆی ڤیدیۆ", "دروستکردنی ڤیدیۆ", Icons.Default.Movie, Color(0xFFEAF0FA), Modifier.weight(1f)) { page = "video" }
-                        ToolCard("هەژمار و کرێدیت", "زانیاری هەژمارەکەت", Icons.Default.AccountBalanceWallet, Color(0xFFF4EAF5), Modifier.weight(1f)) { page = "account" }
+                        ToolCard(tr("ستۆدیۆی ڤیدیۆ", "Video Studio"), tr("دروستکردنی ڤیدیۆ", "Create videos"), Icons.Default.Movie, Color(0xFFEAF0FA), Modifier.weight(1f)) { page = "video" }
+                        ToolCard(tr("هەژمار و کرێدیت", "Account & Credits"), tr("زانیاری هەژمارەکەت", "Your account details"), Icons.Default.AccountBalanceWallet, Color(0xFFF4EAF5), Modifier.weight(1f)) { page = "account" }
                     }
                     if (notice.isNotBlank()) {
                         Surface(color = Color(0xFFFFF5DD), shape = RoundedCornerShape(14.dp)) {
@@ -237,8 +241,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             Icon(Icons.Default.Lightbulb, null, tint = Gold, modifier = Modifier.size(26.dp))
                             Spacer(Modifier.width(10.dp))
                             Column {
-                                Text("بە ئاسانی دەست پێ بکە", fontWeight = FontWeight.Bold, color = Ink)
-                                Text("ئامرازێک هەڵبژێرە و بیرۆکەکەت بنووسە.", fontSize = 12.sp, color = Muted)
+                                Text(tr("بە ئاسانی دەست پێ بکە", "Get started"), fontWeight = FontWeight.Bold, color = Ink)
+                                Text(tr("ئامرازێک هەڵبژێرە و بیرۆکەکەت بنووسە.", "Choose a tool and describe your idea."), fontSize = 12.sp, color = Muted)
                             }
                         }
                     }
@@ -521,12 +525,12 @@ private fun HomeHero(account: String, onAccount: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("سڵاو، بەخێربێیت 👋", color = Color.White.copy(alpha = .85f), fontSize = 13.sp)
-                    Text("چی دەتەوێت دروست بکەیت؟", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
+                    Text(if (appLanguage == "en") "Hello, welcome 👋" else "سڵاو، بەخێربێیت 👋", color = Color.White.copy(alpha = .85f), fontSize = 13.sp)
+                    Text(tr("چی دەتەوێت دروست بکەیت؟", "What would you like to create?"), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
                 }
                 KurdFlagMark()
             }
-            Text("هەموو ئامرازە زیرەکەکانت لە یەک ئەپدا.", color = Color.White.copy(alpha = .78f), fontSize = 12.sp)
+            Text(tr("هەموو ئامرازە زیرەکەکانت لە یەک ئەپدا.", "All your AI tools in one app."), color = Color.White.copy(alpha = .78f), fontSize = 12.sp)
             Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(13.dp), onClick = onAccount) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.AccountCircle, null, tint = Gold)
