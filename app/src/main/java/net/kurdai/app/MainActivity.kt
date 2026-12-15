@@ -8,6 +8,8 @@ import android.provider.MediaStore
 import android.os.Build
 import android.util.Base64
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import android.graphics.BitmapFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -77,6 +80,13 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+private suspend fun apiBytes(path: String, token: String): ByteArray = withContext(Dispatchers.IO) {
+    val request = Request.Builder().url("https://kurdai.net$path").header("Authorization", "Bearer $token").build()
+    val response = http.newCall(request).execute()
+    if (!response.isSuccessful) throw IOException("داگرتنی ڤیدیۆ سەرکەوتوو نەبوو (${response.code}).")
+    response.body?.bytes() ?: throw IOException("فایلی ڤیدیۆ بەتاڵە.")
 }
 
 private suspend fun api(path: String, body: JSONObject? = null, token: String? = null): JSONObject =
@@ -132,14 +142,44 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var videoConfigured by remember { mutableStateOf<Boolean?>(null) }
     var videoAccountAllowed by remember { mutableStateOf(false) }
     var videoIsAdmin by remember { mutableStateOf(false) }
+    var videoIdentity by remember { mutableStateOf("") }
+    var videoDialogue by remember { mutableStateOf("") }
+    var videoLanguage by remember { mutableStateOf("sorani") }
+    var videoDuration by remember { mutableIntStateOf(10) }
+    var videoAspect by remember { mutableStateOf("16:9") }
+    var videoReference by remember { mutableStateOf<String?>(null) }
+    var videoReferenceName by remember { mutableStateOf("") }
+    var videoQuote by remember { mutableStateOf<JSONObject?>(null) }
+    var videoQuoteStatus by remember { mutableStateOf("") }
+    var videoApproved by remember { mutableStateOf(false) }
+    var videoJobId by remember { mutableStateOf("") }
+    var videoJobStatus by remember { mutableStateOf("") }
+    var adminOverview by remember { mutableStateOf<JSONObject?>(null) }
     var generatedImage by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val referencePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            busy = true
+            try {
+                val mime = context.contentResolver.getType(uri) ?: ""
+                if (mime !in listOf("image/png", "image/jpeg")) throw IOException("تەنها وێنەی PNG یان JPEG قبوڵە.")
+                val bytes = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: throw IOException("نەتوانرا وێنەکە بخوێندرێتەوە.") }
+                if (bytes.size > 4 * 1024 * 1024) throw IOException("قەبارەی وێنە نابێت لە 4MB زیاتر بێت.")
+                val encoded = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                videoReference = "data:$mime;base64,$encoded"
+                videoReferenceName = uri.lastPathSegment ?: "Reference image"
+                videoQuote = null; videoApproved = false; videoQuoteStatus = "وێنەی ڕەفەرەنس ئامادەیە."
+            } catch (e: Exception) { videoQuoteStatus = e.message ?: "هەڵە لە خوێندنەوەی وێنە." }
+            busy = false
+        }
+    }
 
     LaunchedEffect(token) {
         if (token != null) {
             try {
                 val me = api("/api/me", token = token)
+                try { videoIsAdmin = api("/api/video-capabilities", token = token).optBoolean("isAdmin", false) } catch (_: Exception) { videoIsAdmin = false }
                 account = me.optString("email").ifBlank { "هەژماری KurdAI" } +
                     " · کرێدیتی ئەمڕۆ: " + me.optInt("dailyCredits")
                 val quota = api("/api/image", token = token)
@@ -147,7 +187,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 imageRemaining = quota.optInt("remaining", 0)
                 imageQuotaStatus = if (imageEnabled) "٢ وێنەی بەخۆڕایی بۆ هەر ٥ کاتژمێر. ماوە: $imageRemaining" else "دروستکردنی وێنە لە سێرڤەرەوە هێشتا چالاک نەکراوە."
             } catch (e: Exception) { account = e.message ?: "هەژمار بەردەست نییە"; imageEnabled = false; imageQuotaStatus = e.message ?: "نەتوانرا دۆخی وێنە بپشکنرێت." }
-        } else { account = "بۆ چوونەژوورەوە کرتە لێرە بکە"; imageEnabled = false; imageQuotaStatus = "بۆ بینینی کرێدیتی وێنە بچۆ ژوورەوە." }
+        } else { account = "بۆ چوونەژوورەوە کرتە لێرە بکە"; imageEnabled = false; imageQuotaStatus = "بۆ بینینی کرێدیتی وێنە بچۆ ژوورەوە."; videoIsAdmin = false; adminOverview = null }
     }
 
     Scaffold(
@@ -170,6 +210,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 IconButton(onClick = { page = "settings" }) {
                     Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
+                if (videoIsAdmin) IconButton(onClick = { page = "admin" }) { Icon(Icons.Default.AdminPanelSettings, contentDescription = "Admin", tint = Gold, modifier = Modifier.size(25.dp)) }
                 IconButton(onClick = { page = "account" }) {
                     Icon(Icons.Default.AccountCircle, contentDescription = "هەژمار", tint = Color.White, modifier = Modifier.size(27.dp))
                 }
@@ -189,6 +230,126 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             when (page) {
+                "admin" -> {
+                    SectionTitle("داشبۆردی ئەدمین", "بەشی تایبەتی بەڕێوەبردنی KurdAI")
+                    LaunchedEffect(token, page) {
+                        if (page == "admin" && token != null) {
+                            try { adminOverview = api("/api/admin/overview", token = token) }
+                            catch (e: Exception) { notice = e.message ?: "دەستگەیشتنی ئەدمین پشتڕاست نەکرایەوە." }
+                        }
+                    }
+                    adminOverview?.let { data ->
+                        val users = data.optJSONObject("users") ?: JSONObject()
+                        val videos = data.optJSONObject("video") ?: JSONObject()
+                        val billing = data.optJSONObject("billing") ?: JSONObject()
+                        Surface(color = Forest, shape = RoundedCornerShape(18.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("KurdAI ADMIN", color = Gold, fontWeight = FontWeight.Bold)
+                                Text("هەژمارەکان: ${users.optInt("total")} · پشتڕاستکراو: ${users.optInt("verified")}", color = Color.White)
+                                Text("داواکاریی ڤیدیۆ: ${videos.optInt("total")} · ئامادە: ${videos.optInt("ready")} · سەرنەکەوتوو: ${videos.optInt("failed")}", color = Color.White)
+                                Text("داواکاریی پارەدان: ${billing.optInt("orders")} · پارەی وەرگیراو: €${"%.2f".format(billing.optDouble("revenueCents") / 100.0)}", color = Color.White)
+                            }
+                        }
+                    }
+                    Text("نرخی ئەدمین لە ستۆدیۆی ئەدمین جیاوازە؛ کرێدیتی کڕیار کەم ناکرێتەوە. سنووری مانگانەی سێرڤەر بەپێی ڕێکخستنەکانی ئەدمینە.", color = Muted, fontSize = 12.sp)
+                    Button(onClick = { page = "adminVideo" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Movie, null); Spacer(Modifier.width(8.dp)); Text("کردنەوەی ستۆدیۆی تایبەتی ڤیدیۆ") }
+                    OutlinedButton(onClick = { scope.launch { try { adminOverview = api("/api/admin/overview", token = token) } catch (e: Exception) { notice = e.message ?: "نوێکردنەوە سەرکەوتوو نەبوو." } } }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Refresh, null); Text("نوێکردنەوەی داشبۆرد") }
+                    if (notice.isNotBlank()) Text(notice, color = Muted, fontSize = 12.sp)
+                }
+                "adminVideo" -> {
+                    SectionTitle("ستۆدیۆی تایبەتی ڤیدیۆی ئەدمین", "P-Video 2 · 704p · دروستکردنی ٣ تا ٧٠ چرکە")
+                    Surface(color = Forest, shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("ADMIN VIDEO WORKSPACE", color = Gold, fontWeight = FontWeight.Bold)
+                            Text("نرخی ئەدمین: ٠ کرێدیتی کڕیار. سنووری مانگانەی ئەدمین لە سێرڤەرەوە جێبەجێ دەکرێت (بنەڕەت: €10).", color = Color.White, fontSize = 12.sp)
+                            Text("هیچ دروستکردنێک تا quote، ڕەزامەندی و پشتڕاستکردنەوەی سێرڤەر دەست پێ ناکات.", color = Color.White.copy(alpha=.8f), fontSize = 11.sp)
+                        }
+                    }
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                            OutlinedTextField(videoPrompt, { videoPrompt = it; videoQuote = null; videoApproved = false }, label = { Text("چیرۆک و کردارەکانی ڤیدیۆ") }, modifier = Modifier.fillMaxWidth(), minLines = 5)
+                            OutlinedTextField(videoIdentity, { videoIdentity = it; videoQuote = null; videoApproved = false }, label = { Text("ناسنامەی کارەکتەر، ڕوخسار و جل") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                            OutlinedTextField(videoDialogue, { videoDialogue = it; videoQuote = null; videoApproved = false }, label = { Text("دیالۆگی ڕاستەوخۆ (ناو: قسە)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                            Text("زمانی دەنگ", fontWeight = FontWeight.Bold, color = Forest)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = videoLanguage == "sorani", onClick = { videoLanguage = "sorani"; videoQuote = null; videoApproved = false }, label = { Text("کوردی سۆرانی") })
+                                FilterChip(selected = videoLanguage == "badini", onClick = { videoLanguage = "badini"; videoQuote = null; videoApproved = false }, label = { Text("کوردی بادینی") })
+                            }
+                            Text("ماوە: $videoDuration چرکە", color = Forest, fontWeight = FontWeight.Bold)
+                            Slider(value = videoDuration.toFloat(), onValueChange = { videoDuration = it.toInt().coerceIn(3,70); videoQuote=null; videoApproved=false }, valueRange = 3f..70f, steps = 66)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = videoAspect == "16:9", onClick = { videoAspect = "16:9"; videoQuote=null; videoApproved=false }, label = { Text("16:9 ئاسۆیی") })
+                                FilterChip(selected = videoAspect == "9:16", onClick = { videoAspect = "9:16"; videoQuote=null; videoApproved=false }, label = { Text("9:16 ستوونی") })
+                            }
+                            OutlinedButton(onClick = { referencePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text(if (videoReference == null) "زیادکردنی وێنەی ڕەفەرەنس" else "گۆڕینی وێنەی ڕەفەرەنس") }
+                            if (videoReference != null) Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.CheckCircle, null, tint = Forest); Text("وێنەی سەرچاوە ئامادەیە: $videoReferenceName", color = Muted, fontSize = 11.sp); TextButton(onClick = { videoReference=null; videoReferenceName=""; videoQuote=null; videoApproved=false }) { Text("لابردن") } }
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true; videoQuote = null; videoApproved = false; videoQuoteStatus = "نرخ و ئامادەبوونی سێرڤەر هەژمار دەکرێت..."
+                                    try {
+                                        if (token == null || !videoIsAdmin) throw IOException("تەنها ئەدمینی پشتڕاستکراو دەتوانێت ئەم ستۆدیۆیە بەکاربهێنێت.")
+                                        if (videoPrompt.isBlank()) throw IOException("چیرۆکی ڤیدیۆ بنووسە.")
+                                        val body = JSONObject().put("model", "p-video-2").put("mode", "new").put("prompt", videoPrompt.trim()).put("identity", videoIdentity.trim()).put("dialogueText", videoDialogue.trim()).put("language", videoLanguage).put("duration", videoDuration).put("resolution", "704p").put("aspectRatio", videoAspect)
+                                        if (videoReference != null) body.put("image", videoReference)
+                                        val q = api("/api/admin/video/quote", body, token)
+                                        videoQuote = q
+                                        videoQuoteStatus = if (q.optBoolean("canStart", false)) "نرخ هەژمار کرا؛ پێداچوونەوەی خەرجی و ڕەزامەندی پێویستە." else "ئەم داواکارییە هێشتا بۆ دروستکردنی پارەدار ئامادە نییە. هیچ ڤیدیۆیەک دروست نەکراوە."
+                                    } catch (e: Exception) { videoQuoteStatus = e.message ?: "هەژمارکردنی نرخ سەرکەوتوو نەبوو." }
+                                    busy = false
+                                }
+                            }, enabled = !busy && videoPrompt.isNotBlank() && videoIsAdmin, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Calculate, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "هەژمارکردن..." else "هەژمارکردنی نرخ و پشکنینی ئامادەبوون") }
+                            Text(videoQuoteStatus, color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            videoQuote?.let { q ->
+                                val blockers = q.optJSONArray("blockedReasons")
+                                Surface(color = Color(0xFFF4F7F2), shape = RoundedCornerShape(12.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Text("کۆی خەرجی: ${if (q.isNull("totalEUR")) "هێشتا دیاری نەکراوە" else "€${q.optDouble("totalEUR")}"}", fontWeight = FontWeight.Bold, color = Forest)
+                                        Text("خەرجی API: ${if (q.isNull("apiUSD")) "نادیار" else "${q.optDouble("apiUSD")}"} · نرخی کڕیار: ٠ کرێدیت (ئەدمین)", color = Ink, fontSize = 12.sp)
+                                        Text("سنووری مانگانەی ئەدمین: €${q.optDouble("adminMonthlyLimitEUR", 10.0)} · ماوە: ${q.optInt("outputSeconds", videoDuration)} چرکە", color = Ink, fontSize = 12.sp)
+                                        if (blockers != null) for (i in 0 until blockers.length()) Text("• ${blockers.optString(i)}", color = Color(0xFF8A5A16), fontSize = 11.sp)
+                                        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = videoApproved, onCheckedChange = { videoApproved = it }); Text("من ئەم نرخ و سنوورانەم خوێندەوە و پەسەندم کرد") }
+                                        Button(onClick = {
+                                            scope.launch {
+                                                busy = true
+                                                try {
+                                                    val startBody = JSONObject().put("id", q.optString("id")).put("approved", true).put("approvedTotalEUR", q.optDouble("totalEUR"))
+                                                    val started = api("/api/admin/video/start", startBody, token)
+                                                    videoJobId = started.optString("id")
+                                                    videoJobStatus = started.optString("status", "submitted")
+                                                    videoQuoteStatus = "داواکاری نێردرا؛ بە هەمان ID دۆخی دەبینین. خۆکار دووبارە نانێردرێت."
+                                                } catch (e: Exception) { videoQuoteStatus = e.message ?: "ناردنی داواکاری سەرکەوتوو نەبوو. هەمان quote دووبارە بەکارمەهێنە تا دۆخی داواکاری پشکنرێت." }
+                                                busy = false
+                                            }
+                                        }, enabled = !busy && videoApproved && q.optBoolean("canStart", false) && !q.isNull("totalEUR"), modifier = Modifier.fillMaxWidth()) { Text("پەسەندکردن و دەستپێکردنی ڤیدیۆ") }
+                                    }
+                                }
+                            }
+                            if (videoJobId.isNotBlank()) {
+                                Text("Job ID: $videoJobId · دۆخ: $videoJobStatus", color = Forest, fontSize = 12.sp)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(onClick = {
+                                        scope.launch {
+                                            busy = true
+                                            try {
+                                                val job = api("/api/admin/video/status?id=${Uri.encode(videoJobId)}", token = token)
+                                                videoJobStatus = job.optString("status", "unknown")
+                                                videoQuoteStatus = "دۆخی ڤیدیۆ: $videoJobStatus · ${job.optString("error", "")}" 
+                                                if (videoJobStatus == "ready") {
+                                                    val bytes = apiBytes("/api/admin/video/file?id=${Uri.encode(videoJobId)}", token ?: throw IOException("سەرەتا بچۆ ژوورەوە."))
+                                                    val values = ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, "KurdAI-${videoJobId.take(8)}.mp4"); put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4"); put(MediaStore.MediaColumns.RELATIVE_PATH, "Download") }
+                                                    val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IOException("نەتوانرا شوێنی پاشەکەوتکردن دروست بکرێت.")
+                                                    context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: throw IOException("نەتوانرا فایلەکە پاشەکەوت بکرێت.")
+                                                    videoQuoteStatus = "ڤیدیۆکە ئامادەیە و لە Downloads پاشەکەوت کرا."
+                                                }
+                                            } catch (e: Exception) { videoQuoteStatus = e.message ?: "نەتوانرا دۆخی ڤیدیۆ بپشکنرێت." }
+                                            busy = false
+                                        }
+                                    }, enabled = !busy) { Icon(Icons.Default.Refresh, null); Text("نوێکردنەوەی دۆخ") }
+                                }
+                            }
+                        }
+                    }
+                }
                 "settings" -> {
                     SectionTitle(tr("ڕێکخستنەکانی KurdAI", "KurdAI Settings"), tr("کۆنترۆڵی ئەپ و زانیارییەکانی خۆت", "Manage app preferences and your data"))
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
@@ -422,6 +583,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 Spacer(Modifier.width(8.dp))
                                 Text(if (busy) "پشکنین..." else "پشکنینی بەردەستبوون")
                             }
+                            if (videoIsAdmin) Button(onClick = { page = "adminVideo" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AdminPanelSettings, null); Spacer(Modifier.width(8.dp)); Text("ستۆدیۆی تایبەتی ئەدمین") }
                             if (videoConfigured == false || (videoConfigured == true && !videoAccountAllowed)) {
                                 Surface(color = Color(0xFFFFF5DD), shape = RoundedCornerShape(12.dp)) {
                                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top) {
