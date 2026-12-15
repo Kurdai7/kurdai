@@ -359,14 +359,14 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 FilterChip(selected = appLanguage == "en", onClick = { appLanguage = "en"; localPrefs.edit().putString("app_language", "en").apply(); settingsNotice = "App language changed to English." }, label = { Text("English") })
                             }
                             Divider()
-                            Text("هەژمار و پاراستن", fontWeight = FontWeight.Bold, color = Forest)
+                            Text(tr("هەژمار و پاراستن", "Account and security"), fontWeight = FontWeight.Bold, color = Forest)
                             Text("هەمان هەژماری KurdAI.net بەکاردێت. وشەی نهێنی لە سێرڤەری KurdAI پارێزراوە و لەم ئەپەدا نیشان نادرێت.", color = Muted, fontSize = 12.sp)
                             OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net"))) }, modifier = Modifier.fillMaxWidth()) { Text("کردنەوەی وێبسایتی KurdAI") }
                             OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net/chat.html"))) }, modifier = Modifier.fillMaxWidth()) { Text("یارمەتی و چاتی وێبسایت") }
                             Divider()
-                            Text("مێژووی چات", fontWeight = FontWeight.Bold, color = Forest)
-                            Text("${chatSessions.size} چات لەسەر ئەم مۆبایلە خەزن کراوە.", color = Muted, fontSize = 12.sp)
-                            OutlinedButton(onClick = { chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply(); settingsNotice = "مێژووی چات لەم مۆبایلە سڕایەوە." }, modifier = Modifier.fillMaxWidth()) { Text("سڕینەوەی مێژووی چات") }
+                            Text(tr("مێژووی چات", "Chat history"), fontWeight = FontWeight.Bold, color = Forest)
+                            Text(tr("${chatSessions.size} چات لەسەر ئەم مۆبایلە خەزن کراوە.", "${chatSessions.size} chats are saved on this device."), color = Muted, fontSize = 12.sp)
+                            OutlinedButton(onClick = { chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply(); settingsNotice = "مێژووی چات لەم مۆبایلە سڕایەوە." }, modifier = Modifier.fillMaxWidth()) { Text(tr("سڕینەوەی مێژووی چات", "Clear chat history")) }
                             if (settingsNotice.isNotBlank()) Text(settingsNotice, color = Forest, fontSize = 12.sp)
                             Text("KurdAI Android · 1.1.0", color = Muted, fontSize = 11.sp)
                         }
@@ -409,20 +409,20 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 "account" -> {
                     SectionTitle(tr("هەژماری KurdAI", "KurdAI Account"), tr("بە هەمان هەژماری KurdAI.net بەکاربهێنە", "Use your existing KurdAI.net account"))
-                    OutlinedButton(onClick = { page = "settings" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Settings, null); Spacer(Modifier.width(8.dp)); Text("ڕێکخستنەکان") }
+                    OutlinedButton(onClick = { page = "settings" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Settings, null); Spacer(Modifier.width(8.dp)); Text(tr("ڕێکخستنەکان", "Settings")) }
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.Person, null, tint = Forest, modifier = Modifier.size(30.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Column {
-                                    Text(if (token == null) "بەخێربێیت" else "هەژمارەکەت چالاکە", fontWeight = FontWeight.Bold)
+                                    Text(if (token == null) tr("بەخێربێیت", "Welcome") else tr("هەژمارەکەت چالاکە", "Your account is active"), fontWeight = FontWeight.Bold)
                                     Text(account, color = Muted, fontSize = 12.sp)
                                 }
                             }
                             if (token == null) {
-                                OutlinedTextField(email, { email = it }, label = { Text("ئیمەیڵ") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true, shape = RoundedCornerShape(13.dp))
-                                OutlinedTextField(password, { password = it }, label = { Text(if (registerMode) "وشەی نهێنی (لانیکەم ١٢ پیت)" else "وشەی نهێنی") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true, shape = RoundedCornerShape(13.dp))
+                                OutlinedTextField(email, { email = it }, label = { Text(tr("ئیمەیڵ", "Email")) }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true, shape = RoundedCornerShape(13.dp))
+                                OutlinedTextField(password, { password = it }, label = { Text(if (registerMode) tr("وشەی نهێنی (لانیکەم ١٢ پیت)", "Password (at least 12 characters)") else tr("وشەی نهێنی", "Password")) }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true, shape = RoundedCornerShape(13.dp))
                                 Button(
                                     onClick = {
                                         scope.launch {
@@ -443,18 +443,18 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                         }
                                     }, enabled = !busy && email.isNotBlank() && password.isNotBlank() && (!registerMode || password.length >= 12),
                                     modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp)
-                                ) { Text(if (busy) "چاوەڕێ بکە..." else if (registerMode) "دروستکردنی هەژمار" else "چوونەژوورەوە") }
+                                ) { Text(if (busy) tr("چاوەڕێ بکە...", "Please wait...") else if (registerMode) tr("دروستکردنی هەژمار", "Create account") else tr("چوونەژوورەوە", "Sign in")) }
                                 TextButton(onClick = { registerMode = !registerMode; accountMessage = "" }) {
-                                    Text(if (registerMode) "هەژماری هەیە؟ بچۆ ژوورەوە" else "هەژمارت نییە؟ هەژمار دروست بکە")
+                                    Text(if (registerMode) tr("هەژماری هەیە؟ بچۆ ژوورەوە", "Already have an account? Sign in") else tr("هەژمارت نییە؟ هەژمار دروست بکە", "New to KurdAI? Create an account"))
                                 }
                                 Text("هەژماری نوێ پێویستی بە پشتڕاستکردنەوەی ئیمەیڵ هەیە. ئەگەر هەژمارت پێشتر لە وێبسایت دروست کردووە، تەنها بچۆ ژوورەوە.", fontSize = 12.sp, color = Muted)
                             } else {
-                                Text("دۆخی وێنە: $imageQuotaStatus", color = Muted, fontSize = 12.sp)
+                                Text(tr("دۆخی وێنە: $imageQuotaStatus", "Image status: $imageQuotaStatus"), color = Muted, fontSize = 12.sp)
                                 OutlinedButton(onClick = {
                                     val old = token
                                     token = null; clearToken(); account = "چوویتە دەرەوە"
                                     scope.launch { try { api("/api/logout", JSONObject(), old) } catch (_: Exception) {} }
-                                }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) { Text("دەرچوون") }
+                                }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) { Text(tr("دەرچوون", "Sign out")) }
                             }
                             if (accountMessage.isNotBlank()) Text(accountMessage, color = Forest, fontSize = 13.sp)
                         }
@@ -468,13 +468,13 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 FilterChip(selected = chatMode == "chat", onClick = { chatMode = "chat" }, label = { Text("چات") })
                                 FilterChip(selected = chatMode == "translate", onClick = { chatMode = "translate" }, label = { Text("وەرگێڕان") })
                                 Spacer(Modifier.weight(1f))
-                                TextButton(onClick = { chatMessages.clear(); chatAnswer = ""; chatInput = ""; activeChatTitle = "" }) { Text("چاتی نوێ") }
-                TextButton(onClick = { showChatHistory = true }) { Text("مێژوو (${chatSessions.size})") }
+                                TextButton(onClick = { chatMessages.clear(); chatAnswer = ""; chatInput = ""; activeChatTitle = "" }) { Text(tr("چاتی نوێ", "New chat")) }
+                TextButton(onClick = { showChatHistory = true }) { Text(tr("مێژوو (${chatSessions.size})", "History (${chatSessions.size})")) }
                             }
                             var langExpanded by remember { mutableStateOf(false) }
                             Box {
                                 OutlinedButton(onClick = { langExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                                    Text("زمانی وەڵام: " + when(chatLanguage) { "sorani" -> "سۆرانی"; "badini" -> "بادینی"; "english" -> "ئینگلیزی"; "finnish" -> "فینلەندی"; else -> "خۆکار" })
+                                    Text(tr("زمانی وەڵام: ", "Reply language: ") + when(chatLanguage) { "sorani" -> tr("سۆرانی", "Sorani"); "badini" -> tr("بادینی", "Badini"); "english" -> tr("ئینگلیزی", "English"); "finnish" -> tr("فینلەندی", "Finnish"); else -> tr("خۆکار", "Auto") })
                                 }
                                 DropdownMenu(expanded = langExpanded, onDismissRequest = { langExpanded = false }) {
                                     listOf("auto" to "خۆکار", "sorani" to "سۆرانی", "badini" to "بادینی", "english" to "ئینگلیزی", "finnish" to "فینلەندی").forEach { (value,label) ->
@@ -485,7 +485,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             if (chatMode == "translate") {
                                 var targetExpanded by remember { mutableStateOf(false) }
                                 Box {
-                                    OutlinedButton(onClick = { targetExpanded = true }, modifier = Modifier.fillMaxWidth()) { Text("وەرگێڕان بۆ: $targetLanguage") }
+                                    OutlinedButton(onClick = { targetExpanded = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("وەرگێڕان بۆ: $targetLanguage", "Translate to: $targetLanguage")) }
                                     DropdownMenu(expanded = targetExpanded, onDismissRequest = { targetExpanded = false }) {
                                         listOf("sorani","badini","english","finnish","turkish","german","arabic","persian").forEach { value ->
                                             DropdownMenuItem(text = { Text(value) }, onClick = { targetLanguage = value; targetExpanded = false })
@@ -539,7 +539,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                 }
                 "video" -> {
-                    SectionTitle("ستۆدیۆی ڤیدیۆ", "بیرۆکەکەت ئامادە بکە و دۆخی خزمەتەکە بپشکنە")
+                    SectionTitle(tr("ستۆدیۆی ڤیدیۆ", "Video Studio"), tr("بیرۆکەکەت ئامادە بکە و دۆخی خزمەتەکە بپشکنە", "Prepare your idea and check service availability"))
                     Surface(color = Forest, shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -547,13 +547,13 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 Spacer(Modifier.width(9.dp))
                                 Text("KurdAI Video Studio", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             }
-                            Text("پرۆمپتەکەت بنووسە؛ دەتوانیت پێش دروستکردن پلانی دیمەنەکانت ڕێک بخەیت.", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
+                            Text(tr("پرۆمپتەکەت بنووسە؛ دەتوانیت پێش دروستکردن پلانی دیمەنەکانت ڕێک بخەیت.", "Describe your video idea and plan the scenes before generation."), color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
                         }
                     }
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedTextField(videoPrompt, { videoPrompt = it }, label = { Text("وەسفی ڤیدیۆکەت بنووسە...") }, modifier = Modifier.fillMaxWidth(), minLines = 5, shape = RoundedCornerShape(14.dp))
-                            Text("دۆخی بەردەستبوون", color = Forest, fontWeight = FontWeight.Bold)
+                            OutlinedTextField(videoPrompt, { videoPrompt = it }, label = { Text(tr("وەسفی ڤیدیۆکەت بنووسە...", "Describe your video...")) }, modifier = Modifier.fillMaxWidth(), minLines = 5, shape = RoundedCornerShape(14.dp))
+                            Text(tr("دۆخی بەردەستبوون", "Availability"), color = Forest, fontWeight = FontWeight.Bold)
                             Text(videoStatus, color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
                             Button(onClick = {
                                 scope.launch {
@@ -580,9 +580,9 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
                                 Icon(Icons.Default.Refresh, null)
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (busy) "پشکنین..." else "پشکنینی بەردەستبوون")
+                                Text(if (busy) tr("پشکنین...", "Checking...") else tr("پشکنینی بەردەستبوون", "Check availability"))
                             }
-                            if (videoIsAdmin) Button(onClick = { page = "adminVideo" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AdminPanelSettings, null); Spacer(Modifier.width(8.dp)); Text("ستۆدیۆی تایبەتی ئەدمین") }
+                            if (videoIsAdmin) Button(onClick = { page = "adminVideo" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AdminPanelSettings, null); Spacer(Modifier.width(8.dp)); Text(tr("ستۆدیۆی تایبەتی ئەدمین", "Admin video studio")) }
                             if (videoConfigured == false || (videoConfigured == true && !videoAccountAllowed)) {
                                 Surface(color = Color(0xFFFFF5DD), shape = RoundedCornerShape(12.dp)) {
                                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top) {
@@ -597,11 +597,11 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 "image" -> {
                     val context = androidx.compose.ui.platform.LocalContext.current
-                    SectionTitle("دروستکردنی وێنە", "وەسفی وێنەکەت بنووسە؛ بەکارهێنان و کرێدیت وەک وێبسایت")
+                    SectionTitle(tr("دروستکردنی وێنە", "Image Generator"), tr("وەسفی وێنەکەت بنووسە؛ بەکارهێنان و کرێدیت وەک وێبسایت", "Describe your image; usage and credits follow the website"))
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(imageQuotaStatus, color = if (imageEnabled) Forest else Muted, fontSize = 12.sp, lineHeight = 19.sp)
-                            OutlinedTextField(imagePrompt, { imagePrompt = it }, label = { Text("چی دەتەوێت دروستی بکەیت؟") }, modifier = Modifier.fillMaxWidth(), minLines = 4, maxLines = 8, shape = RoundedCornerShape(14.dp))
+                            OutlinedTextField(imagePrompt, { imagePrompt = it }, label = { Text(tr("چی دەتەوێت دروستی بکەیت؟", "What would you like to create?")) }, modifier = Modifier.fillMaxWidth(), minLines = 4, maxLines = 8, shape = RoundedCornerShape(14.dp))
                             Button(onClick = {
                                 scope.launch {
                                     busy = true; notice = ""
@@ -624,7 +624,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                     busy = false
                                 }
                             }, enabled = !busy && imagePrompt.isNotBlank() && imageEnabled && token != null, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
-                                Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "وێنەکە دروست دەکرێت..." else "دروستکردنی وێنە")
+                                Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text(if (busy) tr("وێنەکە دروست دەکرێت...", "Generating image...") else tr("دروستکردنی وێنە", "Generate image"))
                             }
                             if (notice.isNotBlank()) Text(notice, color = Forest, fontSize = 13.sp)
                             generatedImage?.let { bitmap ->
