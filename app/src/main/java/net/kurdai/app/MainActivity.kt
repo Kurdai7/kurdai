@@ -98,6 +98,11 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var chatInput by remember { mutableStateOf("") }
     var chatAnswer by remember { mutableStateOf("") }
     var imagePrompt by remember { mutableStateOf("") }
+    var videoPrompt by remember { mutableStateOf("") }
+    var videoStatus by remember { mutableStateOf("بۆ زانینی دۆخی ستۆدیۆ، دوگمەی پشکنین دابگرە.") }
+    var videoConfigured by remember { mutableStateOf<Boolean?>(null) }
+    var videoAccountAllowed by remember { mutableStateOf(false) }
+    var videoIsAdmin by remember { mutableStateOf(false) }
     var generatedImage by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -159,9 +164,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                         ToolCard("دروستکردنی وێنە", "بیرۆکە بکە بە وێنە", Icons.Default.AutoAwesome, Color(0xFFFFF5DD), Modifier.weight(1f)) { page = "image" }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ToolCard("ستۆدیۆی ڤیدیۆ", "دروستکردنی ڤیدیۆ", Icons.Default.Movie, Color(0xFFEAF0FA), Modifier.weight(1f)) {
-                            notice = "ستۆدیۆی ڤیدیۆی ئەپی سەربەخۆ هێشتا لە پەرەپێداندایە."
-                        }
+                        ToolCard("ستۆدیۆی ڤیدیۆ", "دروستکردنی ڤیدیۆ", Icons.Default.Movie, Color(0xFFEAF0FA), Modifier.weight(1f)) { page = "video" }
                         ToolCard("هەژمار و کرێدیت", "زانیاری هەژمارەکەت", Icons.Default.AccountBalanceWallet, Color(0xFFF4EAF5), Modifier.weight(1f)) { page = "account" }
                     }
                     if (notice.isNotBlank()) {
@@ -250,6 +253,60 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             Text("وەڵامی KurdAI", color = Forest, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(8.dp))
                             Text(chatAnswer, color = Ink, lineHeight = 24.sp)
+                        }
+                    }
+                }
+                "video" -> {
+                    SectionTitle("ستۆدیۆی ڤیدیۆ", "بیرۆکەکەت ئامادە بکە و دۆخی خزمەتەکە بپشکنە")
+                    Surface(color = Forest, shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Movie, null, tint = Gold, modifier = Modifier.size(28.dp))
+                                Spacer(Modifier.width(9.dp))
+                                Text("KurdAI Video Studio", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            }
+                            Text("پرۆمپتەکەت بنووسە؛ دەتوانیت پێش دروستکردن پلانی دیمەنەکانت ڕێک بخەیت.", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
+                        }
+                    }
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedTextField(videoPrompt, { videoPrompt = it }, label = { Text("وەسفی ڤیدیۆکەت بنووسە...") }, modifier = Modifier.fillMaxWidth(), minLines = 5, shape = RoundedCornerShape(14.dp))
+                            Text("دۆخی بەردەستبوون", color = Forest, fontWeight = FontWeight.Bold)
+                            Text(videoStatus, color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    videoStatus = "پشکنینی دۆخی ستۆدیۆ..."
+                                    try {
+                                        val data = api("/api/video-capabilities", token = token)
+                                        videoConfigured = data.optBoolean("configured", false)
+                                        videoAccountAllowed = data.optBoolean("accountAllowed", false)
+                                        videoIsAdmin = data.optBoolean("isAdmin", false)
+                                        videoStatus = when {
+                                            token == null -> "بۆ بەکارهێنانی ستۆدیۆ، سەرەتا بچۆ ژوورەوە."
+                                            !videoAccountAllowed -> "ئەم هەژمارە مۆڵەتی ستۆدیۆی تایبەتی نییە. چات و وێنە بەردەستن؛ دروستکردنی ڤیدیۆ بۆ هەموو هەژمارەکان هێشتا چالاک نەکراوە."
+                                            !videoConfigured -> "ستۆدیۆ لە سێرڤەرەوە هێشتا ئامادە نییە. هیچ داواکارییەکی دروستکردن و هیچ خەرجییەک ئەنجام نەدرا."
+                                            else -> "ستۆدیۆ ئامادەیە، بەڵام پێش هەر دروستکردنێک پێویستە نرخ و ڕەزامەندی پشتڕاست بکرێتەوە."
+                                        }
+                                    } catch (e: Exception) {
+                                        videoStatus = e.message ?: "نەتوانرا دۆخی ستۆدیۆ بپشکنرێت."
+                                    }
+                                    busy = false
+                                }
+                            }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
+                                Icon(Icons.Default.Refresh, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(if (busy) "پشکنین..." else "پشکنینی بەردەستبوون")
+                            }
+                            if (videoConfigured == false || (videoConfigured == true && !videoAccountAllowed)) {
+                                Surface(color = Color(0xFFFFF5DD), shape = RoundedCornerShape(12.dp)) {
+                                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top) {
+                                        Icon(Icons.Default.Info, null, tint = Forest)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text("پاراستنی خەرجی: هیچ دروستکردنێکی ڤیدیۆ بە خۆکار دەست پێ ناکات. تا ڕێکخستن و مۆڵەت و نرخەکان پشتڕاست نەکرێنەوە، تەنها دۆخی خزمەتەکە پیشان دەدرێت.", color = Ink, fontSize = 11.sp, lineHeight = 17.sp)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
