@@ -139,10 +139,11 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 Modifier.fillMaxWidth().background(Forest).padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                    Text("K", color = Forest, fontSize = 27.sp, fontWeight = FontWeight.Black)
-                    Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(8.dp).clip(CircleShape).background(Gold))
-                }
+                Image(
+                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_kurdai),
+                    contentDescription = "KurdAI logo",
+                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(13.dp))
+                )
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text("KurdAI", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
