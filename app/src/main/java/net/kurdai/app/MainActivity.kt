@@ -374,7 +374,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                 }
                 "home" -> {
-                    HomeHero(account = account, onAccount = { page = "account" })
+                    HomeHero(account = account, appLanguage = appLanguage, onAccount = { page = "account" })
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("ئامرازەکان", "Tools"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
                         Spacer(Modifier.weight(1f))
@@ -682,17 +682,18 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
 }
 
 @Composable
-private fun HomeHero(account: String, onAccount: () -> Unit) {
+private fun HomeHero(account: String, appLanguage: String, onAccount: () -> Unit) {
+    val english = appLanguage == "en"
     Surface(color = Forest, shape = RoundedCornerShape(22.dp)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(if (appLanguage == "en") "Hello, welcome 👋" else "سڵاو، بەخێربێیت 👋", color = Color.White.copy(alpha = .85f), fontSize = 13.sp)
-                    Text(tr("چی دەتەوێت دروست بکەیت؟", "What would you like to create?"), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
+                    Text(if (english) "Hello, welcome 👋" else "سڵاو، بەخێربێیت 👋", color = Color.White.copy(alpha = .85f), fontSize = 13.sp)
+                    Text(if (english) "What would you like to create?" else "چی دەتەوێت دروست بکەیت؟", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
                 }
                 KurdFlagMark()
             }
-            Text(tr("هەموو ئامرازە زیرەکەکانت لە یەک ئەپدا.", "All your AI tools in one app."), color = Color.White.copy(alpha = .78f), fontSize = 12.sp)
+            Text(if (english) "All your AI tools in one app." else "هەموو ئامرازە زیرەکەکانت لە یەک ئەپدا.", color = Color.White.copy(alpha = .78f), fontSize = 12.sp)
             Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(13.dp), onClick = onAccount) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.AccountCircle, null, tint = Gold)
