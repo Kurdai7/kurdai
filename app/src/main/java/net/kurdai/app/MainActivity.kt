@@ -1,6 +1,5 @@
 package net.kurdai.app
 
-import android.app.Activity
 import android.os.Bundle
 import android.util.Base64
 import androidx.activity.ComponentActivity
@@ -9,8 +8,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -18,14 +18,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import android.graphics.BitmapFactory
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.graphics.BitmapFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,9 +40,12 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-private val KurdGreen = Color(0xFF103B2D)
-private val KurdGold = Color(0xFFD8B64C)
-private val KurdCream = Color(0xFFF7F8F3)
+private val Forest = Color(0xFF103B2D)
+private val ForestLight = Color(0xFF1D5943)
+private val Gold = Color(0xFFE2BD54)
+private val Canvas = Color(0xFFF5F7F2)
+private val Ink = Color(0xFF18251F)
+private val Muted = Color(0xFF69766F)
 private val http = OkHttpClient.Builder()
     .connectTimeout(20, TimeUnit.SECONDS)
     .readTimeout(120, TimeUnit.SECONDS)
@@ -53,14 +59,16 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("kurdai_session", MODE_PRIVATE)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(
-                primary = KurdGreen, secondary = KurdGold, background = KurdCream,
-                surface = Color.White
+                primary = Forest, secondary = Gold, background = Canvas,
+                surface = Color.White, onBackground = Ink, onSurface = Ink
             )) {
-                KurdAIApp(
-                    initialToken = prefs.getString("token", null),
-                    saveToken = { value -> prefs.edit().putString("token", value).apply() },
-                    clearToken = { prefs.edit().remove("token").apply() }
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    KurdAIApp(
+                        initialToken = prefs.getString("token", null),
+                        saveToken = { prefs.edit().putString("token", it).apply() },
+                        clearToken = { prefs.edit().remove("token").apply() }
+                    )
+                }
             }
         }
     }
@@ -68,8 +76,7 @@ class MainActivity : ComponentActivity() {
 
 private suspend fun api(path: String, body: JSONObject? = null, token: String? = null): JSONObject =
     withContext(Dispatchers.IO) {
-        val builder = Request.Builder().url("https://kurdai.net$path")
-            .header("Accept", "application/json")
+        val builder = Request.Builder().url("https://kurdai.net$path").header("Accept", "application/json")
         if (token != null) builder.header("Authorization", "Bearer $token")
         if (body != null) builder.post(body.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
         val response = http.newCall(builder.build()).execute()
@@ -85,7 +92,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var page by remember { mutableStateOf("home") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var account by remember { mutableStateOf("") }
+    var account by remember { mutableStateOf("هەژمارەکەت") }
     var accountMessage by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var chatInput by remember { mutableStateOf("") }
@@ -99,115 +106,180 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         if (token != null) {
             try {
                 val me = api("/api/me", token = token)
-                account = me.optString("email") + " · کرێدیتی ئەمڕۆ: " + me.optInt("dailyCredits")
-            } catch (e: Exception) {
-                account = e.message ?: "هەژمار بەردەست نییە"
-            }
-        } else account = "بۆ بەکارهێنانی هەژمار، بچۆ ژوورەوە"
+                account = me.optString("email").ifBlank { "هەژماری KurdAI" } +
+                    " · کرێدیتی ئەمڕۆ: " + me.optInt("dailyCredits")
+            } catch (e: Exception) { account = e.message ?: "هەژمار بەردەست نییە" }
+        } else account = "بۆ چوونەژوورەوە کرتە لێرە بکە"
     }
 
     Scaffold(
-        containerColor = KurdCream,
+        containerColor = Canvas,
         topBar = {
-            Column(Modifier.fillMaxWidth().background(KurdGreen).padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("KurdAI", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(10.dp))
-                    Text("داهێنان بە زمانی کوردی", color = Color.White.copy(alpha = .85f), fontSize = 13.sp)
+            Row(
+                Modifier.fillMaxWidth().background(Forest).padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+                    Text("K", color = Forest, fontSize = 27.sp, fontWeight = FontWeight.Black)
+                    Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(8.dp).clip(CircleShape).background(Gold))
                 }
-                Spacer(Modifier.height(5.dp))
-                Box(Modifier.fillMaxWidth().height(3.dp).background(KurdGold, RoundedCornerShape(4.dp)))
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("KurdAI", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text("داهێنان بە زمانی کوردی", color = Color.White.copy(alpha = .78f), fontSize = 11.sp)
+                }
+                IconButton(onClick = { page = "account" }) {
+                    Icon(Icons.Default.AccountCircle, contentDescription = "هەژمار", tint = Color.White, modifier = Modifier.size(27.dp))
+                }
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                NavigationBarItem(selected = page == "home", onClick = { page = "home" }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("ماڵەوە") })
-                NavigationBarItem(selected = page == "chat", onClick = { page = "chat" }, icon = { Icon(Icons.Default.Chat, null) }, label = { Text("چات") })
-                NavigationBarItem(selected = page == "image", onClick = { page = "image" }, icon = { Icon(Icons.Default.Image, null) }, label = { Text("وێنە") })
+            NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
+                NavigationBarItem(selected = page == "home", onClick = { page = "home" }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("سەرەتا") })
+                NavigationBarItem(selected = page == "chat", onClick = { page = "chat" }, icon = { Icon(Icons.AutoMirrored.Filled.Chat, null) }, label = { Text("چات") })
+                NavigationBarItem(selected = page == "image", onClick = { page = "image" }, icon = { Icon(Icons.Default.AutoAwesome, null) }, label = { Text("وێنە") })
                 NavigationBarItem(selected = page == "account", onClick = { page = "account" }, icon = { Icon(Icons.Default.Person, null) }, label = { Text("هەژمار") })
             }
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             when (page) {
                 "home" -> {
-                    Text("بەخێربێیت بۆ KurdAI", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = KurdGreen)
-                    Text("ئامرازەکانی داهێنان بە زمانی کوردی لە یەک شوێندا.", color = Color.DarkGray)
-                    HomeTile("چاتی زیرەکی KurdAI", "پرسیار بکە، وەڵام وەربگرە و وەرگێڕان بکە.", Icons.Default.Chat) { page = "chat" }
-                    HomeTile("دروستکردنی وێنە", "بیرۆکەکەت بکە بە وێنە.", Icons.Default.Image) { page = "image" }
-                    HomeTile("ستۆدیۆی ڤیدیۆ", "دروستکردنی ڤیدیۆی کوردی.", Icons.Default.Movie) { notice = "بەشی ڤیدیۆی ئەپی سەربەخۆ هێشتا پێویستی بە گواستنەوەی تەواوی API و تاقیکردنەوە هەیە." }
-                    HomeTile("هەژماری من", account, Icons.Default.Person) { page = "account" }
-                    if (notice.isNotBlank()) Text(notice, color = KurdGreen)
+                    HomeHero(account = account, onAccount = { page = "account" })
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("ئامرازەکان", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
+                        Spacer(Modifier.weight(1f))
+                        Text("هەموو لە یەک شوێن", fontSize = 11.sp, color = Muted)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ToolCard("چاتی زیرەک", "پرسیار و وەرگێڕان", Icons.AutoMirrored.Filled.Chat, Color(0xFFEAF2ED), Modifier.weight(1f)) { page = "chat" }
+                        ToolCard("دروستکردنی وێنە", "بیرۆکە بکە بە وێنە", Icons.Default.AutoAwesome, Color(0xFFFFF5DD), Modifier.weight(1f)) { page = "image" }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ToolCard("ستۆدیۆی ڤیدیۆ", "دروستکردنی ڤیدیۆ", Icons.Default.Movie, Color(0xFFEAF0FA), Modifier.weight(1f)) {
+                            notice = "ستۆدیۆی ڤیدیۆی ئەپی سەربەخۆ هێشتا لە پەرەپێداندایە."
+                        }
+                        ToolCard("هەژمار و کرێدیت", "زانیاری هەژمارەکەت", Icons.Default.AccountBalanceWallet, Color(0xFFF4EAF5), Modifier.weight(1f)) { page = "account" }
+                    }
+                    if (notice.isNotBlank()) {
+                        Surface(color = Color(0xFFFFF5DD), shape = RoundedCornerShape(14.dp)) {
+                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Info, null, tint = Forest)
+                                Spacer(Modifier.width(8.dp))
+                                Text(notice, color = Ink, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp), tonalElevation = 1.dp) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Lightbulb, null, tint = Gold, modifier = Modifier.size(26.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Column {
+                                Text("بە ئاسانی دەست پێ بکە", fontWeight = FontWeight.Bold, color = Ink)
+                                Text("ئامرازێک هەڵبژێرە و بیرۆکەکەت بنووسە.", fontSize = 12.sp, color = Muted)
+                            }
+                        }
+                    }
                 }
                 "account" -> {
-                    Text("هەژماری KurdAI", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KurdGreen)
-                    Text(account)
-                    if (token == null) {
-                        OutlinedTextField(email, { email = it }, label = { Text("ئیمەیڵ") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true)
-                        OutlinedTextField(password, { password = it }, label = { Text("وشەی نهێنی") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true)
-                        Button(onClick = {
-                            scope.launch {
-                                busy = true; accountMessage = ""
-                                try {
-                                    val data = api("/api/login", JSONObject().put("email", email.trim()).put("password", password))
-                                    val newToken = data.optString("token")
-                                    if (newToken.isBlank()) throw IOException("توکنی چوونەژوورەوە وەرنەگیرا.")
-                                    token = newToken; saveToken(newToken); password = ""; accountMessage = "بە سەرکەوتوویی چوویتە ژوورەوە."
-                                } catch (e: Exception) { accountMessage = e.message ?: "هەڵەیەک ڕوویدا." }
-                                busy = false
+                    SectionTitle("هەژماری KurdAI", "بە هەمان هەژماری KurdAI.net بەکاربهێنە")
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Person, null, tint = Forest, modifier = Modifier.size(30.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Column {
+                                    Text(if (token == null) "بەخێربێیت" else "هەژمارەکەت چالاکە", fontWeight = FontWeight.Bold)
+                                    Text(account, color = Muted, fontSize = 12.sp)
+                                }
                             }
-                        }, enabled = !busy && email.isNotBlank() && password.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-                            Text(if (busy) "چاوەڕێ بکە..." else "چوونەژوورەوە")
+                            if (token == null) {
+                                OutlinedTextField(email, { email = it }, label = { Text("ئیمەیڵ") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true, shape = RoundedCornerShape(13.dp))
+                                OutlinedTextField(password, { password = it }, label = { Text("وشەی نهێنی") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true, shape = RoundedCornerShape(13.dp))
+                                Button(
+                                    onClick = {
+                                        scope.launch {
+                                            busy = true; accountMessage = ""
+                                            try {
+                                                val data = api("/api/login", JSONObject().put("email", email.trim()).put("password", password))
+                                                val newToken = data.optString("token")
+                                                if (newToken.isBlank()) throw IOException("توکنی چوونەژوورەوە وەرنەگیرا.")
+                                                token = newToken; saveToken(newToken); password = ""; accountMessage = "بە سەرکەوتوویی چوویتەژوورەوە."
+                                            } catch (e: Exception) { accountMessage = e.message ?: "هەڵەیەک ڕوویدا." }
+                                            busy = false
+                                        }
+                                    }, enabled = !busy && email.isNotBlank() && password.isNotBlank(),
+                                    modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp)
+                                ) { Text(if (busy) "چاوەڕێ بکە..." else "چوونەژوورەوە") }
+                                Text("ئەکاونتت نییە؟ لە KurdAI.net ئەکاونت دروست بکە.", fontSize = 12.sp, color = Muted)
+                            } else {
+                                OutlinedButton(onClick = {
+                                    val old = token
+                                    token = null; clearToken(); account = "چوویتە دەرەوە"
+                                    scope.launch { try { api("/api/logout", JSONObject(), old) } catch (_: Exception) {} }
+                                }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) { Text("دەرچوون") }
+                            }
+                            if (accountMessage.isNotBlank()) Text(accountMessage, color = Forest, fontSize = 13.sp)
                         }
-                        Text("دروستکردنی ئەکاونت لە ئەپدا تا ئێستا نەخراوەتە کار؛ دەتوانیت ئەکاونتی خۆت لە KurdAI.net دروست بکەیت.")
-                    } else {
-                        Button(onClick = {
-                            val old = token
-                            token = null; clearToken(); account = "چوویتە دەرەوە"
-                            scope.launch { try { api("/api/logout", JSONObject(), old) } catch (_: Exception) {} }
-                        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = KurdGreen)) { Text("دەرچوون") }
                     }
-                    if (accountMessage.isNotBlank()) Text(accountMessage, color = KurdGreen)
                 }
                 "chat" -> {
-                    Text("چاتی KurdAI", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KurdGreen)
-                    Text("وەڵام بە زمانی هەمان نامەکەت وەردەگریت.")
-                    OutlinedTextField(chatInput, { chatInput = it }, label = { Text("نامەکەت بنووسە...") }, modifier = Modifier.fillMaxWidth(), minLines = 4)
-                    Button(onClick = {
-                        scope.launch {
-                            busy = true; chatAnswer = ""
-                            try {
-                                val data = api("/api/chat", JSONObject().put("message", chatInput.trim()).put("mode", "chat").put("language", "auto").put("history", org.json.JSONArray()))
-                                chatAnswer = data.optString("answer", "وەڵام وەرنەگیرا.")
-                            } catch (e: Exception) { chatAnswer = e.message ?: "چات بەردەست نییە." }
-                            busy = false
+                    SectionTitle("چاتی KurdAI", "پرسیارەکەت بە کوردی یان هەر زمانێک بنووسە")
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedTextField(chatInput, { chatInput = it }, label = { Text("نامەکەت لێرە بنووسە...") }, modifier = Modifier.fillMaxWidth(), minLines = 4, shape = RoundedCornerShape(14.dp))
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true; chatAnswer = ""
+                                    try {
+                                        val data = api("/api/chat", JSONObject().put("message", chatInput.trim()).put("mode", "chat").put("language", "auto").put("history", org.json.JSONArray()))
+                                        chatAnswer = data.optString("answer", "وەڵام وەرنەگیرا.")
+                                    } catch (e: Exception) { chatAnswer = e.message ?: "چات بەردەست نییە." }
+                                    busy = false
+                                }
+                            }, enabled = !busy && chatInput.isNotBlank(), modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
+                                Icon(Icons.AutoMirrored.Filled.Send, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "چاوەڕێ بکە..." else "ناردنی پرسیار")
+                            }
                         }
-                    }, enabled = !busy && chatInput.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(if (busy) "چاوەڕێ بکە..." else "ناردن") }
-                    if (chatAnswer.isNotBlank()) Surface(shape = RoundedCornerShape(14.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) { Text(chatAnswer, Modifier.padding(16.dp)) }
+                    }
+                    if (chatAnswer.isNotBlank()) Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            Text("وەڵامی KurdAI", color = Forest, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            Text(chatAnswer, color = Ink, lineHeight = 24.sp)
+                        }
+                    }
                 }
                 "image" -> {
-                    Text("دروستکردنی وێنە", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KurdGreen)
-                    Text("بۆ دروستکردنی وێنە، پێویستە بە ئەکاونتی پشتڕاستکراوەوە بچیتە ژوورەوە.")
-                    OutlinedTextField(imagePrompt, { imagePrompt = it }, label = { Text("وەسفی وێنەکە بنووسە") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-                    Button(onClick = {
-                        scope.launch {
-                            busy = true; notice = ""
-                            try {
-                                if (token == null) throw IOException("سەرەتا بچۆ ژوورەوە.")
-                                val data = api("/api/image", JSONObject().put("prompt", imagePrompt.trim()), token)
-                                val encoded = data.optString("image").substringAfter("base64,", "")
-                                val bytes = Base64.decode(encoded, Base64.DEFAULT)
-                                generatedImage = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                                notice = if (generatedImage != null) "وێنەکە دروست کرا." else "وێنەکە نەخوێندرایەوە."
-                            } catch (e: Exception) { notice = e.message ?: "خزمەتی وێنە بەردەست نییە." }
-                            busy = false
+                    SectionTitle("دروستکردنی وێنە", "بیرۆکەکەت بە وشە وەسف بکە")
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedTextField(imagePrompt, { imagePrompt = it }, label = { Text("چی دەتەوێت دروستی بکەیت؟") }, modifier = Modifier.fillMaxWidth(), minLines = 4, shape = RoundedCornerShape(14.dp))
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true; notice = ""
+                                    try {
+                                        if (token == null) throw IOException("سەرەتا لە بەشی هەژمار بچۆ ژوورەوە.")
+                                        val data = api("/api/image", JSONObject().put("prompt", imagePrompt.trim()), token)
+                                        val encoded = data.optString("image").substringAfter("base64,", "")
+                                        val bytes = Base64.decode(encoded, Base64.DEFAULT)
+                                        generatedImage = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                                        notice = if (generatedImage != null) "وێنەکە دروست کرا." else "وێنەکە نەخوێندرایەوە."
+                                    } catch (e: Exception) { notice = e.message ?: "خزمەتی وێنە بەردەست نییە." }
+                                    busy = false
+                                }
+                            }, enabled = !busy && imagePrompt.isNotBlank(), modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
+                                Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "وێنەکە دروست دەکرێت..." else "دروستکردنی وێنە")
+                            }
                         }
-                    }, enabled = !busy && imagePrompt.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(if (busy) "وێنەکە دروست دەکرێت..." else "دروستکردنی وێنە") }
-                    if (notice.isNotBlank()) Text(notice, color = KurdGreen)
-                    generatedImage?.let { bitmap -> Image(bitmap.asImageBitmap(), contentDescription = "KurdAI generated image", modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) }
+                    }
+                    if (notice.isNotBlank()) Text(notice, color = Forest, fontSize = 13.sp)
+                    generatedImage?.let { bitmap ->
+                        Image(bitmap.asImageBitmap(), contentDescription = "KurdAI generated image", modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).heightIn(max = 440.dp))
+                    }
                 }
             }
         }
@@ -215,16 +287,69 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
 }
 
 @Composable
-private fun HomeTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = KurdGreen, modifier = Modifier.size(32.dp))
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, color = KurdGreen)
-                Text(subtitle, fontSize = 13.sp, color = Color.DarkGray)
+private fun HomeHero(account: String, onAccount: () -> Unit) {
+    Surface(color = Forest, shape = RoundedCornerShape(22.dp)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("سڵاو، بەخێربێیت 👋", color = Color.White.copy(alpha = .85f), fontSize = 13.sp)
+                    Text("چی دەتەوێت دروست بکەیت؟", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
+                }
+                KurdFlagMark()
             }
-            Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = KurdGreen)
+            Text("هەموو ئامرازە زیرەکەکانت لە یەک ئەپدا.", color = Color.White.copy(alpha = .78f), fontSize = 12.sp)
+            Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(13.dp), onClick = onAccount) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AccountCircle, null, tint = Gold)
+                    Spacer(Modifier.width(8.dp))
+                    Text(account, color = Color.White, fontSize = 11.sp, maxLines = 1)
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Gold))
+        }
+    }
+}
+
+@Composable
+private fun KurdFlagMark() {
+    Column(Modifier.width(54.dp).clip(RoundedCornerShape(8.dp))) {
+        Box(Modifier.fillMaxWidth().height(9.dp).background(Color(0xFFED1C24)))
+        Box(Modifier.fillMaxWidth().height(9.dp).background(Color.White), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.WbSunny, null, tint = Color(0xFFF6D21A), modifier = Modifier.size(15.dp))
+        }
+        Box(Modifier.fillMaxWidth().height(9.dp).background(Color(0xFF007A3D)))
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Forest)
+        Text(subtitle, fontSize = 12.sp, color = Muted)
+    }
+}
+
+@Composable
+private fun ToolCard(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(onClick = onClick, modifier = modifier.height(142.dp), shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
+        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(tint), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Forest, modifier = Modifier.size(23.dp))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp)
+                Text(subtitle, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+            }
         }
     }
 }
