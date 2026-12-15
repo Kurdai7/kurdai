@@ -70,13 +70,11 @@ class MainActivity : ComponentActivity() {
                 primary = Forest, secondary = Gold, background = Canvas,
                 surface = Color.White, onBackground = Ink, onSurface = Ink
             )) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    KurdAIApp(
-                        initialToken = prefs.getString("token", null),
-                        saveToken = { prefs.edit().putString("token", it).apply() },
-                        clearToken = { prefs.edit().remove("token").apply() }
-                    )
-                }
+                KurdAIApp(
+                    initialToken = prefs.getString("token", null),
+                    saveToken = { prefs.edit().putString("token", it).apply() },
+                    clearToken = { prefs.edit().remove("token").apply() }
+                )
             }
         }
     }
@@ -190,6 +188,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         } else { account = "بۆ چوونەژوورەوە کرتە لێرە بکە"; imageEnabled = false; imageQuotaStatus = "بۆ بینینی کرێدیتی وێنە بچۆ ژوورەوە."; videoIsAdmin = false; adminOverview = null }
     }
 
+    CompositionLocalProvider(LocalLayoutDirection provides if (appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl) {
     Scaffold(
         containerColor = Canvas,
         topBar = {
@@ -257,7 +256,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     if (notice.isNotBlank()) Text(notice, color = Muted, fontSize = 12.sp)
                 }
                 "adminVideo" -> {
-                    SectionTitle("ستۆدیۆی تایبەتی ڤیدیۆی ئەدمین", "P-Video 2 · 704p · دروستکردنی ٣ تا ٧٠ چرکە")
+                    SectionTitle(tr("ستۆدیۆی تایبەتی ڤیدیۆی ئەدمین", "Admin Video Studio"), tr("P-Video 2 · 704p · دروستکردنی ٤ تا ٧٠ چرکە", "P-Video 2 · 704p · 4–70 second video generation"))
                     Surface(color = Forest, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("ADMIN VIDEO WORKSPACE", color = Gold, fontWeight = FontWeight.Bold)
@@ -276,7 +275,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 FilterChip(selected = videoLanguage == "badini", onClick = { videoLanguage = "badini"; videoQuote = null; videoApproved = false }, label = { Text("کوردی بادینی") })
                             }
                             Text("ماوە: $videoDuration چرکە", color = Forest, fontWeight = FontWeight.Bold)
-                            Slider(value = videoDuration.toFloat(), onValueChange = { videoDuration = it.toInt().coerceIn(3,70); videoQuote=null; videoApproved=false }, valueRange = 3f..70f, steps = 66)
+                            Slider(value = videoDuration.toFloat(), onValueChange = { videoDuration = it.toInt().coerceIn(3,70); videoQuote=null; videoApproved=false }, valueRange = 4f..70f, steps = 65)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(selected = videoAspect == "16:9", onClick = { videoAspect = "16:9"; videoQuote=null; videoApproved=false }, label = { Text("16:9 ئاسۆیی") })
                                 FilterChip(selected = videoAspect == "9:16", onClick = { videoAspect = "9:16"; videoQuote=null; videoApproved=false }, label = { Text("9:16 ستوونی") })
@@ -409,7 +408,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                 }
                 "account" -> {
-                    SectionTitle("هەژماری KurdAI", "بە هەمان هەژماری KurdAI.net بەکاربهێنە")
+                    SectionTitle(tr("هەژماری KurdAI", "KurdAI Account"), tr("بە هەمان هەژماری KurdAI.net بەکاربهێنە", "Use your existing KurdAI.net account"))
                     OutlinedButton(onClick = { page = "settings" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Settings, null); Spacer(Modifier.width(8.dp)); Text("ڕێکخستنەکان") }
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -651,6 +650,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
             }
         }
+    }
     }
     if (showChatHistory) {
         AlertDialog(
