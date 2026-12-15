@@ -1,6 +1,8 @@
 package net.kurdai.app
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.content.ContentValues
 import android.provider.MediaStore
 import android.os.Build
@@ -102,6 +104,20 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var chatLanguage by remember { mutableStateOf("auto") }
     var targetLanguage by remember { mutableStateOf("sorani") }
     val chatMessages = remember { mutableStateListOf<Pair<String, String>>() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val localPrefs = remember { context.getSharedPreferences("kurdai_local", android.content.Context.MODE_PRIVATE) }
+    val chatSessions = remember { mutableStateListOf<JSONObject>() }
+    var showChatHistory by remember { mutableStateOf(false) }
+    var pageBeforeSettings by remember { mutableStateOf("home") }
+    var appLanguage by remember { mutableStateOf("ku") }
+    var settingsNotice by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        appLanguage = localPrefs.getString("app_language", "ku") ?: "ku"
+        try {
+            val saved = org.json.JSONArray(localPrefs.getString("chat_sessions", "[]"))
+            for (i in 0 until saved.length()) chatSessions.add(saved.getJSONObject(i))
+        } catch (_: Exception) { }
+    }
     var imageQuotaStatus by remember { mutableStateOf("پشکنینی بەردەستبوونی وێنە...") }
     var imageEnabled by remember { mutableStateOf(false) }
     var imageRemaining by remember { mutableIntStateOf(0) }
@@ -168,6 +184,29 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             when (page) {
+                "settings" -> {
+                    SectionTitle("ڕێکخستنەکانی KurdAI", "کۆنترۆڵی ئەپ و زانیارییەکانی خۆت")
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Text("زمانی ئەپ", fontWeight = FontWeight.Bold, color = Forest)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = appLanguage == "ku", onClick = { appLanguage = "ku"; localPrefs.edit().putString("app_language", "ku").apply(); settingsNotice = "زمانی بنەڕەتی ئەپ هێشتا سۆرانییە." }, label = { Text("کوردی سۆرانی") })
+                                FilterChip(selected = appLanguage == "en", onClick = { appLanguage = "en"; localPrefs.edit().putString("app_language", "en").apply(); settingsNotice = "هەڵبژاردنی ئینگلیزی تۆمار کرا؛ وەرگێڕانی تەواوی ڕووکار هێشتا پێویستی بە زیادکردنی هەیە." }, label = { Text("English") })
+                            }
+                            Divider()
+                            Text("هەژمار و پاراستن", fontWeight = FontWeight.Bold, color = Forest)
+                            Text("هەمان هەژماری KurdAI.net بەکاردێت. وشەی نهێنی لە سێرڤەری KurdAI پارێزراوە و لەم ئەپەدا نیشان نادرێت.", color = Muted, fontSize = 12.sp)
+                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net"))) }, modifier = Modifier.fillMaxWidth()) { Text("کردنەوەی وێبسایتی KurdAI") }
+                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net/chat.html"))) }, modifier = Modifier.fillMaxWidth()) { Text("یارمەتی و چاتی وێبسایت") }
+                            Divider()
+                            Text("مێژووی چات", fontWeight = FontWeight.Bold, color = Forest)
+                            Text("${chatSessions.size} چات لەسەر ئەم مۆبایلە خەزن کراوە.", color = Muted, fontSize = 12.sp)
+                            OutlinedButton(onClick = { chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply(); settingsNotice = "مێژووی چات لەم مۆبایلە سڕایەوە." }, modifier = Modifier.fillMaxWidth()) { Text("سڕینەوەی مێژووی چات") }
+                            if (settingsNotice.isNotBlank()) Text(settingsNotice, color = Forest, fontSize = 12.sp)
+                            Text("KurdAI Android · 1.1.0", color = Muted, fontSize = 11.sp)
+                        }
+                    }
+                }
                 "home" -> {
                     HomeHero(account = account, onAccount = { page = "account" })
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -205,6 +244,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 "account" -> {
                     SectionTitle("هەژماری KurdAI", "بە هەمان هەژماری KurdAI.net بەکاربهێنە")
+                    OutlinedButton(onClick = { page = "settings" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Settings, null); Spacer(Modifier.width(8.dp)); Text("ڕێکخستنەکان") }
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -263,7 +303,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 FilterChip(selected = chatMode == "chat", onClick = { chatMode = "chat" }, label = { Text("چات") })
                                 FilterChip(selected = chatMode == "translate", onClick = { chatMode = "translate" }, label = { Text("وەرگێڕان") })
                                 Spacer(Modifier.weight(1f))
-                                TextButton(onClick = { chatMessages.clear(); chatAnswer = "" }) { Text("چاتی نوێ") }
+                                TextButton(onClick = { chatMessages.clear(); chatAnswer = ""; chatInput = "" }) { Text("چاتی نوێ") }
+                TextButton(onClick = { showChatHistory = true }) { Text("مێژوو (${chatSessions.size})") }
                             }
                             var langExpanded by remember { mutableStateOf(false) }
                             Box {
@@ -312,6 +353,15 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                         val answer = data.optString("answer", "وەڵام وەرنەگیرا.")
                                         chatMessages.add("assistant" to answer)
                                         chatAnswer = answer
+                                        val title = (chatMessages.firstOrNull { it.first == "user" }?.second ?: prompt).take(42)
+                                        val savedMessages = org.json.JSONArray()
+                                        chatMessages.takeLast(30).forEach { (role, content) -> savedMessages.put(JSONObject().put("role", role).put("content", content)) }
+                                        val session = JSONObject().put("title", title).put("updated", System.currentTimeMillis()).put("messages", savedMessages)
+                                        if (chatSessions.isNotEmpty() && chatSessions.first().optString("title") == title) chatSessions[0] = session else chatSessions.add(0, session)
+                                        while (chatSessions.size > 30) chatSessions.removeAt(chatSessions.lastIndex)
+                                        val allSessions = org.json.JSONArray()
+                                        chatSessions.forEach { allSessions.put(it) }
+                                        localPrefs.edit().putString("chat_sessions", allSessions.toString()).apply()
                                     } catch (e: Exception) { chatAnswer = e.message ?: "چات بەردەست نییە."; chatMessages.add("assistant" to chatAnswer) }
                                     busy = false
                                 }
@@ -432,6 +482,32 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
             }
         }
+    }
+    if (showChatHistory) {
+        AlertDialog(
+            onDismissRequest = { showChatHistory = false },
+            title = { Text("مێژووی چاتەکان") },
+            text = {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (chatSessions.isEmpty()) Text("هێشتا هیچ چاتێک خەزن نەکراوە.", color = Muted)
+                    chatSessions.forEachIndexed { index, session ->
+                        OutlinedButton(onClick = {
+                            chatMessages.clear()
+                            val savedMessages = session.optJSONArray("messages") ?: org.json.JSONArray()
+                            for (i in 0 until savedMessages.length()) {
+                                val item = savedMessages.optJSONObject(i) ?: continue
+                                chatMessages.add(item.optString("role") to item.optString("content"))
+                            }
+                            showChatHistory = false
+                            page = "chat"
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text(session.optString("title", "چاتی ${index + 1}"), maxLines = 1)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showChatHistory = false }) { Text("داخستن") } }
+        )
     }
 }
 
