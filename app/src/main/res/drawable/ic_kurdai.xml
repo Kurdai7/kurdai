@@ -1,6 +1,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
     <path android:fillColor="#103B2D" android:pathData="M0,0h48v48h-48z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M12,9h6v13l12,-13h8L24,23l15,16h-8L18,25v14h-6z"/>
-    <path android:fillColor="#D8B64C" android:pathData="M12,42h24v2h-24z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M10,13h5v10l11,-10h7L20,24l14,13h-7L15,26v11h-5z"/>
+    <path android:fillColor="#D8B64C" android:pathData="M10,41h24v2h-24z"/>
+    <!-- Kurdistan flag badge: red, white and green stripes with a golden sun -->
+    <path android:fillColor="#ED1C24" android:pathData="M29,4h15v3h-15z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M29,7h15v3h-15z"/>
+    <path android:fillColor="#007A3D" android:pathData="M29,10h15v3h-15z"/>
+    <path android:fillColor="#F6D21A" android:pathData="M36.5,7.1a2.1,2.1 0,1 0,0.01 0z"/>
 </vector>
