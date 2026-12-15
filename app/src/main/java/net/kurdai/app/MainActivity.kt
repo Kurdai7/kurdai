@@ -279,13 +279,15 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                     videoStatus = "پشکنینی دۆخی ستۆدیۆ..."
                                     try {
                                         val data = api("/api/video-capabilities", token = token)
-                                        videoConfigured = data.optBoolean("configured", false)
-                                        videoAccountAllowed = data.optBoolean("accountAllowed", false)
+                                        val configured = data.optBoolean("configured", false)
+                                        val accountAllowed = data.optBoolean("accountAllowed", false)
+                                        videoConfigured = configured
+                                        videoAccountAllowed = accountAllowed
                                         videoIsAdmin = data.optBoolean("isAdmin", false)
                                         videoStatus = when {
                                             token == null -> "بۆ بەکارهێنانی ستۆدیۆ، سەرەتا بچۆ ژوورەوە."
-                                            !videoAccountAllowed -> "ئەم هەژمارە مۆڵەتی ستۆدیۆی تایبەتی نییە. چات و وێنە بەردەستن؛ دروستکردنی ڤیدیۆ بۆ هەموو هەژمارەکان هێشتا چالاک نەکراوە."
-                                            !videoConfigured -> "ستۆدیۆ لە سێرڤەرەوە هێشتا ئامادە نییە. هیچ داواکارییەکی دروستکردن و هیچ خەرجییەک ئەنجام نەدرا."
+                                            !accountAllowed -> "ئەم هەژمارە مۆڵەتی ستۆدیۆی تایبەتی نییە. چات و وێنە بەردەستن؛ دروستکردنی ڤیدیۆ بۆ هەموو هەژمارەکان هێشتا چالاک نەکراوە."
+                                            !configured -> "ستۆدیۆ لە سێرڤەرەوە هێشتا ئامادە نییە. هیچ داواکارییەکی دروستکردن و هیچ خەرجییەک ئەنجام نەدرا."
                                             else -> "ستۆدیۆ ئامادەیە، بەڵام پێش هەر دروستکردنێک پێویستە نرخ و ڕەزامەندی پشتڕاست بکرێتەوە."
                                         }
                                     } catch (e: Exception) {
