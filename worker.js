@@ -289,6 +289,11 @@ export default {
         return handleImage(request, env, user);
       }
       if (url.pathname === '/api/chat') return handleChat(request, env);
+      if (url.pathname === '/api/chat-history') {
+        if (!env.DB) return new Response(JSON.stringify({error:'خزمەتی مێژووی چات بەردەست نییە.'}),{status:503,headers:corsHeaders});
+        const user=await currentUser(request,env);
+        return handleChatHistory(request,env,user);
+      }
       if (url.pathname.startsWith('/api/fib/')) return handleFib(request);
       if (url.pathname.startsWith('/api/billing/')) {
         const user=url.pathname==='/api/billing/webhook'?null:env.DB?await currentUser(request,env):null;
