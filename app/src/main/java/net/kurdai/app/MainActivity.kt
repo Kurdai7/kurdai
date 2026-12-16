@@ -514,6 +514,19 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 Icon(Icons.Default.Send, null, tint = Cyan, modifier = Modifier.size(24.dp))
                             }
                         }
+                        
+                        Button(
+                            onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net"))) },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF176B52)),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Default.Language, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(tr("کردنەوەی ماڵپەڕی KurdAI", "Open KurdAI website"))
+                            Spacer(Modifier.width(4.dp))
+                            Icon(Icons.Default.OpenInNew, null, modifier = Modifier.size(17.dp))
+                        }
                         Text(tr("ئامرازەکان", "AI tools"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             HomeShortcut(tr("گفتوگۆی زیرەک", "AI Chat"), tr("پرسیار بکە و وەڵام وەربگرە", "Ask and get answers"), Icons.Filled.Chat, Color(0xFF8D22EF), Modifier.weight(1f)) { page = "chat" }
