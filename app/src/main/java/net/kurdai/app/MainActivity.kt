@@ -156,8 +156,11 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var videoIdentity by remember { mutableStateOf("") }
     var videoDialogue by remember { mutableStateOf("") }
     var videoLanguage by remember { mutableStateOf("sorani") }
-    var videoDuration by remember { mutableIntStateOf(10) }
+    var videoDuration by remember { mutableIntStateOf(8) }
     var videoAspect by remember { mutableStateOf("16:9") }
+    var videoResolution by remember { mutableStateOf("720p") }
+    var videoModel by remember { mutableStateOf("veo-3.1-fast-generate-preview") }
+    var videoMode by remember { mutableStateOf("new") }
     var videoReference by remember { mutableStateOf<String?>(null) }
     var videoReferenceName by remember { mutableStateOf("") }
     var videoQuote by remember { mutableStateOf<JSONObject?>(null) }
@@ -673,7 +676,10 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                 }
                 "video" -> {
-                    SectionTitle(tr("ستۆدیۆی ڤیدیۆ", "Video Studio"), tr("بیرۆکەکەت ئامادە بکە و دۆخی خزمەتەکە بپشکنە", "Prepare your idea and check service availability"))
+                    var durationMenu by remember { mutableStateOf(false) }
+                    var modelMenu by remember { mutableStateOf(false) }
+                    var resolutionMenu by remember { mutableStateOf(false) }
+                    SectionTitle(tr("ستۆدیۆی ڤیدیۆ", "Video Studio"), tr("وەک ویبسایت، ماوە و ڕێکخستنەکانی ڤیدیۆ هەڵبژێرە", "Choose video duration and settings, like the website"))
                     Surface(color = Forest, shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -681,13 +687,73 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 Spacer(Modifier.width(9.dp))
                                 Text("KurdAI Video Studio", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             }
-                            Text(tr("پرۆمپتەکەت بنووسە؛ دەتوانیت پێش دروستکردن پلانی دیمەنەکانت ڕێک بخەیت.", "Describe your video idea and plan the scenes before generation."), color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
+                            Text(tr("ماوە، قەبارە و مۆدێلی ڤیدیۆ وەک هەڵبژاردەکانی ویبسایت ڕێکبخە.", "Set duration, aspect ratio and model using the same choices as the website."), color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
                         }
                     }
                     Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             OutlinedTextField(videoPrompt, { videoPrompt = it }, label = { Text(tr("وەسفی ڤیدیۆکەت بنووسە...", "Describe your video...")) }, modifier = Modifier.fillMaxWidth(), minLines = 5, shape = RoundedCornerShape(14.dp))
-                            Text(tr("دۆخی بەردەستبوون", "Availability"), color = Forest, fontWeight = FontWeight.Bold)
+                            Text(tr("ماوەی ڤیدیۆ", "Video duration"), color = Ink, fontWeight = FontWeight.Bold)
+                            Box {
+                                OutlinedButton(onClick = { durationMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Default.Timer, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("${videoDuration} ${tr("چرکە", "seconds")}")
+                                    Spacer(Modifier.weight(1f))
+                                    Icon(Icons.Default.ArrowDropDown, null)
+                                }
+                                DropdownMenu(expanded = durationMenu, onDismissRequest = { durationMenu = false }) {
+                                    listOf(4, 8, 10, 15, 20, 25, 30, 40, 50, 60, 70).forEach { seconds ->
+                                        DropdownMenuItem(
+                                            text = { Text("${seconds} ${tr("چرکە", "seconds")}") },
+                                            onClick = { videoDuration = seconds; durationMenu = false }
+                                        )
+                                    }
+                                }
+                            }
+                            Text(tr("قەبارەی ڤیدیۆ", "Aspect ratio"), color = Ink, fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = videoAspect == "16:9", onClick = { videoAspect = "16:9" }, label = { Text("16:9 ${tr("ئاسۆیی", "Landscape")}") })
+                                FilterChip(selected = videoAspect == "9:16", onClick = { videoAspect = "9:16" }, label = { Text("9:16 ${tr("ستوونی", "Portrait")}") })
+                            }
+                            Text(tr("کوالێتی", "Resolution"), color = Ink, fontWeight = FontWeight.Bold)
+                            Box {
+                                OutlinedButton(onClick = { resolutionMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(videoResolution)
+                                    Spacer(Modifier.weight(1f))
+                                    Icon(Icons.Default.ArrowDropDown, null)
+                                }
+                                DropdownMenu(expanded = resolutionMenu, onDismissRequest = { resolutionMenu = false }) {
+                                    listOf("720p", "1080p").forEach { quality ->
+                                        DropdownMenuItem(text = { Text(quality) }, onClick = { videoResolution = quality; if (quality == "1080p") videoDuration = 8; resolutionMenu = false })
+                                    }
+                                }
+                            }
+                            Text(tr("مۆدێلی ڤیدیۆ", "Video model"), color = Ink, fontWeight = FontWeight.Bold)
+                            Box {
+                                OutlinedButton(onClick = { modelMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(when(videoModel) {
+                                        "veo-3.1-generate-preview" -> "Veo 3.1"
+                                        "veo-3.1-lite-generate-preview" -> "Veo 3.1 Lite"
+                                        else -> "Veo 3.1 Fast"
+                                    })
+                                    Spacer(Modifier.weight(1f))
+                                    Icon(Icons.Default.ArrowDropDown, null)
+                                }
+                                DropdownMenu(expanded = modelMenu, onDismissRequest = { modelMenu = false }) {
+                                    listOf("veo-3.1-fast-generate-preview" to "Veo 3.1 Fast", "veo-3.1-generate-preview" to "Veo 3.1", "veo-3.1-lite-generate-preview" to "Veo 3.1 Lite").forEach { (value, label) ->
+                                        DropdownMenuItem(text = { Text(label) }, onClick = { videoModel = value; modelMenu = false })
+                                    }
+                                }
+                            }
+                            Text(tr("شێوەزاری کوردی", "Kurdish dialect"), color = Ink, fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = videoLanguage == "sorani", onClick = { videoLanguage = "sorani" }, label = { Text(tr("سۆرانی", "Sorani")) })
+                                FilterChip(selected = videoLanguage == "badini", onClick = { videoLanguage = "badini" }, label = { Text(tr("بادینی", "Badini")) })
+                                FilterChip(selected = videoLanguage == "none", onClick = { videoLanguage = "none" }, label = { Text(tr("بێ دیالۆگ", "No dialogue")) })
+                            }
+                            Text(tr("تێبینی: ئەم ڕێکخستنانە لە پەڕەکەدا ئامادەن. دروستکردنی ڤیدیۆ تەنها کاتێک چالاک دەبێت کە مۆڵەت و نرخ و ڕێکخستنی سێرڤەر پشتڕاست بکرێنەوە.", "These settings are available here. Video generation remains gated until server access, pricing and configuration are verified."), color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                            Text(tr("دۆخی بەردەستبوون", "Availability"), color = Ink, fontWeight = FontWeight.Bold)
                             Text(videoStatus, color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
                             Button(onClick = {
                                 scope.launch {
