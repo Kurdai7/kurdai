@@ -159,7 +159,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var videoDuration by remember { mutableIntStateOf(8) }
     var videoAspect by remember { mutableStateOf("16:9") }
     var videoResolution by remember { mutableStateOf("720p") }
-    var videoModel by remember { mutableStateOf("veo-3.1-fast-generate-preview") }
+    var videoModel by remember { mutableStateOf("p-video-2") }
     var videoMode by remember { mutableStateOf("new") }
     var videoStyle by remember { mutableStateOf("3D Animation") }
     var videoReference by remember { mutableStateOf<String?>(null) }
@@ -303,7 +303,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                     try {
                                         if (token == null || !videoIsAdmin) throw IOException("تەنها ئەدمینی پشتڕاستکراو دەتوانێت ئەم ستۆدیۆیە بەکاربهێنێت.")
                                         if (videoPrompt.isBlank()) throw IOException("چیرۆکی ڤیدیۆ بنووسە.")
-                                        val body = JSONObject().put("model", "p-video-2").put("mode", "new").put("prompt", videoPrompt.trim()).put("identity", videoIdentity.trim()).put("dialogueText", videoDialogue.trim()).put("language", videoLanguage).put("duration", videoDuration).put("resolution", "704p").put("aspectRatio", videoAspect)
+                                        val body = JSONObject().put("model", videoModel).put("mode", "new").put("prompt", "Visual style: $videoStyle. $videoPrompt").put("identity", videoIdentity.trim()).put("dialogueText", videoDialogue.trim()).put("language", videoLanguage).put("duration", videoDuration).put("resolution", if (videoModel == "p-video-2") "704p" else "720p").put("aspectRatio", videoAspect)
                                         if (videoReference != null) body.put("image", videoReference)
                                         val q = api("/api/admin/video/quote", body, token)
                                         videoQuote = q
@@ -743,8 +743,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                     Icon(Icons.Default.ArrowDropDown, null)
                                 }
                                 DropdownMenu(expanded = modelMenu, onDismissRequest = { modelMenu = false }) {
-                                    listOf("p-video-2" to "Pruna P-Video 2 — Kurdish voice & video", "veo-3.1-fast-generate-preview" to "Veo 3.1 Fast", "veo-3.1-generate-preview" to "Veo 3.1", "veo-3.1-lite-generate-preview" to "Veo 3.1 Lite — no Reference/Extension").forEach { (value, label) ->
-                                        DropdownMenuItem(text = { Text(label) }, onClick = { videoModel = value; modelMenu = false })
+                                    listOf("p-video-2" to "Pruna P-Video 2 — Kurdish voice & video", "veo-3.1-fast-generate-preview" to "Veo 3.1 Fast — API route not connected here", "veo-3.1-generate-preview" to "Veo 3.1 — API route not connected here", "veo-3.1-lite-generate-preview" to "Veo 3.1 Lite — API route not connected here").forEach { (value, label) ->
+                                        DropdownMenuItem(text = { Text(label) }, enabled = value == "p-video-2", onClick = { videoModel = value; modelMenu = false })
                                     }
                                 }
                             }
