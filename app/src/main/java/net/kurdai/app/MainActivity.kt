@@ -636,6 +636,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 OutlinedButton(onClick = {
                                     val old = token
                                     token = null; clearToken(); account = "چوویتە دەرەوە"
+                                    chatSessions.clear(); chatMessages.clear(); activeChatTitle = ""; activeChatId = ""; showChatHistory = false
+                                    localPrefs.edit().remove("chat_sessions").remove("chat_owner_email").apply()
                                     scope.launch { try { api("/api/logout", JSONObject(), old) } catch (_: Exception) {} }
                                 }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) { Text(tr("دەرچوون", "Sign out")) }
                             }
