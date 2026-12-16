@@ -161,6 +161,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var videoResolution by remember { mutableStateOf("720p") }
     var videoModel by remember { mutableStateOf("veo-3.1-fast-generate-preview") }
     var videoMode by remember { mutableStateOf("new") }
+    var videoStyle by remember { mutableStateOf("3D Animation") }
     var videoReference by remember { mutableStateOf<String?>(null) }
     var videoReferenceName by remember { mutableStateOf("") }
     var videoQuote by remember { mutableStateOf<JSONObject?>(null) }
@@ -751,6 +752,27 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 FilterChip(selected = videoLanguage == "sorani", onClick = { videoLanguage = "sorani" }, label = { Text(tr("سۆرانی", "Sorani")) })
                                 FilterChip(selected = videoLanguage == "badini", onClick = { videoLanguage = "badini" }, label = { Text(tr("بادینی", "Badini")) })
                                 FilterChip(selected = videoLanguage == "none", onClick = { videoLanguage = "none" }, label = { Text(tr("بێ دیالۆگ", "No dialogue")) })
+                            }
+                            Text(tr("ستایلی دروستکردنی ڤیدیۆ", "Video generation style"), color = Ink, fontWeight = FontWeight.Bold)
+                            Text(tr("ستایلێک هەڵبژێرە بۆ دیمەن و شێوازی ڤیدیۆکەت.", "Choose the visual style for your video."), color = Muted, fontSize = 11.sp)
+                            val videoStyles = listOf(
+                                "3D Animation" to "٣D ئەنیمەیشن",
+                                "Cinematic" to "سینەمایی",
+                                "Cartoon" to "کارتۆن",
+                                "Realistic" to "ڕاستەقینە",
+                                "Anime" to "ئەنیمەی ژاپۆنی",
+                                "Documentary" to "بەڵگەنامەیی",
+                                "Fantasy" to "خەیاڵی",
+                                "Stop Motion" to "جووڵەی وێستاو",
+                                "Watercolor" to "ڕەنگی ئاو"
+                            )
+                            videoStyles.chunked(2).forEach { rowStyles ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    rowStyles.forEach { (style, label) ->
+                                        FilterChip(selected = videoStyle == style, onClick = { videoStyle = style }, label = { Text(label) }, modifier = Modifier.weight(1f))
+                                    }
+                                    if (rowStyles.size == 1) Spacer(Modifier.weight(1f))
+                                }
                             }
                             Text(tr("تێبینی: ئەم ڕێکخستنانە لە پەڕەکەدا ئامادەن. دروستکردنی ڤیدیۆ تەنها کاتێک چالاک دەبێت کە مۆڵەت و نرخ و ڕێکخستنی سێرڤەر پشتڕاست بکرێنەوە.", "These settings are available here. Video generation remains gated until server access, pricing and configuration are verified."), color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
                             Text(tr("دۆخی بەردەستبوون", "Availability"), color = Ink, fontWeight = FontWeight.Bold)
