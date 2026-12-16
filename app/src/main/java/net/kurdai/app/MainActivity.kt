@@ -734,15 +734,16 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             Box {
                                 OutlinedButton(onClick = { modelMenu = true }, modifier = Modifier.fillMaxWidth()) {
                                     Text(when(videoModel) {
+                                        "p-video-2" -> "Pruna P-Video 2 — Kurdish voice & video"
                                         "veo-3.1-generate-preview" -> "Veo 3.1"
-                                        "veo-3.1-lite-generate-preview" -> "Veo 3.1 Lite"
+                                        "veo-3.1-lite-generate-preview" -> "Veo 3.1 Lite — no Reference/Extension"
                                         else -> "Veo 3.1 Fast"
                                     })
                                     Spacer(Modifier.weight(1f))
                                     Icon(Icons.Default.ArrowDropDown, null)
                                 }
                                 DropdownMenu(expanded = modelMenu, onDismissRequest = { modelMenu = false }) {
-                                    listOf("veo-3.1-fast-generate-preview" to "Veo 3.1 Fast", "veo-3.1-generate-preview" to "Veo 3.1", "veo-3.1-lite-generate-preview" to "Veo 3.1 Lite").forEach { (value, label) ->
+                                    listOf("p-video-2" to "Pruna P-Video 2 — Kurdish voice & video", "veo-3.1-fast-generate-preview" to "Veo 3.1 Fast", "veo-3.1-generate-preview" to "Veo 3.1", "veo-3.1-lite-generate-preview" to "Veo 3.1 Lite — no Reference/Extension").forEach { (value, label) ->
                                         DropdownMenuItem(text = { Text(label) }, onClick = { videoModel = value; modelMenu = false })
                                     }
                                 }
