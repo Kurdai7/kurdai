@@ -199,6 +199,12 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         if (token != null) {
             try {
                 val me = api("/api/me", token = token)
+                val signedInEmail = me.optString("email").lowercase()
+                val previousChatOwner = localPrefs.getString("chat_owner_email", "")?.lowercase().orEmpty()
+                if (previousChatOwner != signedInEmail) {
+                    chatSessions.clear()
+                    localPrefs.edit().remove("chat_sessions").putString("chat_owner_email", signedInEmail).apply()
+                }
                 try {
                     val remote = api("/api/chat-history", token = token).optJSONArray("conversations") ?: org.json.JSONArray()
                     for (i in 0 until remote.length()) {
