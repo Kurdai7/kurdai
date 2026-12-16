@@ -19,6 +19,36 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+
+    // Release signing is supplied only by protected CI secrets. Never commit
+    // the upload keystore or passwords to the repository.
+    val releaseStorePath = providers.environmentVariable("KURDAI_UPLOAD_KEYSTORE_PATH").orNull
+    val releaseStorePassword = providers.environmentVariable("KURDAI_UPLOAD_KEYSTORE_PASSWORD").orNull
+    val releaseKeyAlias = providers.environmentVariable("KURDAI_UPLOAD_KEY_ALIAS").orNull
+    val releaseKeyPassword = providers.environmentVariable("KURDAI_UPLOAD_KEY_PASSWORD").orNull
+    if (!releaseStorePath.isNullOrBlank() && !releaseStorePassword.isNullOrBlank() &&
+        !releaseKeyAlias.isNullOrBlank() && !releaseKeyPassword.isNullOrBlank()) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseStorePath)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+        buildTypes {
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("release")
+                isMinifyEnabled = false
+            }
+        }
+    } else {
+        buildTypes {
+            getByName("release") {
+                isMinifyEnabled = false
+            }
+        }
+    }
 }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
