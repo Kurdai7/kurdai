@@ -48,13 +48,13 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-private val Forest = Color(0xFF103B2D)
-private val ForestLight = Color(0xFF1D5943)
-private val Gold = Color(0xFFE2BD54)
-private val Canvas = Color(0xFFF5F7F2)
-private val Ink = Color(0xFF18251F)
-private val Muted = Color(0xFF69766F)
-private val http = OkHttpClient.Builder()
+private val Forest = Color(0xFF0C2118)
+private val ForestLight = Color(0xFF1B6547)
+private val Gold = Color(0xFF20EF7A)
+private val Canvas = Color(0xFF071510)
+private val Ink = Color(0xFFEEF5EF)
+private val Muted = Color(0xFFA5B7AD)
+private val Panel = Color(0xFF18231E)\nprivate val Field = Color(0xFF101A15)\nprivate val Line = Color(0xFF2D3D35)\nprivate val http = OkHttpClient.Builder()
     .connectTimeout(20, TimeUnit.SECONDS)
     .readTimeout(120, TimeUnit.SECONDS)
     .build()
@@ -62,8 +62,8 @@ private val http = OkHttpClient.Builder()
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(16, 59, 45)
-        window.navigationBarColor = android.graphics.Color.rgb(16, 59, 45)
+        window.statusBarColor = android.graphics.Color.rgb(7, 21, 16)
+        window.navigationBarColor = android.graphics.Color.rgb(7, 21, 16)
         val prefs = getSharedPreferences("kurdai_session", MODE_PRIVATE)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(
@@ -216,7 +216,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
+            NavigationBar(containerColor = Color(0xFF111C16), tonalElevation = 0.dp) {
                 NavigationBarItem(selected = page == "home", onClick = { page = "home" }, icon = { Icon(Icons.Default.Home, null) }, label = { Text(tr("سەرەتا", "Home")) })
                 NavigationBarItem(selected = page == "chat", onClick = { page = "chat" }, icon = { Icon(Icons.Filled.Chat, null) }, label = { Text(tr("چات", "Chat")) })
                 NavigationBarItem(selected = page == "image", onClick = { page = "image" }, icon = { Icon(Icons.Default.AutoAwesome, null) }, label = { Text(tr("وێنە", "Images")) })
@@ -264,7 +264,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             Text(tr("هیچ دروستکردنێک تا quote، ڕەزامەندی و پشتڕاستکردنەوەی سێرڤەر دەست پێ ناکات.", "Generation starts only after a quote, approval, and server verification."), color = Color.White.copy(alpha=.8f), fontSize = 11.sp)
                         }
                     }
-                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                             OutlinedTextField(videoPrompt, { videoPrompt = it; videoQuote = null; videoApproved = false }, label = { Text(tr("چیرۆک و کردارەکانی ڤیدیۆ", "Video story and action")) }, modifier = Modifier.fillMaxWidth(), minLines = 5)
                             OutlinedTextField(videoIdentity, { videoIdentity = it; videoQuote = null; videoApproved = false }, label = { Text(tr("ناسنامەی کارەکتەر، ڕوخسار و جل", "Character identity, appearance and clothing")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
@@ -351,7 +351,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 "settings" -> {
                     SectionTitle(tr("ڕێکخستنەکانی KurdAI", "KurdAI Settings"), tr("کۆنترۆڵی ئەپ و زانیارییەکانی خۆت", "Manage app preferences and your data"))
-                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Text(tr("زمانی ئەپ", "App language"), fontWeight = FontWeight.Bold, color = Forest)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -374,55 +374,32 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 "home" -> {
                     HomeHero(account = account, appLanguage = appLanguage, onAccount = { page = "account" })
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(tr("شوێنی کارەکەت", "Your workspace"), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
-                            Text(tr("هەموو ئامرازەکانت بە ڕێکخراویی لێرەیە", "Everything you need, clearly organized"), fontSize = 12.sp, color = Muted)
-                        }
-                        Surface(color = Color(0xFFFFF4D5), shape = RoundedCornerShape(50)) {
-                            Text("KURDAI", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(tr("ئامرازەکان", "Your tools"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+                            Text(tr("هەموو ئامرازەکانت لە یەک شوێن", "Everything in one workspace"), fontSize = 12.sp, color = Muted)
                         }
                     }
-                    HomeToolRow(
-                        title = tr("چاتی زیرەک", "AI Chat"),
-                        subtitle = tr("پرسیار بکە، وەربگێڕە و گفتوگۆ بکە", "Ask, translate and have a conversation"),
-                        icon = Icons.Filled.Chat,
-                        accent = Color(0xFFE7F1EB),
-                        onClick = { page = "chat" }
-                    )
-                    HomeToolRow(
-                        title = tr("دروستکردنی وێنە", "Image creation"),
-                        subtitle = tr("بیرۆکەکەت بکە بە وێنە", "Turn your idea into an image"),
-                        icon = Icons.Default.AutoAwesome,
-                        accent = Color(0xFFFFF3D8),
-                        onClick = { page = "image" }
-                    )
-                    HomeToolRow(
-                        title = tr("ستۆدیۆی ڤیدیۆ", "Video studio"),
-                        subtitle = tr("دۆخی خزمەتەکە ببینە و بیرۆکەکەت ئامادە بکە", "Check availability and prepare your idea"),
-                        icon = Icons.Default.Movie,
-                        accent = Color(0xFFE9EFFA),
-                        onClick = { page = "video" }
-                    )
-                    HomeToolRow(
-                        title = tr("هەژمار و کرێدیت", "Account & credits"),
-                        subtitle = tr("هەژمار، چوونەژوورەوە و زانیارییەکان", "Sign in and manage your account"),
-                        icon = Icons.Default.AccountBalanceWallet,
-                        accent = Color(0xFFF3EAF5),
-                        onClick = { page = "account" }
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HomeShortcut(tr("وێنە دروستکردن", "Image creation"), tr("بیرۆکەکەت بکە بە وێنە", "Create images"), Icons.Default.AutoAwesome, Color(0xFF19372A), Modifier.weight(1f)) { page = "image" }
+                        HomeShortcut(tr("ستۆدیۆی ڤیدیۆ", "Video studio"), tr("لە تاقیکردنەوەدایە", "In testing"), Icons.Default.Movie, Color(0xFF19372A), Modifier.weight(1f)) { page = "video" }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HomeShortcut(tr("پڕۆژەکانم", "My projects"), tr("کارەکانت بەڕێوەببە", "Manage your work"), Icons.Default.Folder, Color(0xFF19372A), Modifier.weight(1f)) { page = "chat" }
+                        HomeShortcut(tr("چاتی بەخۆڕایی", "Free chat"), tr("دەست پێ بکە بە گفتوگۆ", "Start a conversation"), Icons.Filled.Chat, Color(0xFF19372A), Modifier.weight(1f)) { page = "chat" }
+                    }
                     if (notice.isNotBlank()) {
-                        Surface(color = Color(0xFFFFF5DD), shape = RoundedCornerShape(14.dp)) {
-                            Text(notice, modifier = Modifier.padding(14.dp), color = Ink, fontSize = 13.sp)
+                        Surface(color = Color(0xFF302B18), shape = RoundedCornerShape(14.dp)) {
+                            Text(notice, modifier = Modifier.padding(14.dp), color = Color(0xFFE7D79E), fontSize = 13.sp)
                         }
                     }
-                    Surface(color = Forest, shape = RoundedCornerShape(18.dp)) {
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Lightbulb, null, tint = Gold, modifier = Modifier.size(26.dp))
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(tr("بیرۆکەکەت لێرە دەست پێ دەکات", "Your next idea starts here"), fontWeight = FontWeight.Bold, color = Color.White)
-                                Text(tr("ئامرازێک هەڵبژێرە و دەست بە کار بکە.", "Choose a tool and get started."), fontSize = 12.sp, color = Color.White.copy(alpha = .78f))
+                                Text(tr("KurdAI Public Beta", "KurdAI Public Beta"), fontWeight = FontWeight.Bold, color = Ink)
+                                Text(tr("وەشانی تاقیکردنەوەی گشتیی KurdAI", "KurdAI public beta version"), fontSize = 12.sp, color = Muted)
                             }
                         }
                     }
@@ -430,7 +407,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 "account" -> {
                     SectionTitle(tr("هەژماری KurdAI", "KurdAI Account"), tr("بە هەمان هەژماری KurdAI.net بەکاربهێنە", "Use your existing KurdAI.net account"))
                     OutlinedButton(onClick = { page = "settings" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Settings, null); Spacer(Modifier.width(8.dp)); Text(tr("ڕێکخستنەکان", "Settings")) }
-                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.Person, null, tint = Forest, modifier = Modifier.size(30.dp))
@@ -482,7 +459,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 "chat" -> {
                     SectionTitle("چاتی KurdAI", "چات و وەرگێڕان وەک وێبسایت")
-                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(selected = chatMode == "chat", onClick = { chatMode = "chat" }, label = { Text(tr("چات", "Chat")) })
@@ -570,7 +547,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             Text(tr("پرۆمپتەکەت بنووسە؛ دەتوانیت پێش دروستکردن پلانی دیمەنەکانت ڕێک بخەیت.", "Describe your video idea and plan the scenes before generation."), color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
                         }
                     }
-                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             OutlinedTextField(videoPrompt, { videoPrompt = it }, label = { Text(tr("وەسفی ڤیدیۆکەت بنووسە...", "Describe your video...")) }, modifier = Modifier.fillMaxWidth(), minLines = 5, shape = RoundedCornerShape(14.dp))
                             Text(tr("دۆخی بەردەستبوون", "Availability"), color = Forest, fontWeight = FontWeight.Bold)
@@ -618,7 +595,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 "image" -> {
                     val context = androidx.compose.ui.platform.LocalContext.current
                     SectionTitle(tr("دروستکردنی وێنە", "Image Generator"), tr("وەسفی وێنەکەت بنووسە؛ بەکارهێنان و کرێدیت وەک وێبسایت", "Describe your image; usage and credits follow the website"))
-                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(imageQuotaStatus, color = if (imageEnabled) Forest else Muted, fontSize = 12.sp, lineHeight = 19.sp)
                             OutlinedTextField(imagePrompt, { imagePrompt = it }, label = { Text(tr("چی دەتەوێت دروستی بکەیت؟", "What would you like to create?")) }, modifier = Modifier.fillMaxWidth(), minLines = 4, maxLines = 8, shape = RoundedCornerShape(14.dp))
@@ -706,39 +683,26 @@ private fun HomeHero(account: String, appLanguage: String, onAccount: () -> Unit
     val english = appLanguage == "en"
     Surface(
         color = Forest,
-        shape = RoundedCornerShape(26.dp),
-        shadowElevation = 3.dp
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF294638))
     ) {
-        Column(
-            Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(if (english) "WELCOME TO" else "بەخێربێیت بۆ", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                    Text("KurdAI", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(if (english) "AI made easier in Kurdish." else "زیرەکی دەستکرد بە زمانی کوردی.", color = Color.White.copy(alpha = .82f), fontSize = 13.sp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("🎬 KurdAI", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(if (english) "Creation in Kurdish" else "داهێنان بە زمانی کوردی", color = Color(0xFFB5C9BB), fontSize = 12.sp)
+                    Text(if (english) "Create, chat and explore." else "دروست بکە، گفتوگۆ بکە و بگەڕێ.", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Surface(color = Color.White.copy(alpha = .10f), shape = RoundedCornerShape(18.dp)) {
-                    KurdFlagMark()
+                KurdFlagMark()
+            }
+            Surface(color = Color(0xFF172D21), shape = RoundedCornerShape(12.dp), onClick = onAccount, border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF34513E))) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AccountCircle, null, tint = Gold)
+                    Spacer(Modifier.width(9.dp))
+                    Text(account, color = Color.White, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                    Icon(Icons.Default.ChevronLeft, null, tint = Color(0xFFB5C9BB))
                 }
             }
-            Surface(
-                color = Color.White.copy(alpha = .12f),
-                shape = RoundedCornerShape(14.dp),
-                onClick = onAccount
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.AccountCircle, null, tint = Gold, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text(account, color = Color.White, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f))
-                    Icon(Icons.Default.ChevronLeft, null, tint = Color.White.copy(alpha = .8f))
-                }
-            }
-            Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Gold))
         }
     }
 }
@@ -757,42 +721,38 @@ private fun KurdFlagMark() {
 @Composable
 private fun SectionTitle(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Forest)
+        Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(subtitle, fontSize = 12.sp, color = Muted)
     }
 }
 
 @Composable
-private fun HomeToolRow(
+private fun HomeShortcut(
     title: String,
     subtitle: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     accent: Color,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        modifier = modifier.height(142.dp),
+        shape = RoundedCornerShape(17.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Line)
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(accent),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(icon, null, tint = Forest, modifier = Modifier.size(25.dp))
+        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(accent), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color(0xFF20EF7A), modifier = Modifier.size(23.dp))
             }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 15.sp)
-                Text(subtitle, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp)
+                Text(subtitle, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
             }
-            Icon(Icons.Default.ChevronLeft, null, tint = Muted)
         }
     }
 }
+
+
