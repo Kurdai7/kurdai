@@ -356,27 +356,44 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                 }
                 "settings" -> {
-                    SectionTitle(tr("ڕێکخستنەکانی KurdAI", "KurdAI Settings"), tr("کۆنترۆڵی ئەپ و زانیارییەکانی خۆت", "Manage app preferences and your data"))
-                    Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Text(tr("زمانی ئەپ", "App language"), fontWeight = FontWeight.Bold, color = Forest)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = appLanguage == "ku", onClick = { appLanguage = "ku"; localPrefs.edit().putString("app_language", "ku").apply(); settingsNotice = "زمانی ئەپ گۆڕدرا بۆ کوردی سۆرانی." }, label = { Text(tr("کوردی سۆرانی", "Sorani Kurdish")) })
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("ڕێکخستن", "Settings"), color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { page = "home" }) { Icon(Icons.Default.ArrowBack, null, tint = Ink) }
+                    }
+                    Text(tr("ئەپەکەت بە ئارەزووی خۆت ڕێکبخە", "Personalize your KurdAI experience"), color = Muted, fontSize = 12.sp)
+                    SettingsGroupTitle(tr("گشتی", "GENERAL"))
+                    Surface(color = Panel, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Language, null, tint = Cyan)
+                                Spacer(Modifier.width(10.dp))
+                                Text(tr("زمان", "Language"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                FilterChip(selected = appLanguage == "ku", onClick = { appLanguage = "ku"; localPrefs.edit().putString("app_language", "ku").apply(); settingsNotice = "زمانی ئەپ گۆڕدرا بۆ کوردی سۆرانی." }, label = { Text("کوردی سۆرانی") })
                                 FilterChip(selected = appLanguage == "en", onClick = { appLanguage = "en"; localPrefs.edit().putString("app_language", "en").apply(); settingsNotice = "App language changed to English." }, label = { Text("English") })
                             }
-                            Divider()
-                            Text(tr("هەژمار و پاراستن", "Account and security"), fontWeight = FontWeight.Bold, color = Forest)
-                            Text(tr("هەمان هەژماری KurdAI.net بەکاردێت. وشەی نهێنی لە سێرڤەری KurdAI پارێزراوە و لەم ئەپەدا نیشان نادرێت.", "Use the same KurdAI.net account. Your password is protected on KurdAI servers and is never displayed in this app."), color = Muted, fontSize = 12.sp)
-                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net"))) }, modifier = Modifier.fillMaxWidth()) { Text(tr("کردنەوەی وێبسایتی KurdAI", "Open KurdAI website")) }
-                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net/chat.html"))) }, modifier = Modifier.fillMaxWidth()) { Text(tr("یارمەتی و چاتی وێبسایت", "Website help and chat")) }
-                            Divider()
-                            Text(tr("مێژووی چات", "Chat history"), fontWeight = FontWeight.Bold, color = Forest)
-                            Text(tr("${chatSessions.size} چات لەسەر ئەم مۆبایلە خەزن کراوە.", "${chatSessions.size} chats are saved on this device."), color = Muted, fontSize = 12.sp)
-                            OutlinedButton(onClick = { chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply(); settingsNotice = tr("مێژووی چات لەم مۆبایلە سڕایەوە.", "Chat history was deleted from this device.") }, modifier = Modifier.fillMaxWidth()) { Text(tr("سڕینەوەی مێژووی چات", "Clear chat history")) }
-                            if (settingsNotice.isNotBlank()) Text(settingsNotice, color = Forest, fontSize = 12.sp)
-                            Text("KurdAI Android · 1.1.0", color = Muted, fontSize = 11.sp)
                         }
                     }
+                    SettingsItem(tr("ڕووکاری ئەپ", "Appearance"), tr("شێوازی شەوانە", "Dark appearance"), Icons.Default.Palette, Pink) { settingsNotice = tr("شێوازی شەوانە چالاکە.", "Dark appearance is active.") }
+                    SettingsItem(tr("ئاگادارکردنەوەکان", "Notifications"), tr("ڕێکخستنی ئاگادارکردنەوە", "Notification preferences"), Icons.Default.Notifications, Color(0xFFFFB547)) { settingsNotice = tr("ڕێکخستنی ئاگادارکردنەوە لە وەشانی داهاتوودا زیاد دەکرێت.", "Notification controls are coming in a future update.") }
+                    SettingsGroupTitle(tr("هەژمار و پاراستن", "ACCOUNT & SECURITY"))
+                    SettingsItem(tr("هەژمار و پاراستن", "Account security"), tr("هەمان هەژماری KurdAI.net", "Your KurdAI.net account"), Icons.Default.Security, Color(0xFF39C98A)) { page = "account" }
+                    SettingsItem(tr("هەژمار و پلانەکان", "Billing & plans"), tr("بینینی زانیارییەکانی هەژمار", "View account information"), Icons.Default.CreditCard, Color(0xFFB96CFF)) { page = "account" }
+                    SettingsGroupTitle(tr("زانیاری و یارمەتی", "INFORMATION & SUPPORT"))
+                    SettingsItem(tr("دەربارەی KurdAI", "About KurdAI"), tr("KurdAI Android · 1.1.0", "KurdAI Android · 1.1.0"), Icons.Default.Info, Cyan) { settingsNotice = tr("KurdAI، یاریدەدەری زیرەکی دەستکرد بە زمانی کوردی.", "KurdAI — AI assistance in Kurdish.") }
+                    SettingsItem(tr("یارمەتی و پشتیوانی", "Help & support"), tr("کردنەوەی وێبسایتی KurdAI", "Open KurdAI website"), Icons.Default.Help, Color(0xFFFFB547)) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net"))) }
+                    SettingsItem(tr("مێژووی چات", "Chat history"), tr("${chatSessions.size} چات لەم مۆبایلە خەزن کراوە", "${chatSessions.size} chats saved on this device"), Icons.Default.History, Pink) { showChatHistory = true; page = "chat" }
+                    Surface(color = Panel, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text(tr("پاککردنەوەی مێژووی چات", "Clear chat history"), color = Ink, fontWeight = FontWeight.Bold)
+                            Text(tr("هەموو گفتوگۆ خەزنکراوەکان لەم مۆبایلە دەسڕێنەوە.", "Remove locally saved conversations from this device."), color = Muted, fontSize = 11.sp)
+                            OutlinedButton(onClick = { chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply(); settingsNotice = tr("مێژووی چات سڕایەوە.", "Chat history cleared.") }, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.DeleteOutline, null); Spacer(Modifier.width(7.dp)); Text(tr("سڕینەوەی مێژوو", "Clear history"))
+                            }
+                        }
+                    }
+                    if (settingsNotice.isNotBlank()) Text(settingsNotice, color = Cyan, fontSize = 12.sp)
                 }
                 "home" -> {
                     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -688,6 +705,28 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
 }
 
 @Composable
+@Composable
+private fun SettingsGroupTitle(title: String) {
+    Text(title.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(start = 5.dp, top = 7.dp))
+}
+
+@Composable
+private fun SettingsItem(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, onClick: () -> Unit) {
+    Surface(color = Panel, shape = RoundedCornerShape(15.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), onClick = onClick) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = .15f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = tint, modifier = Modifier.size(21.dp))
+            }
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text(subtitle, color = Muted, fontSize = 10.sp)
+            }
+            Icon(Icons.Default.ChevronLeft, null, tint = Muted)
+        }
+    }
+}
+
 @Composable
 private fun HomeHero(account: String, appLanguage: String, onAccount: () -> Unit) {
     val english = appLanguage == "en"
