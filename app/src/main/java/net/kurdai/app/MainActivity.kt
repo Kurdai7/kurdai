@@ -54,7 +54,13 @@ private val Gold = Color(0xFFB94CFF)
 private val Canvas = Color(0xFF070916)
 private val Ink = Color(0xFFF4F3FF)
 private val Muted = Color(0xFFA7A9C1)
-private val Panel = Color(0xFF18231E)\nprivate val Field = Color(0xFF101A15)\nprivate val Line = Color(0xFF2D3D35)\nprivate val http = OkHttpClient.Builder()
+private val Panel = Color(0xFF111426)
+private val Field = Color(0xFF0B0E1B)
+private val Line = Color(0xFF292D49)
+private val Purple = Color(0xFF8B35F5)
+private val Cyan = Color(0xFF16BDF2)
+private val Pink = Color(0xFFE13BD1)
+private val http = OkHttpClient.Builder()
     .connectTimeout(20, TimeUnit.SECONDS)
     .readTimeout(120, TimeUnit.SECONDS)
     .build()
@@ -63,7 +69,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(7, 9, 22)
-        window.navigationBarColor = android.graphics.Color.rgb(7, 21, 16)
+        window.navigationBarColor = android.graphics.Color.rgb(7, 9, 22)
         val prefs = getSharedPreferences("kurdai_session", MODE_PRIVATE)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(
