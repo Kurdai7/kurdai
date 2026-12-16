@@ -9,7 +9,7 @@ KurdAI is a dedicated native Android application built with Jetpack Compose. It 
 - Sign-in using the existing KurdAI account API and shared session token.
 - Account summary using the existing `/api/me` endpoint.
 - Native KurdAI Chat using `/api/chat`.
-- On-device chat history: up to 30 saved conversations can be reopened; history can be cleared from the device. This history is local and is not synchronized with the website.
+- Shared chat history: up to 30 conversations sync to the signed-in KurdAI account through `/api/chat-history`, so the same account can restore them on another device. Older local-only conversations upload after sign-in; clearing history requests deletion from the account and device.
 - Native image-generation screen using the existing authenticated `/api/image` endpoint, quota status and saving generated images to the device gallery.
 - An admin-only video workspace/status interface. It is not a public customer video studio.
 
@@ -18,8 +18,8 @@ KurdAI is a dedicated native Android application built with Jetpack Compose. It 
 - Native registration and email verification UX.
 - Full customer video studio: model and duration selection, reference uploads, server quote, explicit approval, job tracking/recovery and MP4 download.
 - A verified, customer-safe video provider and billing configuration. Existing backend access gates intentionally block public generation until provider/API behavior, speech quality, durable storage, pricing, purchased-credit accounting and release controls have all been verified.
-- Chat-history synchronization with the website; no shared history API is currently integrated.
-- Signed Android App Bundle (AAB), Play Console listing, policy declarations and release testing on physical devices.
+- Verify shared chat-history sync and deletion on physical devices and on the live backend; the code and API are implemented in this branch but are not production-deployed.
+- Signed Android App Bundle (AAB), Play Console listing, a public privacy policy URL, Data safety/content-rating declarations, testing tracks and release testing on physical devices.
 
 ## Video generation release gate
 
