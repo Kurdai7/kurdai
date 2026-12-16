@@ -705,7 +705,6 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
 }
 
 @Composable
-@Composable
 private fun SettingsGroupTitle(title: String) {
     Text(title.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(start = 5.dp, top = 7.dp))
 }
@@ -754,6 +753,7 @@ private fun HomeHero(account: String, appLanguage: String, onAccount: () -> Unit
     }
 }
 
+@Composable
 private fun KurdFlagMark() {
     Column(Modifier.width(54.dp).clip(RoundedCornerShape(8.dp))) {
         Box(Modifier.fillMaxWidth().height(9.dp).background(Color(0xFFED1C24)))
@@ -772,7 +772,6 @@ private fun SectionTitle(title: String, subtitle: String) {
     }
 }
 
-@Composable
 @Composable
 private fun HomeShortcut(
     title: String,
