@@ -396,18 +396,17 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     if (settingsNotice.isNotBlank()) Text(settingsNotice, color = Cyan, fontSize = 12.sp)
                 }
                 "home" -> {
-                    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                        HomeHero(account = account, appLanguage = appLanguage, onAccount = { page = "account" })
+                    Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(tr("بەخێربێیت بۆ KurdAI", "Welcome to KurdAI"), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-                            Text(tr("ئامرازە زیرەکەکانت بۆ داهێنان و کار", "Your AI tools for creating and getting things done"), fontSize = 12.sp, color = Muted)
+                            Text(tr("بەخێربێیت، دەتەوێت چی دروست بکەیت؟", "Welcome! What would you like to create?"), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                            Text(tr("هەموو ئامرازە زیرەکەکانت لە یەک شوێن", "All your AI tools in one place"), fontSize = 12.sp, color = Muted)
                         }
                         Surface(color = Color(0xFF11162B), shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF59408B))) {
-                            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.AutoAwesome, null, tint = Pink, modifier = Modifier.size(24.dp))
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Send, null, tint = Cyan, modifier = Modifier.size(23.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Text(tr("بیرۆکەکەت بنووسە و دەست پێ بکە...", "Describe your idea and get started..."), color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                                Icon(Icons.Default.Send, null, tint = Cyan)
+                                Icon(Icons.Default.AutoAwesome, null, tint = Pink, modifier = Modifier.size(23.dp))
                             }
                         }
                         Text(tr("ئامرازەکان", "AI tools"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -422,6 +421,16 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             HomeShortcut(tr("دەنگ و وتار", "Voice & audio"), tr("کار لەسەر دەنگ", "Work with audio"), Icons.Default.GraphicEq, Color(0xFF9B168B), Modifier.weight(1f)) { page = "chat" }
                             HomeShortcut(tr("وەرگێڕان", "Translation"), tr("وەرگێڕانی زمانەکان", "Translate languages"), Icons.Default.Translate, Color(0xFF214EC1), Modifier.weight(1f)) { page = "chat" }
+                        }
+                        Surface(color = Color(0xFF11162B), shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
+                            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.AutoAwesome, null, tint = Pink, modifier = Modifier.size(25.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("KurdAI", color = Ink, fontWeight = FontWeight.Bold)
+                                    Text(tr("هەموو تواناکانی زیرەکی دەستکرد بە زمانی کوردی", "AI tools with Kurdish language support"), color = Muted, fontSize = 11.sp)
+                                }
+                            }
                         }
                         if (notice.isNotBlank()) {
                             Surface(color = Color(0xFF30233D), shape = RoundedCornerShape(14.dp)) {
