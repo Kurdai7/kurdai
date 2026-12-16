@@ -203,8 +203,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 Modifier.fillMaxWidth().background(Forest).padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { page = "settings" }) {
-                    Icon(Icons.Default.Menu, contentDescription = "Menu", tint = Color.White, modifier = Modifier.size(25.dp))
+                IconButton(onClick = { notice = tr("هیچ ئاگادارکردنەوەیەکی نوێ نییە.", "No new notifications.") }) {
+                    Icon(Icons.Default.NotificationsNone, contentDescription = "Notifications", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 Image(
@@ -215,8 +215,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 Spacer(Modifier.width(8.dp))
                 Text("KurdAI", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = { notice = tr("هیچ ئاگادارکردنەوەیەکی نوێ نییە.", "No new notifications.") }) {
-                    Icon(Icons.Default.NotificationsNone, contentDescription = "Notifications", tint = Color.White, modifier = Modifier.size(24.dp))
+                IconButton(onClick = { page = "settings" }) {
+                    Icon(Icons.Default.Menu, contentDescription = "Menu", tint = Color.White, modifier = Modifier.size(25.dp))
                 }
             }
         },
