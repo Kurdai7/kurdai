@@ -124,6 +124,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     val chatSessions = remember { mutableStateListOf<JSONObject>() }
     var showChatHistory by remember { mutableStateOf(false) }
     var activeChatTitle by remember { mutableStateOf("") }
+    var activeChatId by remember { mutableStateOf("") }
     var pageBeforeSettings by remember { mutableStateOf("home") }
     var appLanguage by remember { mutableStateOf("ku") }
     var settingsNotice by remember { mutableStateOf("") }
@@ -138,7 +139,11 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         notifySecurity = localPrefs.getBoolean("notify_security", true)
         try {
             val saved = org.json.JSONArray(localPrefs.getString("chat_sessions", "[]"))
-            for (i in 0 until saved.length()) chatSessions.add(saved.getJSONObject(i))
+            for (i in 0 until saved.length()) {
+                val session = saved.getJSONObject(i)
+                if (session.optString("id").isBlank()) session.put("id", java.util.UUID.randomUUID().toString())
+                chatSessions.add(session)
+            }
         } catch (_: Exception) { }
     }
     var imageQuotaStatus by remember { mutableStateOf("پشکنینی بەردەستبوونی وێنە...") }
@@ -194,6 +199,23 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         if (token != null) {
             try {
                 val me = api("/api/me", token = token)
+                try {
+                    val remote = api("/api/chat-history", token = token).optJSONArray("conversations") ?: org.json.JSONArray()
+                    for (i in 0 until remote.length()) {
+                        val session = remote.optJSONObject(i) ?: continue
+                        val id = session.optString("id")
+                        if (id.isBlank()) continue
+                        val messages = session.optJSONArray("messages") ?: org.json.JSONArray()
+                        val localIndex = chatSessions.indexOfFirst { it.optString("id") == id }
+                        val restored = JSONObject().put("id", id).put("title", session.optString("title")).put("updated", session.optLong("updated")).put("messages", messages)
+                        if (localIndex >= 0) chatSessions[localIndex] = restored else chatSessions.add(restored)
+                    }
+                    chatSessions.sortByDescending { it.optLong("updated") }
+                    while (chatSessions.size > 30) chatSessions.removeAt(chatSessions.lastIndex)
+                    val localJson = org.json.JSONArray()
+                    chatSessions.forEach { localJson.put(it) }
+                    localPrefs.edit().putString("chat_sessions", localJson.toString()).apply()
+                } catch (_: Exception) { }
                 try { videoIsAdmin = api("/api/video-capabilities", token = token).optBoolean("isAdmin", false) } catch (_: Exception) { videoIsAdmin = false }
                 account = me.optString("email").ifBlank { "هەژماری KurdAI" } +
                     " · کرێدیتی ئەمڕۆ: " + me.optInt("dailyCredits")
@@ -623,7 +645,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 FilterChip(selected = chatMode == "chat", onClick = { chatMode = "chat" }, label = { Text(tr("چات", "Chat")) })
                                 FilterChip(selected = chatMode == "translate", onClick = { chatMode = "translate" }, label = { Text(tr("وەرگێڕان", "Translate")) })
                                 Spacer(Modifier.weight(1f))
-                                TextButton(onClick = { chatMessages.clear(); chatAnswer = ""; chatInput = ""; activeChatTitle = "" }) { Text(tr("چاتی نوێ", "New chat")) }
+                                TextButton(onClick = { chatMessages.clear(); chatAnswer = ""; chatInput = ""; activeChatTitle = ""; activeChatId = "" }) { Text(tr("چاتی نوێ", "New chat")) }
                 TextButton(onClick = { showChatHistory = true }) { Text(tr("مێژوو (${chatSessions.size})", "History (${chatSessions.size})")) }
                             }
                             var langExpanded by remember { mutableStateOf(false) }
@@ -677,13 +699,17 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                         activeChatTitle = title
                                         val savedMessages = org.json.JSONArray()
                                         chatMessages.takeLast(30).forEach { (role, content) -> savedMessages.put(JSONObject().put("role", role).put("content", content)) }
-                                        val session = JSONObject().put("title", title).put("updated", System.currentTimeMillis()).put("messages", savedMessages)
-                                        val existingIndex = chatSessions.indexOfFirst { it.optString("title") == title }
+                                        if (activeChatId.isBlank()) activeChatId = java.util.UUID.randomUUID().toString()
+                                        val session = JSONObject().put("id", activeChatId).put("title", title).put("updated", System.currentTimeMillis()).put("messages", savedMessages)
+                                        val existingIndex = chatSessions.indexOfFirst { it.optString("id") == activeChatId }
                                         if (existingIndex >= 0) chatSessions[existingIndex] = session else chatSessions.add(0, session)
                                         while (chatSessions.size > 30) chatSessions.removeAt(chatSessions.lastIndex)
                                         val allSessions = org.json.JSONArray()
                                         chatSessions.forEach { allSessions.put(it) }
                                         localPrefs.edit().putString("chat_sessions", allSessions.toString()).apply()
+                                        if (token != null) {
+                                            try { api("/api/chat-history", JSONObject().put("conversations", allSessions), token) } catch (_: Exception) { }
+                                        }
                                     } catch (e: Exception) { chatAnswer = e.message ?: "چات بەردەست نییە."; chatMessages.add("assistant" to chatAnswer) }
                                     busy = false
                                 }
@@ -904,6 +930,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 chatMessages.add(item.optString("role") to item.optString("content"))
                             }
                             activeChatTitle = session.optString("title")
+                            activeChatId = session.optString("id")
                             showChatHistory = false
                             page = "chat"
                         }, modifier = Modifier.fillMaxWidth()) {
