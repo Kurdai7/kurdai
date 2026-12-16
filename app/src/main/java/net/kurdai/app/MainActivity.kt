@@ -221,6 +221,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     val localJson = org.json.JSONArray()
                     chatSessions.forEach { localJson.put(it) }
                     localPrefs.edit().putString("chat_sessions", localJson.toString()).apply()
+                    // Upload pre-existing device-only conversations after merging the account's cloud history.
+                    api("/api/chat-history", JSONObject().put("conversations", localJson), token)
                 } catch (_: Exception) { }
                 try { videoIsAdmin = api("/api/video-capabilities", token = token).optBoolean("isAdmin", false) } catch (_: Exception) { videoIsAdmin = false }
                 account = me.optString("email").ifBlank { "هەژماری KurdAI" } +
@@ -502,7 +504,18 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Text(tr("پاککردنەوەی مێژووی چات", "Clear chat history"), color = Ink, fontWeight = FontWeight.Bold)
                             Text(tr("هەموو گفتوگۆ خەزنکراوەکان لەم مۆبایلە دەسڕێنەوە.", "Remove locally saved conversations from this device."), color = Muted, fontSize = 11.sp)
-                            OutlinedButton(onClick = { chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply(); settingsNotice = tr("مێژووی چات سڕایەوە.", "Chat history cleared.") }, modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = {
+                                chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply()
+                                val activeToken = token
+                                scope.launch {
+                                    try {
+                                        if (activeToken != null) api("/api/chat-history", JSONObject().put("conversations", org.json.JSONArray()), activeToken)
+                                        settingsNotice = tr("مێژووی چات لە مۆبایل و هەژمار سڕایەوە.", "Chat history cleared from this device and account.")
+                                    } catch (_: Exception) {
+                                        settingsNotice = tr("مێژوو لە مۆبایل سڕایەوە، بەڵام پاشەکەوتی سێرڤەر نەسڕایەوە؛ دووبارە هەوڵ بدە.", "Local history cleared, but server history could not be deleted. Please retry.")
+                                    }
+                                }
+                            }, modifier = Modifier.fillMaxWidth()) {
                                 Icon(Icons.Default.DeleteOutline, null); Spacer(Modifier.width(7.dp)); Text(tr("سڕینەوەی مێژوو", "Clear history"))
                             }
                         }
