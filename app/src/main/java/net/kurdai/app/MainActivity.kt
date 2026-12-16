@@ -127,9 +127,15 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     var pageBeforeSettings by remember { mutableStateOf("home") }
     var appLanguage by remember { mutableStateOf("ku") }
     var settingsNotice by remember { mutableStateOf("") }
+    var notifyAccount by remember { mutableStateOf(true) }
+    var notifyProduct by remember { mutableStateOf(true) }
+    var notifySecurity by remember { mutableStateOf(true) }
     fun tr(ku: String, en: String): String = if (appLanguage == "en") en else ku
     LaunchedEffect(Unit) {
         appLanguage = localPrefs.getString("app_language", "ku") ?: "ku"
+        notifyAccount = localPrefs.getBoolean("notify_account", true)
+        notifyProduct = localPrefs.getBoolean("notify_product", true)
+        notifySecurity = localPrefs.getBoolean("notify_security", true)
         try {
             val saved = org.json.JSONArray(localPrefs.getString("chat_sessions", "[]"))
             for (i in 0 until saved.length()) chatSessions.add(saved.getJSONObject(i))
@@ -203,7 +209,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 Modifier.fillMaxWidth().background(Forest).padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { notice = tr("هیچ ئاگادارکردنەوەیەکی نوێ نییە.", "No new notifications.") }) {
+                IconButton(onClick = { page = "notifications" }) {
                     Icon(Icons.Default.NotificationsNone, contentDescription = "Notifications", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.weight(1f))
@@ -354,6 +360,79 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                         }
                     }
                 }
+                "appearance" -> {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("ڕووکاری ئەپ", "App appearance"), color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { page = "settings" }) { Icon(Icons.Default.ArrowBack, null, tint = Ink) }
+                    }
+                    Text(tr("شێوازی پیشاندانی KurdAI", "Choose how KurdAI is displayed"), color = Muted, fontSize = 12.sp)
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.DarkMode, null, tint = Pink, modifier = Modifier.size(28.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(tr("شێوازی شەوانە", "Dark mode"), color = Ink, fontWeight = FontWeight.Bold)
+                                    Text(tr("ئەم وەشانە بە شێوازی شەوانە کار دەکات.", "This release currently uses the dark theme."), color = Muted, fontSize = 11.sp)
+                                }
+                                Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF39C98A))
+                            }
+                            Surface(color = Color(0xFF080B18), shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
+                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("KurdAI", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(tr("پێشبینینی ڕووکاری شەوانە", "Dark appearance preview"), color = Color(0xFFA7A9C1), fontSize = 12.sp)
+                                    Surface(color = Color(0xFF181C35), shape = RoundedCornerShape(10.dp)) {
+                                        Text(tr("ئەمە نموونەی ڕووکاری ئێستای ئەپە.", "This is a preview of the current app appearance."), color = Color.White, modifier = Modifier.fillMaxWidth().padding(12.dp), fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                            Text(tr("ڕووکاری ڕووناک لە وەشانی ئێستادا هێشتا ئامادە نییە؛ بۆیە هەڵبژاردەیەکی کارنەکەرمان دانەنـاوە.", "Light mode is not implemented in this release, so an inactive theme switch is not shown."), color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                        }
+                    }
+                    OutlinedButton(onClick = { page = "settings" }, modifier = Modifier.fillMaxWidth()) { Text(tr("گەڕانەوە بۆ ڕێکخستنەکان", "Back to settings")) }
+                }
+                "notifications" -> {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("ئاگادارکردنەوەکان", "Notifications"), color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { page = "settings" }) { Icon(Icons.Default.ArrowBack, null, tint = Ink) }
+                    }
+                    Text(tr("هەڵبژاردەکانی ئاگادارکردنەوە لەم مۆبایلە پاشەکەوت دەکرێن.", "Notification preferences are saved on this device."), color = Muted, fontSize = 12.sp)
+                    Surface(color = Panel, shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(tr("ئاگادارکردنەوەی هەژمار", "Account notifications"), color = Ink, fontWeight = FontWeight.SemiBold)
+                                    Text(tr("زانیارییە پەیوەندیدارەکان بە هەژمار", "Updates related to your account"), color = Muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = notifyAccount, onCheckedChange = { notifyAccount = it; localPrefs.edit().putBoolean("notify_account", it).apply() })
+                            }
+                            HorizontalDivider(color = Line)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(tr("نوێکارییەکانی KurdAI", "KurdAI product updates"), color = Ink, fontWeight = FontWeight.SemiBold)
+                                    Text(tr("هەواڵی تایبەتمەندی و نوێکارییەکان", "News about features and improvements"), color = Muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = notifyProduct, onCheckedChange = { notifyProduct = it; localPrefs.edit().putBoolean("notify_product", it).apply() })
+                            }
+                            HorizontalDivider(color = Line)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(tr("ئاگادارکردنەوەی پاراستن", "Security notifications"), color = Ink, fontWeight = FontWeight.SemiBold)
+                                    Text(tr("ئاگادارییە گرنگەکانی پاراستنی هەژمار", "Important account security alerts"), color = Muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = notifySecurity, onCheckedChange = { notifySecurity = it; localPrefs.edit().putBoolean("notify_security", it).apply() })
+                            }
+                        }
+                    }
+                    Surface(color = Color(0xFF181C35), shape = RoundedCornerShape(14.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.Top) {
+                            Icon(Icons.Default.Info, null, tint = Cyan)
+                            Spacer(Modifier.width(9.dp))
+                            Text(tr("تێبینی: ئەم هەڵبژاردانە لە مۆبایلەکەت پاشەکەوت دەکرێن. ناردنی ئاگادارکردنەوەی push لە سێرڤەرەوە هێشتا پێویستی بە تەواوکردنی Firebase و خزمەتی ئاگادارکردنەوە هەیە.", "Note: These preferences are saved locally. Server push delivery still requires Firebase and notification-service setup."), color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                        }
+                    }
+                    OutlinedButton(onClick = { page = "settings" }, modifier = Modifier.fillMaxWidth()) { Text(tr("گەڕانەوە بۆ ڕێکخستنەکان", "Back to settings")) }
+                }
                 "settings" -> {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("ڕێکخستن", "Settings"), color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
@@ -374,8 +453,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             }
                         }
                     }
-                    SettingsItem(tr("ڕووکاری ئەپ", "Appearance"), tr("شێوازی شەوانە", "Dark appearance"), Icons.Default.Palette, Pink) { settingsNotice = tr("شێوازی شەوانە چالاکە.", "Dark appearance is active.") }
-                    SettingsItem(tr("ئاگادارکردنەوەکان", "Notifications"), tr("ڕێکخستنی ئاگادارکردنەوە", "Notification preferences"), Icons.Default.Notifications, Color(0xFFFFB547)) { settingsNotice = tr("ڕێکخستنی ئاگادارکردنەوە لە وەشانی داهاتوودا زیاد دەکرێت.", "Notification controls are coming in a future update.") }
+                    SettingsItem(tr("ڕووکاری ئەپ", "Appearance"), tr("شێوازی شەوانە", "Dark appearance"), Icons.Default.Palette, Pink) { page = "appearance"; settingsNotice = "" }
+                    SettingsItem(tr("ئاگادارکردنەوەکان", "Notifications"), tr("ڕێکخستنی ئاگادارکردنەوە", "Notification preferences"), Icons.Default.Notifications, Color(0xFFFFB547)) { page = "notifications"; settingsNotice = "" }
                     SettingsGroupTitle(tr("هەژمار و پاراستن", "ACCOUNT & SECURITY"))
                     SettingsItem(tr("هەژمار و پاراستن", "Account security"), tr("هەمان هەژماری KurdAI.net", "Your KurdAI.net account"), Icons.Default.Security, Color(0xFF39C98A)) { page = "account" }
                     SettingsItem(tr("هەژمار و پلانەکان", "Billing & plans"), tr("بینینی زانیارییەکانی هەژمار", "View account information"), Icons.Default.CreditCard, Color(0xFFB96CFF)) { page = "account" }
