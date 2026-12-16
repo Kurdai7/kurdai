@@ -374,35 +374,55 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 "home" -> {
                     HomeHero(account = account, appLanguage = appLanguage, onAccount = { page = "account" })
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("ئامرازەکان", "Tools"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
-                        Spacer(Modifier.weight(1f))
-                        Text(tr("هەموو لە یەک شوێن", "All in one place"), fontSize = 11.sp, color = Muted)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ToolCard(tr("چاتی زیرەک", "AI Chat"), tr("پرسیار و وەرگێڕان", "Ask questions and translate"), Icons.Filled.Chat, Color(0xFFEAF2ED), Modifier.weight(1f)) { page = "chat" }
-                        ToolCard(tr("دروستکردنی وێنە", "Image Generator"), tr("بیرۆکە بکە بە وێنە", "Turn ideas into images"), Icons.Default.AutoAwesome, Color(0xFFFFF5DD), Modifier.weight(1f)) { page = "image" }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ToolCard(tr("ستۆدیۆی ڤیدیۆ", "Video Studio"), tr("دروستکردنی ڤیدیۆ", "Create videos"), Icons.Default.Movie, Color(0xFFEAF0FA), Modifier.weight(1f)) { page = "video" }
-                        ToolCard(tr("هەژمار و کرێدیت", "Account & Credits"), tr("زانیاری هەژمارەکەت", "Your account details"), Icons.Default.AccountBalanceWallet, Color(0xFFF4EAF5), Modifier.weight(1f)) { page = "account" }
-                    }
-                    if (notice.isNotBlank()) {
-                        Surface(color = Color(0xFFFFF5DD), shape = RoundedCornerShape(14.dp)) {
-                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Info, null, tint = Forest)
-                                Spacer(Modifier.width(8.dp))
-                                Text(notice, color = Ink, fontSize = 13.sp)
-                            }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tr("شوێنی کارەکەت", "Your workspace"), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
+                            Text(tr("هەموو ئامرازەکانت بە ڕێکخراویی لێرەیە", "Everything you need, clearly organized"), fontSize = 12.sp, color = Muted)
+                        }
+                        Surface(color = Color(0xFFFFF4D5), shape = RoundedCornerShape(50)) {
+                            Text("KURDAI", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp), tonalElevation = 1.dp) {
+                    HomeToolRow(
+                        title = tr("چاتی زیرەک", "AI Chat"),
+                        subtitle = tr("پرسیار بکە، وەربگێڕە و گفتوگۆ بکە", "Ask, translate and have a conversation"),
+                        icon = Icons.Filled.Chat,
+                        accent = Color(0xFFE7F1EB),
+                        onClick = { page = "chat" }
+                    )
+                    HomeToolRow(
+                        title = tr("دروستکردنی وێنە", "Image creation"),
+                        subtitle = tr("بیرۆکەکەت بکە بە وێنە", "Turn your idea into an image"),
+                        icon = Icons.Default.AutoAwesome,
+                        accent = Color(0xFFFFF3D8),
+                        onClick = { page = "image" }
+                    )
+                    HomeToolRow(
+                        title = tr("ستۆدیۆی ڤیدیۆ", "Video studio"),
+                        subtitle = tr("دۆخی خزمەتەکە ببینە و بیرۆکەکەت ئامادە بکە", "Check availability and prepare your idea"),
+                        icon = Icons.Default.Movie,
+                        accent = Color(0xFFE9EFFA),
+                        onClick = { page = "video" }
+                    )
+                    HomeToolRow(
+                        title = tr("هەژمار و کرێدیت", "Account & credits"),
+                        subtitle = tr("هەژمار، چوونەژوورەوە و زانیارییەکان", "Sign in and manage your account"),
+                        icon = Icons.Default.AccountBalanceWallet,
+                        accent = Color(0xFFF3EAF5),
+                        onClick = { page = "account" }
+                    )
+                    if (notice.isNotBlank()) {
+                        Surface(color = Color(0xFFFFF5DD), shape = RoundedCornerShape(14.dp)) {
+                            Text(notice, modifier = Modifier.padding(14.dp), color = Ink, fontSize = 13.sp)
+                        }
+                    }
+                    Surface(color = Forest, shape = RoundedCornerShape(18.dp)) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Lightbulb, null, tint = Gold, modifier = Modifier.size(26.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Column {
-                                Text(tr("بە ئاسانی دەست پێ بکە", "Get started"), fontWeight = FontWeight.Bold, color = Ink)
-                                Text(tr("ئامرازێک هەڵبژێرە و بیرۆکەکەت بنووسە.", "Choose a tool and describe your idea."), fontSize = 12.sp, color = Muted)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(tr("بیرۆکەکەت لێرە دەست پێ دەکات", "Your next idea starts here"), fontWeight = FontWeight.Bold, color = Color.White)
+                                Text(tr("ئامرازێک هەڵبژێرە و دەست بە کار بکە.", "Choose a tool and get started."), fontSize = 12.sp, color = Color.White.copy(alpha = .78f))
                             }
                         }
                     }
@@ -684,23 +704,38 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
 @Composable
 private fun HomeHero(account: String, appLanguage: String, onAccount: () -> Unit) {
     val english = appLanguage == "en"
-    Surface(color = Forest, shape = RoundedCornerShape(22.dp)) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Surface(
+        color = Forest,
+        shape = RoundedCornerShape(26.dp),
+        shadowElevation = 3.dp
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(if (english) "Hello, welcome 👋" else "سڵاو، بەخێربێیت 👋", color = Color.White.copy(alpha = .85f), fontSize = 13.sp)
-                    Text(if (english) "What would you like to create?" else "چی دەتەوێت دروست بکەیت؟", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(if (english) "WELCOME TO" else "بەخێربێیت بۆ", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text("KurdAI", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(if (english) "AI made easier in Kurdish." else "زیرەکی دەستکرد بە زمانی کوردی.", color = Color.White.copy(alpha = .82f), fontSize = 13.sp)
                 }
-                KurdFlagMark()
+                Surface(color = Color.White.copy(alpha = .10f), shape = RoundedCornerShape(18.dp)) {
+                    KurdFlagMark()
+                }
             }
-            Text(if (english) "All your AI tools in one app." else "هەموو ئامرازە زیرەکەکانت لە یەک ئەپدا.", color = Color.White.copy(alpha = .78f), fontSize = 12.sp)
-            Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(13.dp), onClick = onAccount) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AccountCircle, null, tint = Gold)
-                    Spacer(Modifier.width(8.dp))
-                    Text(account, color = Color.White, fontSize = 11.sp, maxLines = 1)
-                    Spacer(Modifier.weight(1f))
-                    Icon(Icons.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(16.dp))
+            Surface(
+                color = Color.White.copy(alpha = .12f),
+                shape = RoundedCornerShape(14.dp),
+                onClick = onAccount
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.AccountCircle, null, tint = Gold, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(account, color = Color.White, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                    Icon(Icons.Default.ChevronLeft, null, tint = Color.White.copy(alpha = .8f))
                 }
             }
             Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Gold))
@@ -728,24 +763,36 @@ private fun SectionTitle(title: String, subtitle: String) {
 }
 
 @Composable
-private fun ToolCard(
+private fun HomeToolRow(
     title: String,
     subtitle: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    tint: Color,
-    modifier: Modifier = Modifier,
+    accent: Color,
     onClick: () -> Unit
 ) {
-    Card(onClick = onClick, modifier = modifier.height(142.dp), shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
-        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(tint), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Forest, modifier = Modifier.size(23.dp))
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(accent),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = Forest, modifier = Modifier.size(25.dp))
             }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp)
-                Text(subtitle, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 15.sp)
+                Text(subtitle, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
             }
+            Icon(Icons.Default.ChevronLeft, null, tint = Muted)
         }
     }
 }
