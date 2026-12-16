@@ -462,7 +462,10 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     SettingsGroupTitle(tr("هەژمار و پاراستن", "ACCOUNT & SECURITY"))
                     SettingsItem(tr("هەژمار و پاراستن", "Account security"), tr("هەمان هەژماری KurdAI.net", "Your KurdAI.net account"), Icons.Default.Security, Color(0xFF39C98A)) { page = "account" }
                     SettingsItem(tr("هەژمار و پلانەکان", "Billing & plans"), tr("بینینی زانیارییەکانی هەژمار", "View account information"), Icons.Default.CreditCard, Color(0xFFB96CFF)) { page = "account" }
-                    if (videoIsAdmin) {\n                        SettingsGroupTitle(tr("بەشی تایبەتی ئەدمین", "ADMINISTRATION"))\n                        SettingsItem(tr("داشبۆردی ئەدمین", "Admin dashboard"), tr("بەڕێوەبردنی هەژمار، ڤیدیۆ و پارەدان", "Manage accounts, videos and billing"), Icons.Default.AdminPanelSettings, Gold) { page = "admin"; notice = "" }\n                    }\n                    SettingsGroupTitle(tr("زانیاری و یارمەتی", "INFORMATION & SUPPORT"))
+                    if (videoIsAdmin) {
+                        SettingsGroupTitle(tr("بەشی تایبەتی ئەدمین", "ADMINISTRATION"))
+                        SettingsItem(tr("داشبۆردی ئەدمین", "Admin dashboard"), tr("بەڕێوەبردنی هەژمار، ڤیدیۆ و پارەدان", "Manage accounts, videos and billing"), Icons.Default.AdminPanelSettings, Gold) { page = "admin"; notice = "" }
+                    }\n                    SettingsGroupTitle(tr("زانیاری و یارمەتی", "INFORMATION & SUPPORT"))
                     SettingsItem(tr("دەربارەی KurdAI", "About KurdAI"), tr("KurdAI Android · 1.1.0", "KurdAI Android · 1.1.0"), Icons.Default.Info, Cyan) { settingsNotice = tr("KurdAI، یاریدەدەری زیرەکی دەستکرد بە زمانی کوردی.", "KurdAI — AI assistance in Kurdish.") }
                     SettingsItem(tr("یارمەتی و پشتیوانی", "Help & support"), tr("کردنەوەی وێبسایتی KurdAI", "Open KurdAI website"), Icons.Default.Help, Color(0xFFFFB547)) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net"))) }
                     SettingsItem(tr("مێژووی چات", "Chat history"), tr("${chatSessions.size} چات لەم مۆبایلە خەزن کراوە", "${chatSessions.size} chats saved on this device"), Icons.Default.History, Pink) { showChatHistory = true; page = "chat" }
