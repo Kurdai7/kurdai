@@ -773,16 +773,12 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             }
                             Text(tr("ستایلی دروستکردنی ڤیدیۆ", "Video generation style"), color = Ink, fontWeight = FontWeight.Bold)
                             Text(tr("ستایلێک هەڵبژێرە بۆ دیمەن و شێوازی ڤیدیۆکەت.", "Choose the visual style for your video."), color = Muted, fontSize = 11.sp)
+                            // Keep the native choices aligned with the styles accepted by the live /api/video endpoint.
                             val videoStyles = listOf(
                                 "3D Animation" to "٣D ئەنیمەیشن",
                                 "Cinematic" to "سینەمایی",
                                 "Cartoon" to "کارتۆن",
-                                "Realistic" to "ڕاستەقینە",
-                                "Anime" to "ئەنیمەی ژاپۆنی",
-                                "Documentary" to "بەڵگەنامەیی",
-                                "Fantasy" to "خەیاڵی",
-                                "Stop Motion" to "جووڵەی وێستاو",
-                                "Watercolor" to "ڕەنگی ئاو"
+                                "Realistic" to "ڕاستەقینە"
                             )
                             videoStyles.chunked(2).forEach { rowStyles ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
