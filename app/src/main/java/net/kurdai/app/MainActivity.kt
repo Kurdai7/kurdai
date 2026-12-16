@@ -72,10 +72,10 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = android.graphics.Color.rgb(7, 9, 22)
         val prefs = getSharedPreferences("kurdai_session", MODE_PRIVATE)
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(
-                primary = Forest, secondary = Gold, background = Canvas,
-                surface = Color.White, onBackground = Ink, onSurface = Ink
-            )) {
+            MaterialTheme(colorScheme = darkColorScheme(
+                primary = Purple, secondary = Cyan, background = Canvas,
+                surface = Panel, onBackground = Ink, onSurface = Ink
+            )) {{
                 KurdAIApp(
                     initialToken = prefs.getString("token", null),
                     saveToken = { prefs.edit().putString("token", it).apply() },
