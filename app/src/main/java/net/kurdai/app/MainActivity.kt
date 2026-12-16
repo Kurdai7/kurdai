@@ -211,7 +211,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 if (videoIsAdmin) IconButton(onClick = { page = "admin" }) { Icon(Icons.Default.AdminPanelSettings, contentDescription = "Admin", tint = Gold, modifier = Modifier.size(25.dp)) }
                 IconButton(onClick = { page = "account" }) {
-                    Icon(Icons.Default.AccountCircle, contentDescription = "هەژمار", tint = Color.White, modifier = Modifier.size(27.dp))
+                    Icon(Icons.Default.AccountCircle, contentDescription = tr("هەژمار", "Account"), tint = Color.White, modifier = Modifier.size(27.dp))
                 }
             }
         },
@@ -244,13 +244,13 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                         Surface(color = Forest, shape = RoundedCornerShape(18.dp)) {
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("KurdAI ADMIN", color = Gold, fontWeight = FontWeight.Bold)
-                                Text("هەژمارەکان: ${users.optInt("total")} · پشتڕاستکراو: ${users.optInt("verified")}", color = Color.White)
-                                Text("داواکاریی ڤیدیۆ: ${videos.optInt("total")} · ئامادە: ${videos.optInt("ready")} · سەرنەکەوتوو: ${videos.optInt("failed")}", color = Color.White)
-                                Text("داواکاریی پارەدان: ${billing.optInt("orders")} · پارەی وەرگیراو: €${"%.2f".format(billing.optDouble("revenueCents") / 100.0)}", color = Color.White)
+                                Text(tr("هەژمارەکان: ${users.optInt("total")} · پشتڕاستکراو: ${users.optInt("verified")}", "Accounts: ${users.optInt("total")} · verified: ${users.optInt("verified")}"), color = Color.White)
+                                Text(tr("داواکاریی ڤیدیۆ: ${videos.optInt("total")} · ئامادە: ${videos.optInt("ready")} · سەرنەکەوتوو: ${videos.optInt("failed")}", "Video jobs: ${videos.optInt("total")} · ready: ${videos.optInt("ready")} · failed: ${videos.optInt("failed")}"), color = Color.White)
+                                Text(tr("داواکاریی پارەدان: ${billing.optInt("orders")} · پارەی وەرگیراو: €${"%.2f".format(billing.optDouble("revenueCents") / 100.0)}", "Payment orders: ${billing.optInt("orders")} · received: €${"%.2f".format(billing.optDouble("revenueCents") / 100.0)}"), color = Color.White)
                             }
                         }
                     }
-                    Text("نرخی ئەدمین لە ستۆدیۆی ئەدمین جیاوازە؛ کرێدیتی کڕیار کەم ناکرێتەوە. سنووری مانگانەی سێرڤەر بەپێی ڕێکخستنەکانی ئەدمینە.", color = Muted, fontSize = 12.sp)
+                    Text(tr("نرخی ئەدمین لە ستۆدیۆی ئەدمین جیاوازە؛ کرێدیتی کڕیار کەم ناکرێتەوە. سنووری مانگانەی سێرڤەر بەپێی ڕێکخستنەکانی ئەدمینە.", "Admin studio pricing is separate; customer credits are not deducted. The server enforces the admin monthly limit."), color = Muted, fontSize = 12.sp)
                     Button(onClick = { page = "adminVideo" }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Movie, null); Spacer(Modifier.width(8.dp)); Text(tr("کردنەوەی ستۆدیۆی تایبەتی ڤیدیۆ", "Open admin video studio")) }
                     OutlinedButton(onClick = { scope.launch { try { adminOverview = api("/api/admin/overview", token = token) } catch (e: Exception) { notice = e.message ?: "نوێکردنەوە سەرکەوتوو نەبوو." } } }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Refresh, null); Text(tr("نوێکردنەوەی داشبۆرد", "Refresh dashboard")) }
                     if (notice.isNotBlank()) Text(notice, color = Muted, fontSize = 12.sp)
@@ -260,8 +260,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     Surface(color = Forest, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("ADMIN VIDEO WORKSPACE", color = Gold, fontWeight = FontWeight.Bold)
-                            Text("نرخی ئەدمین: ٠ کرێدیتی کڕیار. سنووری مانگانەی ئەدمین لە سێرڤەرەوە جێبەجێ دەکرێت (بنەڕەت: €10).", color = Color.White, fontSize = 12.sp)
-                            Text("هیچ دروستکردنێک تا quote، ڕەزامەندی و پشتڕاستکردنەوەی سێرڤەر دەست پێ ناکات.", color = Color.White.copy(alpha=.8f), fontSize = 11.sp)
+                            Text(tr("نرخی ئەدمین: ٠ کرێدیتی کڕیار. سنووری مانگانەی ئەدمین لە سێرڤەرەوە جێبەجێ دەکرێت (بنەڕەت: €10).", "Admin price: 0 customer credits. The server enforces the admin monthly limit (default: €10)."), color = Color.White, fontSize = 12.sp)
+                            Text(tr("هیچ دروستکردنێک تا quote، ڕەزامەندی و پشتڕاستکردنەوەی سێرڤەر دەست پێ ناکات.", "Generation starts only after a quote, approval, and server verification."), color = Color.White.copy(alpha=.8f), fontSize = 11.sp)
                         }
                     }
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
@@ -277,8 +277,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             Text(tr("ماوە: $videoDuration چرکە", "Duration: $videoDuration seconds"), color = Forest, fontWeight = FontWeight.Bold)
                             Slider(value = videoDuration.toFloat(), onValueChange = { videoDuration = it.toInt().coerceIn(3,70); videoQuote=null; videoApproved=false }, valueRange = 4f..70f, steps = 65)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = videoAspect == "16:9", onClick = { videoAspect = "16:9"; videoQuote=null; videoApproved=false }, label = { Text("16:9 ئاسۆیی") })
-                                FilterChip(selected = videoAspect == "9:16", onClick = { videoAspect = "9:16"; videoQuote=null; videoApproved=false }, label = { Text("9:16 ستوونی") })
+                                FilterChip(selected = videoAspect == "16:9", onClick = { videoAspect = "16:9"; videoQuote=null; videoApproved=false }, label = { Text(tr("16:9 ئاسۆیی", "16:9 Landscape")) })
+                                FilterChip(selected = videoAspect == "9:16", onClick = { videoAspect = "9:16"; videoQuote=null; videoApproved=false }, label = { Text(tr("9:16 ستوونی", "9:16 Portrait")) })
                             }
                             OutlinedButton(onClick = { referencePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text(if (videoReference == null) "زیادکردنی وێنەی ڕەفەرەنس" else "گۆڕینی وێنەی ڕەفەرەنس") }
                             if (videoReference != null) Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.CheckCircle, null, tint = Forest); Text("وێنەی سەرچاوە ئامادەیە: $videoReferenceName", color = Muted, fontSize = 11.sp); TextButton(onClick = { videoReference=null; videoReferenceName=""; videoQuote=null; videoApproved=false }) { Text(tr("لابردن", "Remove")) } }
@@ -343,7 +343,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                             } catch (e: Exception) { videoQuoteStatus = e.message ?: "نەتوانرا دۆخی ڤیدیۆ بپشکنرێت." }
                                             busy = false
                                         }
-                                    }, enabled = !busy) { Icon(Icons.Default.Refresh, null); Text("نوێکردنەوەی دۆخ") }
+                                    }, enabled = !busy) { Icon(Icons.Default.Refresh, null); Text(tr("نوێکردنەوەی دۆخ", "Refresh status")) }
                                 }
                             }
                         }
@@ -360,9 +360,9 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             }
                             Divider()
                             Text(tr("هەژمار و پاراستن", "Account and security"), fontWeight = FontWeight.Bold, color = Forest)
-                            Text("هەمان هەژماری KurdAI.net بەکاردێت. وشەی نهێنی لە سێرڤەری KurdAI پارێزراوە و لەم ئەپەدا نیشان نادرێت.", color = Muted, fontSize = 12.sp)
-                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net"))) }, modifier = Modifier.fillMaxWidth()) { Text("کردنەوەی وێبسایتی KurdAI") }
-                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net/chat.html"))) }, modifier = Modifier.fillMaxWidth()) { Text("یارمەتی و چاتی وێبسایت") }
+                            Text(tr("هەمان هەژماری KurdAI.net بەکاردێت. وشەی نهێنی لە سێرڤەری KurdAI پارێزراوە و لەم ئەپەدا نیشان نادرێت.", "Use the same KurdAI.net account. Your password is protected on KurdAI servers and is never displayed in this app."), color = Muted, fontSize = 12.sp)
+                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net"))) }, modifier = Modifier.fillMaxWidth()) { Text(tr("کردنەوەی وێبسایتی KurdAI", "Open KurdAI website")) }
+                            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kurdai.net/chat.html"))) }, modifier = Modifier.fillMaxWidth()) { Text(tr("یارمەتی و چاتی وێبسایت", "Website help and chat")) }
                             Divider()
                             Text(tr("مێژووی چات", "Chat history"), fontWeight = FontWeight.Bold, color = Forest)
                             Text(tr("${chatSessions.size} چات لەسەر ئەم مۆبایلە خەزن کراوە.", "${chatSessions.size} chats are saved on this device."), color = Muted, fontSize = 12.sp)
@@ -465,8 +465,8 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = chatMode == "chat", onClick = { chatMode = "chat" }, label = { Text("چات") })
-                                FilterChip(selected = chatMode == "translate", onClick = { chatMode = "translate" }, label = { Text("وەرگێڕان") })
+                                FilterChip(selected = chatMode == "chat", onClick = { chatMode = "chat" }, label = { Text(tr("چات", "Chat")) })
+                                FilterChip(selected = chatMode == "translate", onClick = { chatMode = "translate" }, label = { Text(tr("وەرگێڕان", "Translate")) })
                                 Spacer(Modifier.weight(1f))
                                 TextButton(onClick = { chatMessages.clear(); chatAnswer = ""; chatInput = ""; activeChatTitle = "" }) { Text(tr("چاتی نوێ", "New chat")) }
                 TextButton(onClick = { showChatHistory = true }) { Text(tr("مێژوو (${chatSessions.size})", "History (${chatSessions.size})")) }
@@ -496,13 +496,13 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             chatMessages.forEach { (role, content) ->
                                 Surface(color = if (role == "user") Color(0xFFEAF2ED) else Color(0xFFF5F7F2), shape = RoundedCornerShape(14.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                                        Text(if (role == "user") "تۆ" else "KurdAI", color = Forest, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(if (role == "user") tr("تۆ", "You") else "KurdAI", color = Forest, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         Spacer(Modifier.height(4.dp))
                                         Text(content, color = Ink, lineHeight = 23.sp)
                                     }
                                 }
                             }
-                            OutlinedTextField(chatInput, { chatInput = it }, label = { Text(if (chatMode == "translate") "دەقەکەت بۆ وەرگێڕان بنووسە..." else "نامەکەت لێرە بنووسە...") }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 7, shape = RoundedCornerShape(14.dp))
+                            OutlinedTextField(chatInput, { chatInput = it }, label = { Text(if (chatMode == "translate") tr("دەقەکەت بۆ وەرگێڕان بنووسە...", "Enter text to translate...") else tr("نامەکەت لێرە بنووسە...", "Type your message here..."))) }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 7, shape = RoundedCornerShape(14.dp))
                             Button(onClick = {
                                 scope.launch {
                                     val prompt = chatInput.trim()
@@ -533,7 +533,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                     busy = false
                                 }
                             }, enabled = !busy && chatInput.isNotBlank(), modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
-                                Icon(Icons.Filled.Send, null); Spacer(Modifier.width(8.dp)); Text(if (busy) "چاوەڕێ بکە..." else if (chatMode == "translate") "وەرگێڕان" else "ناردنی پرسیار")
+                                Icon(Icons.Filled.Send, null); Spacer(Modifier.width(8.dp)); Text(if (busy) tr("چاوەڕێ بکە...", "Please wait...") else if (chatMode == "translate") tr("وەرگێڕان", "Translate") else tr("ناردنی پرسیار", "Send message"))
                             }
                         }
                     }
@@ -643,7 +643,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                         }
                                         notice = "وێنەکە لە گەلەری مۆبایل پاشەکەوت کرا."
                                     } catch (e: Exception) { notice = e.message ?: "پاشەکەوتکردن سەرکەوتوو نەبوو." }
-                                }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Download, null); Spacer(Modifier.width(8.dp)); Text("پاشەکەوتکردن لە گەلەری") }
+                                }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Download, null); Spacer(Modifier.width(8.dp)); Text(tr("پاشەکەوتکردن لە گەلەری", "Save to gallery")) }
                             }
                         }
                     }
@@ -655,10 +655,10 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
     if (showChatHistory) {
         AlertDialog(
             onDismissRequest = { showChatHistory = false },
-            title = { Text("مێژووی چاتەکان") },
+            title = { Text(tr("مێژووی چاتەکان", "Chat history")) },
             text = {
                 Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (chatSessions.isEmpty()) Text("هێشتا هیچ چاتێک خەزن نەکراوە.", color = Muted)
+                    if (chatSessions.isEmpty()) Text(tr("هێشتا هیچ چاتێک خەزن نەکراوە.", "No chats have been saved yet."), color = Muted)
                     chatSessions.forEachIndexed { index, session ->
                         OutlinedButton(onClick = {
                             chatMessages.clear()
@@ -676,7 +676,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showChatHistory = false }) { Text("داخستن") } }
+            confirmButton = { TextButton(onClick = { showChatHistory = false }) { Text(tr("داخستن", "Close")) } }
         )
     }
 }
