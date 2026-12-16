@@ -280,7 +280,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 FilterChip(selected = videoAspect == "16:9", onClick = { videoAspect = "16:9"; videoQuote=null; videoApproved=false }, label = { Text(tr("16:9 ئاسۆیی", "16:9 Landscape")) })
                                 FilterChip(selected = videoAspect == "9:16", onClick = { videoAspect = "9:16"; videoQuote=null; videoApproved=false }, label = { Text(tr("9:16 ستوونی", "9:16 Portrait")) })
                             }
-                            OutlinedButton(onClick = { referencePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text(if (videoReference == null) "زیادکردنی وێنەی ڕەفەرەنس" else "گۆڕینی وێنەی ڕەفەرەنس") }
+                            OutlinedButton(onClick = { referencePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text(if (videoReference == null) tr("زیادکردنی وێنەی ڕەفەرەنس", "Add reference image") else tr("گۆڕینی وێنەی ڕەفەرەنس", "Change reference image")) }
                             if (videoReference != null) Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.CheckCircle, null, tint = Forest); Text("وێنەی سەرچاوە ئامادەیە: $videoReferenceName", color = Muted, fontSize = 11.sp); TextButton(onClick = { videoReference=null; videoReferenceName=""; videoQuote=null; videoApproved=false }) { Text(tr("لابردن", "Remove")) } }
                             Button(onClick = {
                                 scope.launch {
@@ -366,7 +366,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                             Divider()
                             Text(tr("مێژووی چات", "Chat history"), fontWeight = FontWeight.Bold, color = Forest)
                             Text(tr("${chatSessions.size} چات لەسەر ئەم مۆبایلە خەزن کراوە.", "${chatSessions.size} chats are saved on this device."), color = Muted, fontSize = 12.sp)
-                            OutlinedButton(onClick = { chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply(); settingsNotice = "مێژووی چات لەم مۆبایلە سڕایەوە." }, modifier = Modifier.fillMaxWidth()) { Text(tr("سڕینەوەی مێژووی چات", "Clear chat history")) }
+                            OutlinedButton(onClick = { chatSessions.clear(); chatMessages.clear(); localPrefs.edit().remove("chat_sessions").apply(); settingsNotice = tr("مێژووی چات لەم مۆبایلە سڕایەوە.", "Chat history was deleted from this device.") }, modifier = Modifier.fillMaxWidth()) { Text(tr("سڕینەوەی مێژووی چات", "Clear chat history")) }
                             if (settingsNotice.isNotBlank()) Text(settingsNotice, color = Forest, fontSize = 12.sp)
                             Text("KurdAI Android · 1.1.0", color = Muted, fontSize = 11.sp)
                         }
@@ -447,7 +447,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 TextButton(onClick = { registerMode = !registerMode; accountMessage = "" }) {
                                     Text(if (registerMode) tr("هەژماری هەیە؟ بچۆ ژوورەوە", "Already have an account? Sign in") else tr("هەژمارت نییە؟ هەژمار دروست بکە", "New to KurdAI? Create an account"))
                                 }
-                                Text("هەژماری نوێ پێویستی بە پشتڕاستکردنەوەی ئیمەیڵ هەیە. ئەگەر هەژمارت پێشتر لە وێبسایت دروست کردووە، تەنها بچۆ ژوورەوە.", fontSize = 12.sp, color = Muted)
+                                Text(tr("هەژماری نوێ پێویستی بە پشتڕاستکردنەوەی ئیمەیڵ هەیە. ئەگەر هەژمارت پێشتر لە وێبسایت دروست کردووە، تەنها بچۆ ژوورەوە.", "New accounts require email verification. If you already created an account on the website, simply sign in."), fontSize = 12.sp, color = Muted)
                             } else {
                                 Text(tr("دۆخی وێنە: $imageQuotaStatus", "Image status: $imageQuotaStatus"), color = Muted, fontSize = 12.sp)
                                 OutlinedButton(onClick = {
@@ -641,7 +641,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                         context.contentResolver.openOutputStream(uri)?.use { out ->
                                             if (!bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, out)) throw IOException("پاشەکەوتکردن سەرکەوتوو نەبوو.")
                                         }
-                                        notice = "وێنەکە لە گەلەری مۆبایل پاشەکەوت کرا."
+                                        notice = tr("وێنەکە لە گەلەری مۆبایل پاشەکەوت کرا.", "Image saved to your phone gallery.")
                                     } catch (e: Exception) { notice = e.message ?: "پاشەکەوتکردن سەرکەوتوو نەبوو." }
                                 }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Download, null); Spacer(Modifier.width(8.dp)); Text(tr("پاشەکەوتکردن لە گەلەری", "Save to gallery")) }
                             }
