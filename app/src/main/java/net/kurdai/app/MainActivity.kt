@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = darkColorScheme(
                 primary = Purple, secondary = Cyan, background = Canvas,
                 surface = Panel, onBackground = Ink, onSurface = Ink
-            )) {{
+            )) {
                 KurdAIApp(
                     initialToken = prefs.getString("token", null),
                     saveToken = { prefs.edit().putString("token", it).apply() },
