@@ -199,25 +199,23 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
         containerColor = Canvas,
         topBar = {
             Row(
-                Modifier.fillMaxWidth().background(Forest).padding(horizontal = 18.dp, vertical = 14.dp),
+                Modifier.fillMaxWidth().background(Forest).padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                IconButton(onClick = { page = "settings" }) {
+                    Icon(Icons.Default.Menu, contentDescription = "Menu", tint = Color.White, modifier = Modifier.size(25.dp))
+                }
+                Spacer(Modifier.weight(1f))
                 Image(
                     painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_kurdai),
                     contentDescription = "KurdAI logo",
-                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(13.dp))
+                    modifier = Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
                 )
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("KurdAI", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Text(tr("داهێنان بە زمانی کوردی", "Create in Kurdish"), color = Color.White.copy(alpha = .78f), fontSize = 11.sp)
-                }
-                IconButton(onClick = { page = "settings" }) {
-                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.White, modifier = Modifier.size(24.dp))
-                }
-                if (videoIsAdmin) IconButton(onClick = { page = "admin" }) { Icon(Icons.Default.AdminPanelSettings, contentDescription = "Admin", tint = Gold, modifier = Modifier.size(25.dp)) }
-                IconButton(onClick = { page = "account" }) {
-                    Icon(Icons.Default.AccountCircle, contentDescription = tr("هەژمار", "Account"), tint = Color.White, modifier = Modifier.size(27.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("KurdAI", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { notice = tr("هیچ ئاگادارکردنەوەیەکی نوێ نییە.", "No new notifications.") }) {
+                    Icon(Icons.Default.NotificationsNone, contentDescription = "Notifications", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
         },
@@ -397,9 +395,14 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                 }
                 "home" -> {
                     Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(tr("بەخێربێیت، دەتەوێت چی دروست بکەیت؟", "Welcome! What would you like to create?"), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-                            Text(tr("هەموو ئامرازە زیرەکەکانت لە یەک شوێن", "All your AI tools in one place"), fontSize = 12.sp, color = Muted)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(tr("بەخێربێیت، دەتەوێت چی دروست بکەیت؟", "Welcome! What would you like to create?"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                                Text(tr("هەموو ئامرازە زیرەکەکانت لە یەک شوێن", "All your AI tools in one place"), fontSize = 12.sp, color = Muted)
+                            }
+                            Surface(color = Color(0xFF29204D), shape = CircleShape, onClick = { page = "account" }) {
+                                Icon(Icons.Default.AccountCircle, null, tint = Cyan, modifier = Modifier.padding(9.dp).size(30.dp))
+                            }
                         }
                         Surface(color = Color(0xFF11162B), shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF59408B))) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
