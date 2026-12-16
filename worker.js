@@ -197,6 +197,16 @@ async function handleChatHistory(request, env, user) {
         .bind(user.id,item.id,title,JSON.stringify(messages),updated));
     }
     if (statements.length) await env.DB.batch(statements);
+    // The submitted list is the caller's complete 30-chat snapshot; remove older rows
+    // that fell out of the local history limit, without touching another account.
+    if (body.conversations.length) {
+      const ids=body.conversations.map(item=>item.id);
+      const placeholders=ids.map(()=>'?').join(',');
+      await env.DB.prepare(`DELETE FROM chat_conversations WHERE user_id=? AND conversation_id NOT IN (${placeholders})`)
+        .bind(user.id,...ids).run();
+    } else {
+      await env.DB.prepare('DELETE FROM chat_conversations WHERE user_id=?').bind(user.id).run();
+    }
     return json({ok:true,saved:statements.length});
   } catch (error) {
     if (error instanceof SyntaxError) return json({error:'JSON دروست نییە.'},400);
