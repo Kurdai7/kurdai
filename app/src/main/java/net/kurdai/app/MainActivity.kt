@@ -502,7 +502,7 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                     }
                                 }
                             }
-                            OutlinedTextField(chatInput, { chatInput = it }, label = { Text(if (chatMode == "translate") tr("دەقەکەت بۆ وەرگێڕان بنووسە...", "Enter text to translate...") else tr("نامەکەت لێرە بنووسە...", "Type your message here..."))) }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 7, shape = RoundedCornerShape(14.dp))
+                            OutlinedTextField(chatInput, { chatInput = it }, label = { Text(if (chatMode == "translate") tr("دەقەکەت بۆ وەرگێڕان بنووسە...", "Enter text to translate...") else tr("نامەکەت لێرە بنووسە...", "Type your message here...")) }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 7, shape = RoundedCornerShape(14.dp))
                             Button(onClick = {
                                 scope.launch {
                                     val prompt = chatInput.trim()
