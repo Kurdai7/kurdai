@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -394,52 +395,71 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     if (settingsNotice.isNotBlank()) Text(settingsNotice, color = Cyan, fontSize = 12.sp)
                 }
                 "home" -> {
-                    Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(tr("بەخێربێیت، دەتەوێت چی دروست بکەیت؟", "Welcome! What would you like to create?"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-                                Text(tr("هەموو ئامرازە زیرەکەکانت لە یەک شوێن", "All your AI tools in one place"), fontSize = 12.sp, color = Muted)
-                            }
-                            Surface(color = Color(0xFF29204D), shape = CircleShape, onClick = { page = "account" }) {
-                                Icon(Icons.Default.AccountCircle, null, tint = Cyan, modifier = Modifier.padding(9.dp).size(30.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            color = Color.Transparent,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF6540A8))
+                        ) {
+                            Row(
+                                Modifier.background(Brush.linearGradient(listOf(Color(0xFF351078), Color(0xFF171D54), Color(0xFF082D5C))))
+                                    .padding(start = 17.dp, top = 17.dp, bottom = 17.dp, end = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text(tr("بەخێربێیت", "Welcome to KurdAI"), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(tr("لەگەڵ KurdAI هەموو کارتێک بە زیرەکی و ئاسانترە", "Your Kurdish AI assistant, ready to help"), color = Color(0xFFE1D8FF), fontSize = 12.sp, lineHeight = 18.sp)
+                                }
+                                Text("🤖", fontSize = 65.sp)
                             }
                         }
-                        Surface(color = Color(0xFF11162B), shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF59408B))) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Send, null, tint = Cyan, modifier = Modifier.size(23.dp))
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = Color.Transparent,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF67419B))
+                        ) {
+                            Row(
+                                Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF19132F), Color(0xFF111B37))))
+                                    .padding(horizontal = 15.dp, vertical = 17.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.AutoAwesome, null, tint = Pink, modifier = Modifier.size(24.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Text(tr("بیرۆکەکەت بنووسە و دەست پێ بکە...", "Describe your idea and get started..."), color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                                Icon(Icons.Default.AutoAwesome, null, tint = Pink, modifier = Modifier.size(23.dp))
+                                Icon(Icons.Default.Send, null, tint = Cyan, modifier = Modifier.size(24.dp))
                             }
                         }
-                        Text(tr("ئامرازەکان", "AI tools"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
+                        Text(tr("ئامرازەکان", "AI tools"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            HomeShortcut(tr("گفتوگۆی زیرەک", "AI Chat"), tr("پرسیار بکە و وەڵام وەربگرە", "Ask and get answers"), Icons.Filled.Chat, Color(0xFF5122A6), Modifier.weight(1f)) { page = "chat" }
-                            HomeShortcut(tr("دروستکردنی وێنە", "Image creation"), tr("وێنەی تایبەت دروست بکە", "Create custom images"), Icons.Default.Image, Color(0xFF075B9E), Modifier.weight(1f)) { page = "image" }
+                            HomeShortcut(tr("گفتوگۆی زیرەک", "AI Chat"), tr("پرسیار بکە و وەڵام وەربگرە", "Ask and get answers"), Icons.Filled.Chat, Color(0xFF8D22EF), Modifier.weight(1f)) { page = "chat" }
+                            HomeShortcut(tr("دروستکردنی وێنە", "Image creation"), tr("وێنەی تایبەت دروست بکە", "Create custom images"), Icons.Default.Image, Color(0xFF087FD9), Modifier.weight(1f)) { page = "image" }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            HomeShortcut(tr("دروستکردنی ڤیدیۆ", "Video creation"), tr("ستۆدیۆی ڤیدیۆ", "Video studio"), Icons.Default.Movie, Color(0xFF9A3D13), Modifier.weight(1f)) { page = "video" }
-                            HomeShortcut(tr("نووسین و دەستکاری", "Writing & editing"), tr("نووسین و وەرگێڕان", "Write and translate"), Icons.Default.Description, Color(0xFF087A59), Modifier.weight(1f)) { page = "chat" }
+                            HomeShortcut(tr("دروستکردنی ڤیدیۆ", "Video creation"), tr("ڤیدیۆی خۆت دروست بکە", "Create your own video"), Icons.Default.Movie, Color(0xFFFF7519), Modifier.weight(1f)) { page = "video" }
+                            HomeShortcut(tr("نووسین و دەستکاری", "Writing & editing"), tr("نووسین و وەرگێڕان", "Write and translate"), Icons.Default.Description, Color(0xFF08B77D), Modifier.weight(1f)) { page = "chat" }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            HomeShortcut(tr("دەنگ و وتار", "Voice & audio"), tr("کار لەسەر دەنگ", "Work with audio"), Icons.Default.GraphicEq, Color(0xFF9B168B), Modifier.weight(1f)) { page = "chat" }
-                            HomeShortcut(tr("وەرگێڕان", "Translation"), tr("وەرگێڕانی زمانەکان", "Translate languages"), Icons.Default.Translate, Color(0xFF214EC1), Modifier.weight(1f)) { page = "chat" }
+                            HomeShortcut(tr("دەنگ و وتار", "Voice & audio"), tr("دەنگ و وتار بەکاربهێنە", "Work with audio"), Icons.Default.GraphicEq, Color(0xFFD91EB5), Modifier.weight(1f)) { page = "chat" }
+                            HomeShortcut(tr("وەرگێڕان", "Translation"), tr("لە نێوان زمانەکاندا", "Translate between languages"), Icons.Default.Translate, Color(0xFF2869F5), Modifier.weight(1f)) { page = "chat" }
                         }
-                        Surface(color = Color(0xFF11162B), shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
-                            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.AutoAwesome, null, tint = Pink, modifier = Modifier.size(25.dp))
-                                Spacer(Modifier.width(10.dp))
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = Color.Transparent,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Line)
+                        ) {
+                            Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF15152F), Color(0xFF101D36)))).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.AutoAwesome, null, tint = Cyan, modifier = Modifier.size(27.dp))
+                                Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text("KurdAI", color = Ink, fontWeight = FontWeight.Bold)
-                                    Text(tr("هەموو تواناکانی زیرەکی دەستکرد بە زمانی کوردی", "AI tools with Kurdish language support"), color = Muted, fontSize = 11.sp)
+                                    Text("KurdAI", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                                    Text(tr("یاریدەدەری زیرەکی دەستکرد بە زمانی کوردی", "Your AI assistant in Kurdish"), color = Muted, fontSize = 11.sp)
                                 }
                             }
                         }
-                        if (notice.isNotBlank()) {
-                            Surface(color = Color(0xFF30233D), shape = RoundedCornerShape(14.dp)) {
-                                Text(notice, modifier = Modifier.padding(14.dp), color = Color(0xFFF2D9FF), fontSize = 13.sp)
-                            }
-                        }
+                        if (notice.isNotBlank()) Text(notice, color = Color(0xFFF2D9FF), fontSize = 13.sp)
                     }
                 }
                 "account" -> {
@@ -793,17 +813,25 @@ private fun HomeShortcut(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Card(onClick = onClick, modifier = modifier.height(145.dp), shape = RoundedCornerShape(19.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel),
+    Card(
+        onClick = onClick,
+        modifier = modifier.height(145.dp),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
-        Column(Modifier.fillMaxSize().padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp)).background(accent), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(23.dp))
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .75f))
+    ) {
+        Column(
+            Modifier.fillMaxSize().background(Brush.linearGradient(listOf(accent, accent.copy(red = (accent.red * .58f).coerceIn(0f,1f), green = (accent.green * .58f).coerceIn(0f,1f), blue = (accent.blue * .72f).coerceIn(0f,1f)), Color(0xFF11152D))))
+                .padding(13.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Box(Modifier.size(45.dp).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = .17f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(25.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp)
-                Text(subtitle, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                Text(title, fontWeight = FontWeight.Bold, color = Color.White, fontSize = 13.sp)
+                Text(subtitle, color = Color(0xFFE2E4F8), fontSize = 10.sp, lineHeight = 14.sp)
             }
         }
     }
