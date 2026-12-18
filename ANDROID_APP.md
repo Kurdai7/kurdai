@@ -13,6 +13,10 @@ KurdAI is a dedicated native Android application built with Jetpack Compose. It 
 - Native image-generation screen using the existing authenticated `/api/image` endpoint, quota status and saving generated images to the device gallery.
 - An admin-only video workspace/status interface. It is not a public customer video studio.
 
+## Privacy policy draft
+
+A source-based owner-review draft is available at [docs/PRIVACY_POLICY_DRAFT.md](docs/PRIVACY_POLICY_DRAFT.md). It is intentionally marked **not ready to publish**: the legal operator identity, privacy contact, provider inventory/regions, retention periods and tested account-deletion process must be confirmed by the owner before a public policy URL is created or submitted to Google Play.
+
 ## Not yet ready for public release
 
 - Native registration and email verification UX.
