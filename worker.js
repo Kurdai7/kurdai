@@ -152,6 +152,69 @@ async function currentUser(request, env) {
   return row || null;
 }
 
+async function handleChatHistory(request, env, user) {
+  const headers = { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff' };
+  const json = (body,status=200) => new Response(JSON.stringify(body),{status,headers});
+  if (!user) return json({error:'بۆ ئەم کارە بچۆ ژوورەوە.'},401);
+  try {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS chat_conversations (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      conversation_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      messages_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY(user_id, conversation_id)
+    )`).run();
+    if (request.method === 'GET') {
+      const result = await env.DB.prepare(
+        'SELECT conversation_id AS id, title, messages_json AS messagesJson, updated_at AS updated FROM chat_conversations WHERE user_id=? ORDER BY updated_at DESC LIMIT 30'
+      ).bind(user.id).all();
+      const conversations = (result.results || []).map(row => {
+        let messages=[];
+        try { messages=JSON.parse(row.messagesJson); } catch (_) {}
+        return {id:row.id,title:row.title,messages,updated:row.updated};
+      });
+      return json({ok:true,conversations});
+    }
+    if (request.method !== 'POST') return json({error:'تەنها GET و POST پەسەندن.'},405);
+    const raw=await request.text();
+    if (raw.length>65000) return json({error:'مێژووی چات زۆر گەورەیە.'},413);
+    const body=JSON.parse(raw);
+    if (!body || typeof body !== 'object' || !Array.isArray(body.conversations) || body.conversations.length>30) return json({error:'داتای مێژووی چات دروست نییە.'},400);
+    const statements=[];
+    for (const item of body.conversations) {
+      if (!item || typeof item.id!=='string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(item.id) || typeof item.title!=='string' || !Array.isArray(item.messages) || item.messages.length>30) return json({error:'یەکێک لە چاتەکان دروست نییە.'},400);
+      const messages=[];
+      for (const message of item.messages) {
+        if (!message || !['user','assistant'].includes(message.role) || typeof message.content!=='string' || message.content.length>2000) return json({error:'ناوەڕۆکی چات دروست نییە.'},400);
+        messages.push({role:message.role,content:message.content});
+      }
+      const title=item.title.trim().slice(0,120) || 'KurdAI Chat';
+      const updated=Number.isFinite(item.updated) ? Math.floor(item.updated) : Date.now();
+      statements.push(env.DB.prepare(`INSERT INTO chat_conversations (user_id,conversation_id,title,messages_json,updated_at)
+        VALUES (?,?,?,?,?) ON CONFLICT(user_id,conversation_id) DO UPDATE SET
+        title=excluded.title,messages_json=excluded.messages_json,updated_at=excluded.updated_at`)
+        .bind(user.id,item.id,title,JSON.stringify(messages),updated));
+    }
+    if (statements.length) await env.DB.batch(statements);
+    // The submitted list is the caller's complete 30-chat snapshot; remove older rows
+    // that fell out of the local history limit, without touching another account.
+    if (body.conversations.length) {
+      const ids=body.conversations.map(item=>item.id);
+      const placeholders=ids.map(()=>'?').join(',');
+      await env.DB.prepare(`DELETE FROM chat_conversations WHERE user_id=? AND conversation_id NOT IN (${placeholders})`)
+        .bind(user.id,...ids).run();
+    } else {
+      await env.DB.prepare('DELETE FROM chat_conversations WHERE user_id=?').bind(user.id).run();
+    }
+    return json({ok:true,saved:statements.length});
+  } catch (error) {
+    if (error instanceof SyntaxError) return json({error:'JSON دروست نییە.'},400);
+    console.error('KurdAI chat history failed',{name:error?.name||'Error'});
+    return json({error:'پاشەکەوتکردنی مێژووی چات سەرکەوتوو نەبوو.'},503);
+  }
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') {
@@ -236,6 +299,11 @@ export default {
         return handleImage(request, env, user);
       }
       if (url.pathname === '/api/chat') return handleChat(request, env);
+      if (url.pathname === '/api/chat-history') {
+        if (!env.DB) return new Response(JSON.stringify({error:'خزمەتی مێژووی چات بەردەست نییە.'}),{status:503,headers:corsHeaders});
+        const user=await currentUser(request,env);
+        return handleChatHistory(request,env,user);
+      }
       if (url.pathname.startsWith('/api/fib/')) return handleFib(request);
       if (url.pathname.startsWith('/api/billing/')) {
         const user=url.pathname==='/api/billing/webhook'?null:env.DB?await currentUser(request,env):null;
