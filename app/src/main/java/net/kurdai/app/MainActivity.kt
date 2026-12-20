@@ -285,7 +285,6 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     adminOverview?.let { data ->
                         val users = data.optJSONObject("users") ?: JSONObject()
                         val videos = data.optJSONObject("video") ?: JSONObject()
-                        val billing = data.optJSONObject("billing") ?: JSONObject()
                         Surface(color = Forest, shape = RoundedCornerShape(18.dp)) {
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("KurdAI ADMIN", color = Gold, fontWeight = FontWeight.Bold)
@@ -491,10 +490,9 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                     SettingsItem(tr("ئاگادارکردنەوەکان", "Notifications"), tr("ڕێکخستنی ئاگادارکردنەوە", "Notification preferences"), Icons.Default.Notifications, Color(0xFFFFB547)) { page = "notifications"; settingsNotice = "" }
                     SettingsGroupTitle(tr("هەژمار و پاراستن", "ACCOUNT & SECURITY"))
                     SettingsItem(tr("هەژمار و پاراستن", "Account security"), tr("هەمان هەژماری KurdAI.net", "Your KurdAI.net account"), Icons.Default.Security, Color(0xFF39C98A)) { page = "account" }
-                    SettingsItem(tr("هەژمار و پلانەکان", "Billing & plans"), tr("بینینی زانیارییەکانی هەژمار", "View account information"), Icons.Default.CreditCard, Color(0xFFB96CFF)) { page = "account" }
                     if (videoIsAdmin) {
                         SettingsGroupTitle(tr("بەشی تایبەتی ئەدمین", "ADMINISTRATION"))
-                        SettingsItem(tr("داشبۆردی ئەدمین", "Admin dashboard"), tr("بەڕێوەبردنی هەژمار، ڤیدیۆ و پارەدان", "Manage accounts, videos and billing"), Icons.Default.AdminPanelSettings, Gold) { page = "admin"; notice = "" }
+                        SettingsItem(tr("داشبۆردی ئەدمین", "Admin dashboard"), tr("بەڕێوەبردنی هەژمار و ڤیدیۆ", "Manage accounts and videos"), Icons.Default.AdminPanelSettings, Gold) { page = "admin"; notice = "" }
                     }
                     SettingsGroupTitle(tr("زانیاری و یارمەتی", "INFORMATION & SUPPORT"))
                     SettingsItem(tr("دەربارەی KurdAI", "About KurdAI"), tr("KurdAI Android · 1.1.0", "KurdAI Android · 1.1.0"), Icons.Default.Info, Cyan) { settingsNotice = tr("KurdAI، یاریدەدەری زیرەکی دەستکرد بە زمانی کوردی.", "KurdAI — AI assistance in Kurdish.") }
