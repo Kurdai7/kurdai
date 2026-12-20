@@ -290,7 +290,6 @@ private fun KurdAIApp(initialToken: String?, saveToken: (String) -> Unit, clearT
                                 Text("KurdAI ADMIN", color = Gold, fontWeight = FontWeight.Bold)
                                 Text(tr("هەژمارەکان: ${users.optInt("total")} · پشتڕاستکراو: ${users.optInt("verified")}", "Accounts: ${users.optInt("total")} · verified: ${users.optInt("verified")}"), color = Color.White)
                                 Text(tr("داواکاریی ڤیدیۆ: ${videos.optInt("total")} · ئامادە: ${videos.optInt("ready")} · سەرنەکەوتوو: ${videos.optInt("failed")}", "Video jobs: ${videos.optInt("total")} · ready: ${videos.optInt("ready")} · failed: ${videos.optInt("failed")}"), color = Color.White)
-                                Text(tr("داواکاریی پارەدان: ${billing.optInt("orders")} · پارەی وەرگیراو: €${"%.2f".format(billing.optDouble("revenueCents") / 100.0)}", "Payment orders: ${billing.optInt("orders")} · received: €${"%.2f".format(billing.optDouble("revenueCents") / 100.0)}"), color = Color.White)
                             }
                         }
                     }
