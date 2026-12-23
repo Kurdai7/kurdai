@@ -83,6 +83,19 @@ select{line-height:1.6;min-height:48px}
 </style>
 
 <link rel="stylesheet" href="/studio.css?v=99169fbe">
+<style id="public-beta-visibility">
+/* This must follow studio.css so private dashboard rules cannot re-enable hidden sections. */
+html body #studio.workspace,
+html body #preview,
+html body .dashboard-sidebar,
+html body .dashboard-shortcuts,
+html body .studio-nav,
+html body #recentProjects,
+html body #fibPaymentPanel,
+html body #billingPanel,
+html body #longPanel,
+html body .features{display:none!important}
+</style>
 </head>
 <body>
 <header>
