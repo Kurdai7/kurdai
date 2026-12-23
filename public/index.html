@@ -51,11 +51,24 @@ select{line-height:1.6;min-height:48px}
 
 #account.account-panel{display:block;position:relative;z-index:2;width:calc(100% - 40px);max-width:1080px;margin:22px auto 26px}
 @media(max-width:760px){#account.account-panel{width:calc(100% - 24px);margin:14px auto 20px}}
-\n.public-reference-fields{margin:16px 0 10px;padding:16px;border:1px solid #2e7658;border-radius:18px;background:rgba(22,77,55,.08)}.public-reference-fields input{display:block;width:100%;margin-top:10px}.public-reference-fields .note{margin-bottom:0}\n/* Native Veo creation is available only from the authenticated admin studio. */
-#studio,.studio-nav a[href="#studio"]{display:none!important}
+\n.public-reference-fields{margin:16px 0 10px;padding:16px;border:1px solid #2e7658;border-radius:18px;background:rgba(22,77,55,.08)}.public-reference-fields input{display:block;width:100%;margin-top:10px}.public-reference-fields .note{margin-bottom:0}\n/* Video Studio preparation workspace: generation remains gated by server-side access checks. */
+.studio-nav,.dashboard-shortcuts{display:none!important}
+#studio.workspace{display:grid!important}
+#preview{display:flex!important}
+#studio .generation-actions .generate:disabled{opacity:.65;cursor:not-allowed}
+#studio .generation-actions:before{content:"ئامادەکردنی پرۆمپت و وێنەکان بەردەستە؛ دروستکردنی ڤیدیۆ تا پشتڕاستکردنەوەی خزمەتگوزاری ناچالاکە.";display:block;padding:12px 14px;border:1px solid #d6b75b;border-radius:12px;background:#fff8dc;color:#674d00;font-size:13px;line-height:1.8}
+#studio .prompt-steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#studio .prompt-steps span{padding:7px 10px;border:1px solid #315540;border-radius:999px;color:#b9f0ca;font-size:12px}
+#studio .prompt-presets{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#studio .prompt-presets button{border:1px solid #578565;border-radius:10px;padding:8px 11px;background:#102b1c;color:#d8f5e1;font:inherit;font-size:12px}
+#studio .prompt-presets button:hover{border-color:#43e889;background:#17432b}
+#studio .public-reference-fields{cursor:pointer}
+#studio #imagePreviews:empty{display:none}
+#studio .studio-details{margin-top:12px}
+#studio .form-group legend{font-weight:800}
 
-/* Public beta launch scope: keep only verified public tools visible. */
-.dashboard-sidebar,.studio-nav,.dashboard-shortcuts,.workspace,#preview,#recentProjects,
+/* Keep unverified payment and long-video services hidden in public beta. */
+.dashboard-sidebar,.studio-nav,.dashboard-shortcuts,#recentProjects,
 #fibPaymentPanel,#billingPanel,#longPanel,.features{display:none!important}
 .public-tools{max-width:1080px;margin:24px auto 36px;padding:0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .public-tool{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:var(--ink);box-shadow:0 8px 26px #183c250d}
@@ -137,6 +150,12 @@ select{line-height:1.6;min-height:48px}
       <p class="sub">وردەکارییەکان دیاری بکە بۆ ئامادەکردنی ڤیدیۆکەت.</p>
       <fieldset class="form-group"><legend>١. بیرۆکە و دەنگ</legend>
       <label class="field-label" for="prompt">چیرۆک یان بیرۆکەی ڤیدیۆ</label>
+      <div class="prompt-steps" aria-label="هەنگاوەکان"><span>١. پرۆمپت</span><span>٢. وێنەی ڕەفەرەنس</span><span>٣. ڕێکخستن</span><span>٤. پێشبینین</span></div>
+      <div class="prompt-presets" aria-label="پرۆمپتی ئامادە">
+        <button type="button" data-prompt-template="cinematic">سینەمایی</button>
+        <button type="button" data-prompt-template="cartoon">٣D کارتۆن</button>
+        <button type="button" data-prompt-template="character">پاراستنی کارەکتەر</button>
+      </div>
       <textarea id="prompt" placeholder="بۆ نموونە: خێزانێکی کورد لە گوندێکی جواندا دەژی و ڕووداوێکی سەرنجڕاکێش ڕوودەدات..."></textarea>
       <div id="referenceFields" class="public-reference-fields">
         <label class="field-label" for="referenceImages">وێنەکانی ڕەفەرەنس (تا ٣ وێنە)</label>
