@@ -18,5 +18,6 @@ test('public homepage exposes only the approved chat and image tools in the laun
   for(const selector of ['html body #studio.workspace','html body #preview','html body .dashboard-sidebar','html body .dashboard-shortcuts','html body .studio-nav','html body #recentProjects','html body #fibPaymentPanel','html body #billingPanel','html body #longPanel','html body .features']){
     assert.ok(html.includes(selector),`missing final visibility override: ${selector}`);
   }
+  assert.ok(!html.includes('هەژمار و ستۆدیۆ بەردەستن'),'public status must not claim the hidden studio is available');
   assert.match(html,/id="account"/);
 });
