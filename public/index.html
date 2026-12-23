@@ -237,6 +237,14 @@ select{line-height:1.6;min-height:48px}
       <span class="note" id="fibPaymentStatus" role="status">چاوەڕێی پەسەندکردنی FIB و تاقیکردنەوەی Sandbox</span>
     </div>
   </section>
+  <section id="fastpayPaymentPanel" class="panel account-panel" aria-labelledby="fastpayPaymentTitle">
+    <h2 id="fastpayPaymentTitle">پارەدان بە FastPay · IQD</h2>
+    <p class="sub">پارەی کرێدیتەکان بۆ FastPay وەرگیراوە لە پلانی KurdAI. بۆ پارەدانی ئۆتۆماتیکی و گەڕاندنەوەی پارە بۆ والێتی تۆ، FastPay دەبێت KurdAI وەک فرۆشیاری تۆمارکراو پەسەند بکات و کلیلی فەرمیی پارەدان بدات. والێتی کەسی بە تەنها کلیلی Merchant API نییە.</p>
+    <div class="account-actions">
+      <button id="payWithFastPay" type="button" class="chip" disabled aria-disabled="true">FastPay · IQD — بە زوویی</button>
+      <span class="note" id="fastpayPaymentStatus" role="status">چاوەڕێی پەسەندکردنی FastPay بۆ Merchant API، پشتڕاستکردنەوەی پارەدان و IPN. هیچ پارەیەک وەرناگیرێت و هیچ کرێدیتێک زیاد ناکرێت.</span>
+    </div>
+  </section>
   <section id="billingPanel" class="panel account-panel" aria-labelledby="billingTitle" hidden="">
     <h2 id="billingTitle">کرییدیتی کڕدراو · Stripe (EUR)</h2>
     <p class="sub">پارەدان و کڕینی کرێدیت لە وەشانی ئێستادا ناچالاکە. هیچ پارەیەک وەرناگیرێت.</p>
