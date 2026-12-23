@@ -69,7 +69,7 @@ $('longQuote').addEventListener('click', async () => {
     if($('longModel').value==='p-video-2' && !scene) { $('prompt').focus(); throw new Error('خانەی «وەسفی دیمەنی ڤیدیۆ» پڕ بکەرەوە؛ دیالۆگەکەت پارێزراوە.'); }
     
     const files=Array.from($('longReference').files),images=[];
-    if(files.length>($('longModel').value==='gemini-omni-1.2-flash'?3:1)) throw new Error('Omni تا سێ وێنە، Wan تەنها یەک وێنە پەسەند دەکات.');
+    if(files.length>($('longModel').value==='gemini-omni-1.2-flash'?15:1)) throw new Error('Omni تا ١٥ وێنە، Wan تەنها یەک وێنە پەسەند دەکات.');
     for (const file of files) {
       if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 4 * 1024 * 1024) throw new Error('وێنەی PNG/JPEG بەکاربهێنە، تا 4 MiB.');
       images.push(await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }));
