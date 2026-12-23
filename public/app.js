@@ -373,7 +373,7 @@ const translations = new Map([
   ['720p — گونجاو بۆ Extension', '720p — supports extension'], ['1080p — ٨ چرکە', '1080p — 8 seconds'],
   ['KurdAI Public Beta', 'KurdAI Public Beta'],
   ['بەخێربێیت بۆ وەشانی گشتیی تاقیکردنەوەی KurdAI؛ هەژمار دروست بکە و ستۆدیۆ و ڕێکخستنەکانی ببینە.', 'Welcome to the KurdAI public beta. Create an account to explore the studio and settings.'],
-  ['وەشانی Public Beta کراوەیە. هەژمار و ستۆدیۆ بەردەستن؛ بەڵام دروستکردنی ڤیدیۆی AI لەم وەشانەدا ناچالاکە. هیچ پارەیەک بۆ ڤیدیۆ وەرناگیرێت.', 'The Public Beta is open. Accounts and the studio are available, but AI video generation is disabled in this release. No video-generation charges will be made.'],
+  ['وەشانی Public Beta کراوەیە. هەژمار، چات و دروستکردنی وێنە بەردەستن؛ بەشی ڤیدیۆ لەم وەشانەدا بۆ گشتی ناچالاکە. هیچ پارەیەک بۆ دروستکردنی ڤیدیۆ وەرناگیرێت.', 'The Public Beta is open. Accounts, chat and image creation are available; video is disabled for the public in this release. No video-generation charges will be made.'],
   ['داهێنان بە زمانی کوردی', 'Create in Kurdish'],
   ['بیرۆکەکەت بکە بە ', 'Turn your idea into '],
   ['بیرۆکە و دەنگ', 'Idea and dialogue'],
