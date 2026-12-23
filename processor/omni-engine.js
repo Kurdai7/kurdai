@@ -37,7 +37,10 @@ export async function advanceOmni(job,directory,config,dependencies={}) {
       job.inflight={kind:'omni',state:'submitting'};
       job.reservedAPIUSD=Number(((job.reservedAPIUSD||0)+cost).toFixed(6));
       await persist(); // Before the one billable POST; no retries after an uncertain result.
-      const result=await client.submit({...job.input,segmentSeconds:5,
+      const allReferences=[...(job.input.image?[job.input.image]:[]),...(job.input.referenceImages||[])];
+      const start=Math.floor(i*allReferences.length/count);
+      const segmentReferences=allReferences.length<=3?allReferences: [0,1,2].map(offset=>allReferences[(start+offset)%allReferences.length]);
+      const result=await client.submit({...job.input,image:segmentReferences[0]||null,referenceImages:segmentReferences.slice(1),segmentSeconds:5,
         dialogueText:job.input.dialogueSegments?.[i] || '',
         prompt:job.input.actions?.[i] || `${job.input.prompt}\nStory part ${i+1}/${count}: advance the action from the prior ending; do not repeat earlier action or lines.`},job.previousInteractionId);
       if(result.usage) {job.providerUsage ||= {};job.providerUsage[result.id]=result.usage;}
