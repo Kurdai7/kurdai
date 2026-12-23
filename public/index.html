@@ -53,6 +53,17 @@ select{line-height:1.6;min-height:48px}
 @media(max-width:760px){#account.account-panel{width:calc(100% - 24px);margin:14px auto 20px}}
 \n.public-reference-fields{margin:16px 0 10px;padding:16px;border:1px solid #2e7658;border-radius:18px;background:rgba(22,77,55,.08)}.public-reference-fields input{display:block;width:100%;margin-top:10px}.public-reference-fields .note{margin-bottom:0}\n/* Native Veo creation is available only from the authenticated admin studio. */
 #studio,.studio-nav a[href="#studio"]{display:none!important}
+
+/* Public beta launch scope: keep only verified public tools visible. */
+.dashboard-sidebar,.studio-nav,.dashboard-shortcuts,.workspace,#preview,#recentProjects,
+#fibPaymentPanel,#billingPanel,#longPanel,.features{display:none!important}
+.public-tools{max-width:1080px;margin:24px auto 36px;padding:0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.public-tool{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:var(--ink);box-shadow:0 8px 26px #183c250d}
+.public-tool strong{display:block;font-size:19px;margin-bottom:7px;color:var(--green)}
+.public-tool span{display:block;color:var(--muted);font-size:13px;line-height:1.8}
+.public-tool:focus-visible{outline:3px solid #d8a900;outline-offset:3px}
+@media(max-width:600px){.public-tools{grid-template-columns:1fr;padding:0 12px}.public-tool{padding:18px}}
+
 </style>
 
 <link rel="stylesheet" href="/studio.css?v=99169fbe">
@@ -75,7 +86,7 @@ select{line-height:1.6;min-height:48px}
 </header>
   <section id="account" class="panel account-panel" aria-labelledby="accountTitle">
     <h2 id="accountTitle">ئەکاونتی KurdAI</h2>
-    <p class="sub">هەژمار دروست بکە یان بچۆ ژوورەوە بۆ بینینی کرێدیتەکانت.</p>
+    <p class="sub">هەژمار دروست بکە یان بچۆ ژوورەوە بۆ بەکارهێنانی خزمەتگوزارییەکانی KurdAI.</p>
     <div class="two">
       <div><label class="field-label" for="accountEmail">ئیمەیڵ</label><input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
       <div><label class="field-label" for="accountPassword">وشەی نهێنی</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="12" placeholder="لانیکەم ١٢ پیت"></div>
@@ -84,6 +95,11 @@ select{line-height:1.6;min-height:48px}
     <div class="toast" id="accountMessage" role="status" aria-live="polite"></div>
     <p class="note" id="creditStatus">کرێدیت: پێویستە بچیتە ژوورەوە. پشتڕاستکردنەوەی ئیمەیڵ پێویستە.</p>
   </section>
+
+<section class="public-tools" aria-label="خزمەتگوزارییە بەردەستەکان">
+  <a class="public-tool" href="/chat.html"><strong>💬 چاتی KurdAI</strong><span>پرسیار بکە، گفتوگۆ بکە و دەقەکانت وەربگێڕە بە چەندین زمان.</span></a>
+  <a class="public-tool" href="/image.html"><strong>🎨 دروستکردنی وێنە</strong><span>بە دەق و خەیاڵی خۆت وێنە دروست بکە. پێویستە هەژماری پشتڕاستکراوت هەبێت.</span></a>
+</section>
 
 <aside class="dashboard-sidebar" aria-label="KurdAI dashboard navigation">
   <div class="sidebar-user"><div class="user-avatar">K</div><div><strong>KurdAI</strong><small>بەخێربێیت</small></div></div>
