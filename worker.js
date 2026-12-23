@@ -236,7 +236,8 @@ export default {
         return handleImage(request, env, user);
       }
       if (url.pathname === '/api/chat') return handleChat(request, env);
-      if (url.pathname.startsWith('/api/fib/')) return handleFib(request);\n      if (url.pathname.startsWith('/api/fastpay/')) return handleFastPay(request, env);
+      if (url.pathname.startsWith('/api/fib/')) return handleFib(request);
+      if (url.pathname.startsWith('/api/fastpay/')) return handleFastPay(request, env);
       if (url.pathname.startsWith('/api/billing/')) {
         const user=url.pathname==='/api/billing/webhook'?null:env.DB?await currentUser(request,env):null;
         return handleBilling(request,env,user);
