@@ -68,15 +68,13 @@ select{line-height:1.6;min-height:48px}
 #studio .studio-details{margin-top:12px}
 #studio .form-group legend{font-weight:800}
 
-/* Keep unverified payment and long-video services hidden in public beta. */
-/* Keep the unverified video studio and its preview off the public landing page. */
+/* Public beta: keep only the video workspace itself unavailable. Restore account,
+   public navigation, image shortcut, project area and marketing feature cards. */
 #studio.workspace,#preview{display:none!important}
-.dashboard-sidebar,.studio-nav,.dashboard-shortcuts,#recentProjects,
-#fibPaymentPanel,#billingPanel,#longPanel,.features{display:none!important}
 .public-tools{max-width:1080px;margin:24px auto 36px;padding:0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.public-tool{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:var(--ink);box-shadow:0 8px 26px #183c250d}
-.public-tool strong{display:block;font-size:19px;margin-bottom:7px;color:var(--green)}
-.public-tool span{display:block;color:var(--muted);font-size:13px;line-height:1.8}
+.public-tool{display:block;background:#102b1c;border:1px solid #356b4d;border-radius:18px;padding:22px;text-decoration:none;color:#f1fff5;box-shadow:0 8px 26px #183c250d}
+.public-tool strong{display:block;font-size:19px;margin-bottom:7px;color:#55e99a}
+.public-tool span{display:block;color:#d5e8dc;font-size:13px;line-height:1.8}
 .public-tool:focus-visible{outline:3px solid #d8a900;outline-offset:3px}
 @media(max-width:600px){.public-tools{grid-template-columns:1fr;padding:0 12px}.public-tool{padding:18px}}
 
@@ -84,17 +82,10 @@ select{line-height:1.6;min-height:48px}
 
 <link rel="stylesheet" href="/studio.css?v=99169fbe">
 <style id="public-beta-visibility">
-/* This must follow studio.css so private dashboard rules cannot re-enable hidden sections. */
+/* Only hide the unverified public video workspace; do not hide account, navigation,
+   shortcuts, project/feature cards, or payment status containers. */
 html body #studio.workspace,
-html body #preview,
-html body .dashboard-sidebar,
-html body .dashboard-shortcuts,
-html body .studio-nav,
-html body #recentProjects,
-html body #fibPaymentPanel,
-html body #billingPanel,
-html body #longPanel,
-html body .features{display:none!important}
+html body #preview{display:none!important}
 </style>
 </head>
 <body>
