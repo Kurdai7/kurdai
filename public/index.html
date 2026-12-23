@@ -69,6 +69,8 @@ select{line-height:1.6;min-height:48px}
 #studio .form-group legend{font-weight:800}
 
 /* Keep unverified payment and long-video services hidden in public beta. */
+/* Keep the unverified video studio and its preview off the public landing page. */
+.workspace,#preview{display:none!important}
 .dashboard-sidebar,.studio-nav,.dashboard-shortcuts,#recentProjects,
 #fibPaymentPanel,#billingPanel,#longPanel,.features{display:none!important}
 .public-tools{max-width:1080px;margin:24px auto 36px;padding:0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
