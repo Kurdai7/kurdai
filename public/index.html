@@ -86,6 +86,9 @@ select{line-height:1.6;min-height:48px}
    shortcuts, project/feature cards, or payment status containers. */
 html body #studio.workspace,
 html body #preview{display:none!important}
+/* Do not offer navigation links to the hidden video workspace. */
+html body .studio-nav a[href="#studio"],
+html body .studio-nav a[href="#preview"]{display:none!important}
 </style>
 </head>
 <body>
