@@ -373,7 +373,7 @@ const translations = new Map([
   ['720p — گونجاو بۆ Extension', '720p — supports extension'], ['1080p — ٨ چرکە', '1080p — 8 seconds'],
   ['KurdAI Public Beta', 'KurdAI Public Beta'],
   ['بەخێربێیت بۆ وەشانی گشتیی تاقیکردنەوەی KurdAI؛ هەژمار دروست بکە و ستۆدیۆ و ڕێکخستنەکانی ببینە.', 'Welcome to the KurdAI public beta. Create an account to explore the studio and settings.'],
-  ['وەشانی Public Beta کراوەیە. هەژمار و ستۆدیۆ بەردەستن؛ بەڵام دروستکردنی ڤیدیۆی AI لەم وەشانەدا ناچالاکە. هیچ پارەیەک بۆ ڤیدیۆ وەرناگیرێت.', 'The Public Beta is open. Accounts and the studio are available, but AI video generation is disabled in this release. No video-generation charges will be made.'],
+  ['وەشانی Public Beta کراوەیە. هەژمار، چات و دروستکردنی وێنە بەردەستن؛ بەشی ڤیدیۆ لەم وەشانەدا بۆ گشتی ناچالاکە. هیچ پارەیەک بۆ دروستکردنی ڤیدیۆ وەرناگیرێت.', 'The Public Beta is open. Accounts, chat and image creation are available; video is disabled for the public in this release. No video-generation charges will be made.'],
   ['داهێنان بە زمانی کوردی', 'Create in Kurdish'],
   ['بیرۆکەکەت بکە بە ', 'Turn your idea into '],
   ['بیرۆکە و دەنگ', 'Idea and dialogue'],
@@ -392,6 +392,65 @@ const translations = new Map([
   ['داواکردنی دیالۆگی کوردی لەگەڵ ڤیدیۆ. کوالێتی دەنگ و زمان پێویستی بە پشکنین هەیە.', 'Kurdish dialogue can be requested for videos. Speech and dialect quality still need verification.'],
   ['Extension — لە تاقیکردنەوەدایە', 'Extension — experimental'],
   ['بەردەوامکردنی ڤیدیۆ هێشتا بە API ـی ڕاستەقینە پشتڕاست نەکراوەتەوە و بۆ خەڵک چالاک نییە.', 'Video extension has not yet been verified with the live API and is not enabled for public use.'],
+  ["YOUR WORKSPACE", "شوێنی کارەکەت"],
+  ["KurdAI Public Beta", "وەشانی تاقیکردنەوەی گشتیی KurdAI"],
+  ["Change website language", "گۆڕینی زمانی ماڵپەڕ"],
+  ["KU / EN", "کوردی / ئینگلیزی"],
+  ["Free AI chat", "چاتی بەخۆڕایی"],
+  ["Create in Kurdish", "داهێنان بە کوردی"],
+  ["خزمەتگوزاریی کوردی", "Kurdish services"],
+  ["تکایە بچۆ ژوورەوە.", "Please sign in."],
+  ["ماڵەوە", "Home"],
+  ["ستۆدیۆ", "Studio"],
+  ["وێنە دروستکردن", "Create image"],
+  ["پڕۆژەکانم", "My projects"],
+  ["پەسەندکراوەکان", "Favorites"],
+  ["بەکارهێنان / کرێدیت", "Usage / Credits"],
+  ["ڕێکخستنەکان", "Settings"],
+  ["یارمەتی", "Help"],
+  ["دەرچوون", "Log out"],
+  ["وێنەکانی ڕەفەرەنس (تا ٣ وێنە)", "Reference images (up to 3 images)"],
+  ["PNG یان JPEG، هەر وێنەیەک تا ٤ MiB. وێنەکان یارمەتی پاراستنی ناسنامە دەدەن؛ یەکسانیی تەواو مسۆگەر نییە.", "PNG or JPEG, up to 4 MiB each. Images help preserve identity; exact consistency is not guaranteed."],
+  ["١٠ چرکە", "10 seconds"],
+  ["١٥ چرکە", "15 seconds"],
+  ["٢٠ چرکە", "20 seconds"],
+  ["٢٥ چرکە", "25 seconds"],
+  ["٣٠ چرکە", "30 seconds"],
+  ["٤٠ چرکە", "40 seconds"],
+  ["٥٠ چرکە", "50 seconds"],
+  ["٦٠ چرکە", "60 seconds"],
+  ["٧٠ چرکە", "70 seconds"],
+  ["سۆرانی بە جیاوازی داوا دەکرێت؛ کوالێتیی دەنگ و شێوەزار هێشتا تاقی نەکراوەتەوە.", "Sorani can be requested separately; speech and dialect quality have not yet been verified."],
+  ["دەنگ و ڤیدیۆی کوردی", "Kurdish audio and video"],
+  ["هەرزانتر، بێ Reference/Extension", "Lower cost; no reference images or extension"],
+  ["ڤیدیۆ — لە تاقیکردنەوەدایە", "Video — experimental"],
+  ["داگرتنی ڤیدیۆی درێژ", "Download long video"],
+  ["ئامادەی کار", "Ready"],
+  ["پشکنینی دۆخی پارەدان", "Check payment status"],
+  ["نوێکردنەوەی لیستی ڤیدیۆکان — بێ پارە", "Refresh video list — free"],
+  ["ماوەی هەڵبژێردراو بۆ بەشی نوێیە؛ دەرئەنجام تەنها بەردەوامکردنەکەیە.", "The selected duration applies to the new segment only; the result is the continuation."],
+  ["هەموو دیالۆگ و زمانی قسەکردن لە ناو پرۆمپتەکەدا بنووسە.", "Include all dialogue and spoken-language instructions in your prompt."],
+  ["تاقیکردنەوەی MP4 ـی ٧٠ چرکە — بێ API، ڤیدیۆی AI نییە", "Test a 70-second MP4 — no API; not AI video"],
+  ["نرخی Admin = خەرجیی API و خەرجیی ڕاستەقینەی پرۆسێسکردن. قازانجی فرۆشتن زیاد ناکرێت.", "Admin price equals API and actual processing costs. No sales margin is added."],
+  ["داهێنان و داهێنانی کوردی", "Kurdish creativity and innovation"],
+  ["هەژمار دروست بکە یان بچۆ ژوورەوە بۆ بەکارهێنانی خزمەتگوزارییەکان.", "Create an account or sign in to use the services."],
+  ["پڕۆژە تازەکان", "Recent projects"],
+  ["بینینی داواکارییەکان ←", "View requests ←"],
+  ["هێشتا هیچ پڕۆژەیەکی ڤیدیۆیی لەم بەشەدا نییە. کاتێک پڕۆژەی ڕاستەقینە دروست بکرێت، وێنە و زانیارییەکانی لێرە پیشان دەدرێن.", "There are no video projects here yet. Completed projects will appear here."],
+  ["پارەدان بە ئەپی First Iraqi Bank (FIB) بە دیناری عێراقی. دوگمەکە تا وەرگرتنی ڕێگەپێدان و کلیلی فەرمی API ناچالاکە؛ هیچ پارەیەک وەرناگیرێت.", "Pay with First Iraqi Bank (FIB) in Iraqi dinars. Payments remain disabled until official API approval and credentials are available; no payment will be taken."],
+  ["کرییدیتی کڕدراو · Stripe (EUR)", "Purchased credits · Stripe (EUR)"],
+  ["پارەدان و کڕینی کرێدیت لە وەشانی ئێستادا ناچالاکە. هیچ پارەیەک وەرناگیرێت.", "Payments and credit purchases are disabled in this release. No payment will be taken."],
+  ["وێنەی ڕەفەرەنس", "Reference images"],
+  ["وێنە زیاد بکە", "Add images"],
+  ["هێشتا هیچ وێنەیەک هەڵنەبژێردراوە", "No images selected yet"],
+  ["هێشتا هیچ داواکاری نییە", "No requests yet"],
+  ["هێشتا هیچ پڕۆژەیەکی ڤیدیۆیی نییە", "No video projects yet"],
+  ["ئامادەی کار", "Ready"],
+  ["KurdAI © 2026 · Public Beta", "KurdAI © 2026 · Public Beta"],
+  ["دروستکردنی وێنە", "Image generation"],
+  ["دروستکردنی چات", "Start chat"],
+  ["ستۆدیۆی داهێنان", "Creative studio"],
+  ["بەخێربێیت بۆ KurdAI", "Welcome to KurdAI"],
   ['💬 چاتی بەخۆڕایی', '💬 Free AI chat'],
   ['ڕێنمایی زمان و مۆدێل', 'Language and model guidance'],
   ['پێشنیار بەپێی ئەزموونی خاوەن پڕۆژە؛ دەنگی هەردوو مۆدێل لە API ـی KurdAI هێشتا پشتڕاست نەکراوەتەوە. هەڵبژاردن هیچ ڤیدیۆیەک دروست ناکات.', 'Recommendations are based on project testing. Neither model’s speech output has been verified through the KurdAI API. Selecting a model does not generate a video.'],
@@ -425,30 +484,78 @@ const translations = new Map([
   ['بۆ نموونە: خێزانێکی کورد لە گوندێکی جواندا دەژی و ڕووداوێکی سەرنجڕاکێش ڕوودەدات...','For example: A Kurdish family lives in a beautiful village and an interesting event takes place...'],
   ['لانیکەم ١٢ پیت','At least 12 characters'],['داواکارییەک هەڵبژێرە','Choose a request'],['پێویستە بچیتە ژوورەوە. پشتڕاستکردنەوەی ئیمەیڵ پێویستە.','Please log in. Email verification is required.'],
   ['ستۆدیۆی ئەدمین','Admin studio'],['ڕێکخستنەکان','Settings'],['یارمەتی','Help'],
-  ['بەردەوامکردنی ڤیدیۆ هێشتا بە API ـی ڕاستەقینە پشتڕاست نەکراوەتەوە و بۆ خەڵک چالاک نییە.', 'Video extension has not yet been verified with the live API and is not enabled for public use.']
+  ['بەردەوامکردنی ڤیدیۆ هێشتا بە API ـی ڕاستەقینە پشتڕاست نەکراوەتەوە و بۆ خەڵک چالاک نییە.', 'Video extension has not yet been verified with the live API and is not enabled for public use.'],
+  ['داهێنان و داهێنانی کوردی', 'Kurdish creativity and innovation'],
+  ['بەخێربێیت بۆ KurdAI؛ هەژمار دروست بکە و چات و خزمەتگوزارییە بەردەستەکانی بەکاربهێنە.', 'Welcome to KurdAI. Create an account to use chat and the available creative tools.'],
+  ['دەستپێکردنی چات', 'Start chatting'],
+  ['وێنە دروستکردن', 'Create images'],
+  ['ڤیدیۆ — لە تاقیکردنەوەدایە', 'Video — experimental'],
+  ['پڕۆژەکانم', 'My projects'],
+  ['پەسەندکراوەکان', 'Favorites'],
+  ['بەکارهێنان / کرێدیت', 'Usage / Credits'],
+  ['دەرچوون', 'Log out'],
+  ['هەنگاوەکان', 'Steps'],
+  ['پرۆمپت', 'Prompt'],
+  ['وێنەی ڕەفەرەنس', 'Reference images'],
+  ['ڕێکخستن', 'Settings'],
+  ['پێشبینین', 'Preview'],
+  ['پرۆمپتی ئامادە', 'Prompt templates'],
+  ['وێنەی نوێ دروست بکە', 'Create a new image'],
+  ['هەژمار دروست بکە', 'Create account'],
+  ['چوونەژوورەوە', 'Sign in'],
+  ['ئیمەیڵەکەت بنووسە', 'Enter your email'],
+  ['وشەی نهێنیت بنووسە', 'Enter your password'],
+  ['هەژمار', 'Account'],
+  ['ئەکاونتی KurdAI', 'KurdAI Account'],
+  ['داهێنان بە زمانی کوردی', 'Create in Kurdish'],
+  ['دروستکردنی وێنە', 'Image generation'],
+  ['چات و خزمەتگوزارییەکانی KurdAI', 'KurdAI chat and creative tools'],
+  ['ماڵەوە', 'Home'],
+  ['یارمەتی', 'Help'],
+  ['ستۆدیۆی ڤیدیۆ', 'Video studio'],
+  ['داهێنانی کوردی', 'Kurdish creativity'],
+  ['کوردی', 'Kurdish'] 
 ]);
-const textNodes = [];
-const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-while (walker.nextNode()) { const node = walker.currentNode; if (translations.has(node.textContent)) textNodes.push([node, node.textContent]); else if (translations.has(node.textContent.trim())) textNodes.push([node, node.textContent.trim()]); }
-const attributeNodes = [];
-for (const node of document.querySelectorAll('[placeholder],[title],[aria-label]')) {
-  for (const name of ['placeholder','title','aria-label']) {
-    const value = node.getAttribute(name);
-    if (value && translations.has(value)) attributeNodes.push([node,name,value]);
+const originalText = new WeakMap();
+const originalAttributes = new WeakMap();
+function translateNode(node, english) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+    const original = originalText.get(node);
+    const key = original.trim();
+    if (!key) return;
+    const translated = english ? translations.get(key) : [...translations.entries()].find(([, value]) => value === key)?.[0];
+    if (translated) node.nodeValue = original.replace(key, translated);
+    return;
   }
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+  for (const name of ['placeholder','title','aria-label','alt']) {
+    const value = node.getAttribute(name);
+    if (value == null) continue;
+    let saved = originalAttributes.get(node);
+    if (!saved) { saved = new Map(); originalAttributes.set(node, saved); }
+    if (!saved.has(name)) saved.set(name, value);
+    const original = saved.get(name);
+    const translated = english ? translations.get(original) : [...translations.entries()].find(([, v]) => v === original)?.[0];
+    if (translated) node.setAttribute(name, translated);
+  }
+  for (const child of node.childNodes) translateNode(child, english);
 }
 function applyWebsiteLanguage(english, save = true) {
   document.documentElement.lang = english ? 'en' : 'ckb';
   document.documentElement.dir = english ? 'ltr' : 'rtl';
-  for (const [node, original] of textNodes) if (node.isConnected) node.textContent = english ? (translations.get(original) || original) : original;
-  for (const [node, name, original] of attributeNodes) if (node.isConnected) node.setAttribute(name, english ? (translations.get(original) || original) : original);
-  $('languageToggle').textContent = english ? '🌐 EN / KU' : '🌐 KU / EN';
+  translateNode(document.body, english);
+  $('languageToggle').textContent = english ? '🌐 کوردی' : '🌐 English';
   const label = $('languageLabel'); if (label) label.textContent = english ? 'EN / KU' : 'KU / EN';
   if (save) localStorage.setItem('kurdai_site_language', english ? 'en' : 'ckb');
 }
 $('languageToggle').addEventListener('click', () => applyWebsiteLanguage(document.documentElement.lang !== 'en'));
 const savedLanguage = localStorage.getItem('kurdai_site_language');
-if (savedLanguage === 'en' || savedLanguage === 'ckb') applyWebsiteLanguage(savedLanguage === 'en', false);
+applyWebsiteLanguage(savedLanguage === 'en', false);
+new MutationObserver(records => {
+  const english = document.documentElement.lang === 'en';
+  for (const record of records) for (const node of record.addedNodes) translateNode(node, english);
+}).observe(document.body, { childList: true, subtree: true });
 updateControls(); updateDialogueSupport(); refreshAccount();
 api('/api/health').then(state=>{
   if(state.registrationConfigured===false) {
@@ -456,6 +563,25 @@ api('/api/health').then(state=>{
     message('accountMessage','Registration is not available yet. Email verification is not configured.',true);
   }
 }).catch(()=>{});
+
+
+const promptTemplates = {
+  cinematic: "Create a cinematic 3D animated Kurdish scene.\nStory: [describe what happens].\nCharacters: [names, ages, face, hair and clothing].\nSetting: [place, time and weather].\nAction: [one clear action from beginning to end].\nCamera: smooth cinematic movement, medium shot then close-up.\nLighting: natural cinematic light, detailed environment.\nAudio: natural dialogue in the selected Kurdish dialect only. No extra languages, no subtitles unless requested.\nContinuity: keep every character's face, age, clothing and proportions identical throughout.",
+  cartoon: "Create a high-quality stylized 3D cartoon animation in an authentic Kurdish setting. Do not use live-action or photorealistic humans.\nScene: [describe the scene].\nCharacters: expressive stylized Kurdish characters wearing authentic Kurdish clothing.\nAction: [describe one simple continuous action].\nCamera: smooth animated camera movement.\nLighting and color: warm cinematic lighting, rich colors, detailed 3D environment.\nAudio: dialogue in the selected Kurdish dialect only.\nKeep character design and clothing consistent in every frame.",
+  character: "Use the supplied reference images as the exact visual identity guide. Preserve each person's face shape, eyes, hair, age, skin appearance, body proportions and clothing. Do not redesign, beautify, age or replace the characters.\nScene: [describe location and action].\nCharacter actions: [who does what].\nCamera: [shot type and movement].\nLighting: [lighting].\nAudio: [exact Kurdish dialogue and speaker, in the selected dialect].\nMaintain strict visual continuity from the first frame to the last frame."
+};
+for (const button of document.querySelectorAll('[data-prompt-template]')) {
+  button.addEventListener('click', () => {
+    if (busy) return;
+    const template = promptTemplates[button.dataset.promptTemplate];
+    if (!template) return;
+    const prompt = $('prompt');
+    prompt.value = template;
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
+    prompt.focus();
+    prompt.setSelectionRange(prompt.value.length, prompt.value.length);
+  });
+}
 
 for (const id of ['prompt','language','videoMode','resolution','duration','sourceJob','aspectRatio','model','referenceImages','previousFrame']) $(id).addEventListener('input', () => { $('nativeCost').textContent = ''; $('nativeCost').classList.remove('show'); });
 

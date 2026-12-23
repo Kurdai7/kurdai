@@ -25,7 +25,7 @@ export function validateOmniInput(body) {
   if (dialogueText.length>5000 || (language==='none' && dialogueText)) throw new Error('زمانێک بۆ دیالۆگە نووسراوەکە هەڵبژێرە.');
   if (!Array.isArray(body.referenceImages || [])) throw new Error('وێنەی ڕەفەرەنس دروست نییە.');
   const images=[...(body.image ? [body.image] : []),...(body.referenceImages || [])];
-  if (images.length>3) throw new Error('تا سێ وێنە بەکاربهێنە.');
+  if (images.length>15) throw new Error('تا ١٥ وێنە بەکاربهێنە.');
   let imageBytes=0;
   for(const image of images) {
     if (typeof image!=='string' || image.length>5592450) throw new Error('وێنەی PNG/JPEG تا 4 MiB بەکاربهێنە.');

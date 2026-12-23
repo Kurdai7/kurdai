@@ -14,8 +14,8 @@ label{display:block;font-weight:750;margin:0 0 9px}textarea{width:100%;min-heigh
 #message{margin-top:14px;color:#8a3027;font-size:14px;line-height:1.7;min-height:22px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.preview{min-height:240px}header{padding-inline:16px}}
 </style></head>
-<body><header><a class="brand" href="/">☀ Kurd<span>AI</span></a><a class="back" href="/">گەڕانەوە بۆ KurdAI</a></header>
+<body><header><a class="brand" href="/">☀ Kurd<span>AI</span></a><div style="display:flex;gap:8px;align-items:center"><button id="siteLanguageToggle" type="button" style="border:1px solid #ffffff66;border-radius:20px;padding:8px 13px;background:transparent;color:white;font:inherit;cursor:pointer">🌐 English</button><a class="back" href="/">گەڕانەوە بۆ KurdAI</a></div></header>
 <main><section class="hero"><h1>دروستکەری وێنەی KurdAI</h1><p>بە دەق و خەیاڵی خۆت وێنە دروست بکە؛ کارتۆن، 3D، فوتۆگرافی، سینەماتیکی و هەر شێوازێکی دیکە.</p></section>
 <div class="grid"><section class="panel"><div id="quota" class="status">پشکنینی هەژمار...</div><label for="prompt">وەسفی وێنەکە بنووسە</label><textarea id="prompt" maxlength="1200" placeholder="بۆ نموونە: شارێکی کوردی لەسەر چیایەک، بە شێوازی 3D سینەماتیکی..."></textarea><p class="hint">دەتوانیت بە کوردی، ئینگلیزی یان هەر زمانێک وەسفی وێنەکەت بنووسیت. جۆری وێنەکە سنووردار نییە.</p><button id="generate" class="generate" disabled>دروستکردنی وێنە</button><div id="message" role="status" aria-live="polite"></div></section>
 <section class="panel"><div id="preview" class="preview"><div class="empty">وێنەکەت لێرە پیشان دەدرێت</div></div><div class="actions"><a id="download" hidden download="kurdai-image.jpg">داگرتنی وێنە</a><button id="new" type="button">پاککردنەوە</button></div></section></div></main>
-<script src="/image.js"></script></body></html>
+<script src="/site-language.js"></script><script src="/image.js"></script></body></html>
