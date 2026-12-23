@@ -12,5 +12,11 @@ test('public homepage exposes only the approved chat and image tools in the laun
   for(const selector of ['.workspace','#fibPaymentPanel','#billingPanel','#longPanel','.dashboard-sidebar']){
     assert.ok(html.includes(selector),`missing launch-scope hide rule: ${selector}`);
   }
+  const stylesheet=html.indexOf('/studio.css');
+  const visibility=html.indexOf('id="public-beta-visibility"');
+  assert.ok(visibility>stylesheet,'public beta visibility rules must load after studio.css');
+  for(const selector of ['html body #studio.workspace','html body #preview','html body .dashboard-sidebar','html body .dashboard-shortcuts','html body .studio-nav','html body #recentProjects','html body #fibPaymentPanel','html body #billingPanel','html body #longPanel','html body .features']){
+    assert.ok(html.includes(selector),`missing final visibility override: ${selector}`);
+  }
   assert.match(html,/id="account"/);
 });
