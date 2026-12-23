@@ -457,5 +457,24 @@ api('/api/health').then(state=>{
   }
 }).catch(()=>{});
 
+
+const promptTemplates = {
+  cinematic: "Create a cinematic 3D animated Kurdish scene.\nStory: [describe what happens].\nCharacters: [names, ages, face, hair and clothing].\nSetting: [place, time and weather].\nAction: [one clear action from beginning to end].\nCamera: smooth cinematic movement, medium shot then close-up.\nLighting: natural cinematic light, detailed environment.\nAudio: natural dialogue in the selected Kurdish dialect only. No extra languages, no subtitles unless requested.\nContinuity: keep every character's face, age, clothing and proportions identical throughout.",
+  cartoon: "Create a high-quality stylized 3D cartoon animation in an authentic Kurdish setting. Do not use live-action or photorealistic humans.\nScene: [describe the scene].\nCharacters: expressive stylized Kurdish characters wearing authentic Kurdish clothing.\nAction: [describe one simple continuous action].\nCamera: smooth animated camera movement.\nLighting and color: warm cinematic lighting, rich colors, detailed 3D environment.\nAudio: dialogue in the selected Kurdish dialect only.\nKeep character design and clothing consistent in every frame.",
+  character: "Use the supplied reference images as the exact visual identity guide. Preserve each person's face shape, eyes, hair, age, skin appearance, body proportions and clothing. Do not redesign, beautify, age or replace the characters.\nScene: [describe location and action].\nCharacter actions: [who does what].\nCamera: [shot type and movement].\nLighting: [lighting].\nAudio: [exact Kurdish dialogue and speaker, in the selected dialect].\nMaintain strict visual continuity from the first frame to the last frame."
+};
+for (const button of document.querySelectorAll('[data-prompt-template]')) {
+  button.addEventListener('click', () => {
+    if (busy) return;
+    const template = promptTemplates[button.dataset.promptTemplate];
+    if (!template) return;
+    const prompt = $('prompt');
+    prompt.value = template;
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
+    prompt.focus();
+    prompt.setSelectionRange(prompt.value.length, prompt.value.length);
+  });
+}
+
 for (const id of ['prompt','language','videoMode','resolution','duration','sourceJob','aspectRatio','model','referenceImages','previousFrame']) $(id).addEventListener('input', () => { $('nativeCost').textContent = ''; $('nativeCost').classList.remove('show'); });
 
