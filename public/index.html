@@ -68,9 +68,7 @@ select{line-height:1.6;min-height:48px}
 #studio .studio-details{margin-top:12px}
 #studio .form-group legend{font-weight:800}
 
-/* Public beta: keep only the video workspace itself unavailable. Restore account,
-   public navigation, image shortcut, project area and marketing feature cards. */
-#studio.workspace,#preview{display:none!important}
+/* Public dashboard and studio restored to their previous visibility. */
 .public-tools{max-width:1080px;margin:24px auto 36px;padding:0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .public-tool{display:block;background:#102b1c;border:1px solid #356b4d;border-radius:18px;padding:22px;text-decoration:none;color:#f1fff5;box-shadow:0 8px 26px #183c250d}
 .public-tool strong{display:block;font-size:19px;margin-bottom:7px;color:#55e99a}
@@ -81,15 +79,7 @@ select{line-height:1.6;min-height:48px}
 </style>
 
 <link rel="stylesheet" href="/studio.css?v=99169fbe">
-<style id="public-beta-visibility">
-/* Only hide the unverified public video workspace; do not hide account, navigation,
-   shortcuts, project/feature cards, or payment status containers. */
-html body #studio.workspace,
-html body #preview{display:none!important}
-/* Do not offer navigation links to the hidden video workspace. */
-html body .studio-nav a[href="#studio"],
-html body .studio-nav a[href="#preview"]{display:none!important}
-</style>
+
 </head>
 <body>
 <header>
