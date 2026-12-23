@@ -8,6 +8,7 @@ test('public homepage exposes only the approved chat and image tools in the laun
   assert.match(html,/href="\/chat\.html"/);
   assert.match(html,/href="\/image\.html"/);
   assert.match(html,/Public beta launch scope: keep only verified public tools visible/);
+  assert.match(html,/\.workspace,#preview\s*\{\s*display:none!important\s*\}/,'video studio and preview must be hidden from the public landing page');
   for(const selector of ['.workspace','#fibPaymentPanel','#billingPanel','#longPanel','.dashboard-sidebar']){
     assert.ok(html.includes(selector),`missing launch-scope hide rule: ${selector}`);
   }
