@@ -68,6 +68,11 @@ test('Pruna Reference accepts one to nine valid images, and rejects invalid coun
  assert.throws(()=>validateNativeCandidate({...base,referenceImages:['data:image/gif;base64,R0lGODlh']}),/PNG\/JPEG/);
  const quote=quoteNativeCandidate(validateNativeCandidate({...base,referenceImages:Array(9).fill(png)}),{});
  assert.equal(quote.referenceImageCount,9);assert.equal(quote.apiUSD,.12);assert.equal(quote.canStart,false);
+ const verified=quoteNativeCandidate(validateNativeCandidate({...base,referenceImages:Array(9).fill(png)}),{
+  prunaEnabled:true,prunaConfigured:true,prunaReferenceVerified:true,prunaBillingVerified:true,
+  durableStorage:true,usdPerEUR:1,mediaEUR:.01,fxPercent:2,vatPercent:0
+ });
+ assert.equal(verified.canStart,true);assert.equal(verified.apiUSD,.12);assert.equal(verified.referenceImageUSD,.045);
 });
 test('Pruna Reference uploads each image and submits a URI array before exactly one generation call',async()=>{
  const {createPrunaNativeClient}=await import('../processor/pruna-native.js');
@@ -85,4 +90,8 @@ test('Pruna Reference uploads each image and submits a URI array before exactly 
  assert.equal(seen.filter(x=>x.url.endsWith('/predictions')).length,1);
  const request=JSON.parse(seen.at(-1).options.body);
  assert.equal(request.input.image.length,9);assert.equal(request.input.resolution,'480p');assert.equal(request.input.mode,'cost');
+ assert.deepEqual(Object.keys(request.input).sort(),['aspect_ratio','duration','image','mode','prompt','resolution'].sort());
+ assert.equal(request.input.fps,undefined);assert.equal(request.input.save_audio,undefined);assert.equal(request.input.prompt_upsampling,undefined);
+ const speed=prunaNativeRequest({...input,mode:'speed'}).input;
+ assert.equal(speed.mode,'speed');assert.deepEqual(Object.keys(speed).sort(),Object.keys(request.input).sort());
 });
