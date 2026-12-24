@@ -69,7 +69,8 @@ $('longQuote').addEventListener('click', async () => {
     if($('longModel').value==='p-video-2' && !scene) { $('prompt').focus(); throw new Error('خانەی «وەسفی دیمەنی ڤیدیۆ» پڕ بکەرەوە؛ دیالۆگەکەت پارێزراوە.'); }
     
     const files=Array.from($('longReference').files),images=[];
-    const selectedModel=$('longModel').value;const maxImages=selectedModel==='gemini-omni-1.2-flash'?15:selectedModel==='p-video-2-pro-reference'?9:1;\n    if(files.length>maxImages) throw new Error(`ئەم مۆدێلە تا ${maxImages} وێنە پەسەند دەکات.`);
+    const selectedModel=$('longModel').value;const maxImages=selectedModel==='gemini-omni-1.2-flash'?15:selectedModel==='p-video-2-pro-reference'?9:1;
+    if(files.length>maxImages) throw new Error(`ئەم مۆدێلە تا ${maxImages} وێنە پەسەند دەکات.`);
     if(files.reduce((sum,file)=>sum+file.size,0)>12*1024*1024) throw new Error('کۆی قەبارەی ١٥ وێنە نابێت لە ١٢ MiB زیاتر بێت.');
     for (const file of files) {
       if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 4 * 1024 * 1024) throw new Error('وێنەی PNG/JPEG بەکاربهێنە، تا 4 MiB.');
