@@ -4,11 +4,11 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createPrunaNativeClient,prunaNativeRequest} from '../processor/pruna-native.js';
-const input={model:'p-video-2',language:'sorani',duration:5,resolution:'720p',aspectRatio:'16:9',prompt:'A cartoon father waves.',dialogueText:'سڵاو',identity:'Kurdish clothes'};
+const input={model:'p-video-2',language:'sorani',duration:5,resolution:'704p',aspectRatio:'16:9',prompt:'A cartoon father waves.',dialogueText:'سڵاو',identity:'Kurdish clothes'};
 test('Pruna requests native audio and preserves separate dialect dialogue without audio input',()=>{
  for(const language of ['sorani','badini']){
   const b=prunaNativeRequest({...input,language}).input;
-  assert.equal(b.save_audio,true);assert.equal(b.draft,true);assert.equal(b.disable_safety_filter,false);
+  assert.equal(b.save_audio,true);assert.equal(b.draft,true);assert.equal(b.resolution,'704p');assert.equal(b.disable_safety_filter,false);
   assert.equal(b.audio,undefined);assert.ok(b.prompt.includes(input.dialogueText));assert.match(b.prompt,language==='sorani'?/Sorani Kurdish/:/Badini Kurdish/);
  }
  assert.throws(()=>prunaNativeRequest({...input,mode:'extension'}),/completed source/);assert.throws(()=>prunaNativeRequest({...input,duration:70}),/20 seconds/);
