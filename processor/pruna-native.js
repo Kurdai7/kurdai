@@ -42,10 +42,10 @@ export function createPrunaNativeClient(config={},fetcher=fetch) {
    if(input.model==='p-video-2-pro-reference'){
     const uploaded=[];
     for(const [index,dataUri] of input.referenceImages.entries()){
-     const match=/^data:(image\\/(?:png|jpeg));base64,([A-Za-z0-9+/]+=*)$/.exec(dataUri);if(!match)throw new Error('Invalid uploaded reference image.');
+     const match=/^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/]+=*)$/.exec(dataUri);if(!match)throw new Error('Invalid uploaded reference image.');
      const form=new FormData();form.append('content',new Blob([Buffer.from(match[2],'base64')],{type:match[1]}),`reference-${index+1}.${match[1]==='image/png'?'png':'jpg'}`);
      const file=await json(`${origin}/v1/files`,{method:'POST',body:form});
-     const url=new URL(file.urls?.get);if(url.origin!==origin||url.username||url.password||url.search||url.hash||!/^\\/v1\\/files\\/[A-Za-z0-9_-]+$/.test(url.pathname))throw new Error('Untrusted uploaded file URL.');
+     const url=new URL(file.urls?.get);if(url.origin!==origin||url.username||url.password||url.search||url.hash||!/^\/v1\/files\/[A-Za-z0-9_-]+$/.test(url.pathname))throw new Error('Untrusted uploaded file URL.');
      uploaded.push(url.href);
     }
     body.input.image=uploaded;
