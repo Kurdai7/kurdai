@@ -10,7 +10,10 @@ export function prunaNativeRequest(raw, {silent=false}={}) {
  if(!['p-video','p-video-2','p-video-2-pro-reference'].includes(i.model))throw new Error('Unknown Pruna native model.');
  const dialect=i.language==='sorani'?'Sorani Kurdish (Central Kurdish)':'Badini Kurdish (Behdini, Duhok dialect)';
  const payload={prompt:`${i.mode==='extension'?'Continue from the exact supplied final frame. Preserve faces, outfits, lighting and camera motion. No reset, cut or recap. ':''}Stylized 3D cartoon animation, one continuous shot, no live action. ${i.prompt}\n${KURDISH_WARDROBE}\nCharacter identities: ${i.identity}\n${silent?'No spoken dialogue in this segment.':`Speak only ${dialect}. Say exactly, without translation: ${i.dialogueText}`}\nAccurate lip sync. No other dialogue, subtitles or background music.`,duration:i.duration,resolution:'720p',aspect_ratio:i.aspectRatio,fps:24,draft:true,save_audio:true,prompt_upsampling:false,disable_safety_filter:false};
- if(referenceModel){delete payload.draft;payload.resolution=i.resolution;payload.mode=i.mode==='speed'?'speed':'cost';payload.aspect_ratio=i.aspectRatio;payload.duration=i.duration;payload.image=[];}
+ if(referenceModel){
+  // This model has a narrower contract than P-Video 2: send only documented fields.
+  return {input:{prompt:payload.prompt,duration:i.duration,resolution:i.resolution,aspect_ratio:i.aspectRatio,mode:i.mode==='speed'?'speed':'cost',image:[]}};
+ }
  return {input:payload};
 }
 function id(value) {
