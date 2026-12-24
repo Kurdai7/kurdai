@@ -43,7 +43,15 @@ export async function advanceNative(job,directory,config,dependencies={}) {
   const source=join(directory,'native-source.mp4'),clip=join(directory,'clip-0.mp4');
   await (dependencies.download||(pruna?client.download:download))(result.url,source);
   const info=await (dependencies.inspect||inspect)(source);
-  if(pruna) { recordPrunaUsage(job,job.inflight.task.id,info.duration,input.model); await persist(); }
+  if(pruna) {
+   if(input.model==='p-video-2-pro-reference'){
+    job.providerUsage=job.providerUsage||{prunaTasks:[],currency:'USD'};
+    job.providerUsage.prunaTasks.push({taskId:job.inflight.task.id,measuredOutputSeconds:info.duration,model:input.model,referenceImageCount:input.referenceImages.length,quotedListPriceUSD:job.quote.apiUSD,invoiceVerified:false});
+    job.providerUsage.prunaOutputUSD=Number((job.providerUsage.prunaOutputUSD||0).toFixed(6));
+    job.providerUsage.basis='Reference model estimate includes output and reference-image rates; provider invoice reconciliation pending.';
+   } else recordPrunaUsage(job,job.inflight.task.id,info.duration,input.model);
+   await persist();
+  }
   const prunaHeight=input.model==='p-video-2'?704:input.model==='p-video-2-pro-reference'?(input.resolution==='480p'?480:768):720;const prunaWidth=input.model==='p-video-2-pro-reference'?(input.aspectRatio==='16:9'?Math.round(prunaHeight*16/9):prunaHeight):1280;const dimensions=input.aspectRatio==='16:9'?[prunaWidth,prunaHeight]:[prunaHeight,prunaWidth];
   if(info.width<dimensions[0]||info.height<dimensions[1]||!info.audioPresent||!Number.isFinite(info.duration)||Math.abs(info.duration-input.duration)>.15)throw new Error('Native output does not meet the approved duration, audio or resolution.');
   if(pruna)await (dependencies.copy||copyFile)(source,clip);
