@@ -8,7 +8,7 @@ export function prunaNativeRequest(raw, {silent=false}={}) {
  if(i.duration>20)throw new Error('Pruna native request is limited to 20 seconds.');
  if(!['p-video','p-video-2'].includes(i.model))throw new Error('Unknown Pruna native model.');
  const dialect=i.language==='sorani'?'Sorani Kurdish (Central Kurdish)':'Badini Kurdish (Behdini, Duhok dialect)';
- return {input:{prompt:`${i.mode==='extension'?'Continue from the exact supplied final frame. Preserve faces, outfits, lighting and camera motion. No reset, cut or recap. ':''}Stylized 3D cartoon animation, one continuous shot, no live action. ${i.prompt}\n${KURDISH_WARDROBE}\nCharacter identities: ${i.identity}\n${silent?'No spoken dialogue in this segment.':`Speak only ${dialect}. Say exactly, without translation: ${i.dialogueText}`}\nAccurate lip sync. No other dialogue, subtitles or background music.`,duration:i.duration,resolution:'720p',aspect_ratio:i.aspectRatio,fps:24,draft:true,save_audio:true,prompt_upsampling:false,disable_safety_filter:false}};
+ return {input:{prompt:`${i.mode==='extension'?'Continue from the exact supplied final frame. Preserve faces, outfits, lighting and camera motion. No reset, cut or recap. ':''}Stylized 3D cartoon animation, one continuous shot, no live action. ${i.prompt}\\n${KURDISH_WARDROBE}\\nCharacter identities: ${i.identity}\\n${silent?'No spoken dialogue in this segment.':`Speak only ${dialect}. Say exactly, without translation: ${i.dialogueText}`}\\nAccurate lip sync. No other dialogue, subtitles or background music.`,duration:i.duration,resolution:i.model==='p-video-2'?'704p':'720p',aspect_ratio:i.aspectRatio,fps:24,draft:true,save_audio:true,prompt_upsampling:false,disable_safety_filter:false}};
 }
 function id(value) {
  if(typeof value!=='string'||!/^[A-Za-z0-9_-]{1,200}$/.test(value))throw new Error('Invalid saved Pruna task; do not resubmit.');
@@ -37,10 +37,10 @@ export function createPrunaNativeClient(config={},fetcher=fetch) {
    if(config.enabled!==true)throw new Error('Pruna native generation is disabled.');
    const body=prunaNativeRequest(input,options);
    if(input.image){
-    const match=/^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/]+=*)$/.exec(input.image);if(!match)throw new Error('Invalid uploaded image.');
+    const match=/^data:(image\\/(?:png|jpeg));base64,([A-Za-z0-9+/]+=*)$/.exec(input.image);if(!match)throw new Error('Invalid uploaded image.');
     const form=new FormData();form.append('content',new Blob([Buffer.from(match[2],'base64')],{type:match[1]}),match[1]==='image/png'?'frame.png':'frame.jpg');
     const uploaded=await json(`${origin}/v1/files`,{method:'POST',body:form});
-    const url=new URL(uploaded.urls?.get);if(url.origin!==origin||url.username||url.password||url.search||url.hash||!/^\/v1\/files\/[A-Za-z0-9_-]+$/.test(url.pathname))throw new Error('Untrusted uploaded file URL.');
+    const url=new URL(uploaded.urls?.get);if(url.origin!==origin||url.username||url.password||url.search||url.hash||!/^\\/v1\\/files\\/[A-Za-z0-9_-]+$/.test(url.pathname))throw new Error('Untrusted uploaded file URL.');
     body.input.image=url.href;
    }
    const data=await json(`${origin}/v1/predictions`,{method:'POST',headers:{Model:input.model,'Content-Type':'application/json'},body:JSON.stringify(body)});
