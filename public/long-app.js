@@ -18,12 +18,12 @@ function modelChanged() {
   const pending=['p-video-2','p-video-2-pro-reference','seedance-2.0-mini','heygen-video-1','pixverse-v6','kling-3.0-standard'].includes(selected);
   const referenceCount=$('longReference').files?.length||0;$('longReferenceCount').textContent=String(referenceCount)+' / '+String(omni?15:prunaReference?9:1);
   $('longModelNotice').textContent=pruna?'سۆرانیی P-Video 2 لە ڤیدیۆی API پەسەند کراوە. قەبارەی ڕاستەقینەی تاقیکردنەوە 1280×704 بوو؛ 720pی تەواو نییە. هەردوو زمان دەمێننەوە.':['pixverse-v6','kling-3.0-standard'].includes(selected)?'سۆرانی لەلایەن خاوەنی KurdAI تاقی کراوەتەوە؛ پەیوەندی API هێشتا ئامادە نییە. بادینی پێویستی بە تاقیکردنەوە هەیە.':pending?'ئەم مۆدێلە هێشتا پەیوەست نەکراوە؛ دەنگی سۆرانی و بادینی تاقی نەکراوەتەوە. دروستکردن داخراوە.': 'سۆرانی و بادینی هێشتا بە ڤیدیۆی ڕاستەقینە پشتڕاست نەکراونەتەوە.';
-  for(const option of $('longDuration').options) option.disabled=prunaReference?(Number(option.value)<5||Number(option.value)>15):pending ? Number(option.value)>(pruna?70:15) : (!omni && !['60','70'].includes(option.value));
+  for(const option of $('longDuration').options) option.disabled=prunaReference?(Number(option.value)<5||Number(option.value)>15):Number(option.value)>50 || (pending && Number(option.value)>(pruna?50:15)) || (!omni && !pending && Number(option.value)!==50);
   for(const option of $('longResolution').options) option.disabled=!([...(prunaReference?['480p','768p']:pruna?['704p']:['720p']),...(selected==='wan2.2-i2v-flash'?['480p']:[]),...(selected==='heygen-video-1'?['768p']:[])].includes(option.value)) || (selected==='heygen-video-1' && option.value==='720p');
   if(omni || pending) $('longResolution').value=prunaReference?'480p':selected==='heygen-video-1'?'768p':pruna?'704p':'720p';
-  if(pending && (Number($('longDuration').value)>(pruna?70:15)||(prunaReference&&Number($('longDuration').value)<5))) $('longDuration').value=pruna? '5':'5';
+  if(Number($('longDuration').value)>50 || (pending && (Number($('longDuration').value)>(pruna?50:15)||(prunaReference&&Number($('longDuration').value)<5)))) $('longDuration').value=pending?'5':'50';
   if(selected==='wan2.2-i2v-flash' && !['720p','480p'].includes($('longResolution').value)) $('longResolution').value='720p';
-  if(!omni && !pending && !['60','70'].includes($('longDuration').value)) $('longDuration').value='60';
+  if(!pending && $('longDuration').value!=='50') $('longDuration').value='50';
   
   $('longMode').options[1].disabled=!(omni||pruna);
   if(!omni&&!pruna) $('longMode').value='new';
