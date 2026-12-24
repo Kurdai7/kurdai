@@ -55,3 +55,34 @@ test('P-Video Draft uses the official p-video model header and native audio sett
  const task=await client.submit(draft);
  assert.equal(task.model,'p-video');assert.equal(submitted.options.headers.Model,'p-video');
 });
+
+test('Pruna Reference accepts one to nine valid images, and rejects invalid count, duration and MIME',async()=>{
+ const {validateNativeCandidate,quoteNativeCandidate}=await import('../native-candidate-cost.js');
+ const png='data:image/png;base64,iVBORw0KGgo=';
+ const base={model:'p-video-2-pro-reference',language:'sorani',duration:5,resolution:'480p',aspectRatio:'16:9',prompt:'A Kurdish animated father waves.',dialogueText:'سڵاو',identity:'Traditional Kurdish clothing',referenceImages:[png]};
+ assert.equal(validateNativeCandidate(base).referenceImages.length,1);
+ assert.equal(validateNativeCandidate({...base,referenceImages:Array(9).fill(png)}).referenceImages.length,9);
+ assert.throws(()=>validateNativeCandidate({...base,referenceImages:Array(10).fill(png)}),/1–9/);
+ assert.throws(()=>validateNativeCandidate({...base,duration:4}),/5–15/);
+ assert.throws(()=>validateNativeCandidate({...base,duration:16}),/5–15/);
+ assert.throws(()=>validateNativeCandidate({...base,referenceImages:['data:image/gif;base64,R0lGODlh']}),/PNG\/JPEG/);
+ const quote=quoteNativeCandidate(validateNativeCandidate({...base,referenceImages:Array(9).fill(png)}),{});
+ assert.equal(quote.referenceImageCount,9);assert.equal(quote.apiUSD,.12);assert.equal(quote.canStart,false);
+});
+test('Pruna Reference uploads each image and submits a URI array before exactly one generation call',async()=>{
+ const {createPrunaNativeClient}=await import('../processor/pruna-native.js');
+ const png='data:image/png;base64,iVBORw0KGgo=';
+ const input={model:'p-video-2-pro-reference',language:'sorani',duration:5,resolution:'480p',aspectRatio:'16:9',prompt:'A Kurdish animated father waves.',dialogueText:'سڵاو',identity:'Traditional Kurdish clothing',referenceImages:Array(9).fill(png),mode:'cost'};
+ const seen=[];
+ const client=createPrunaNativeClient({apiKey:'private',enabled:true},async(url,options)=>{
+  seen.push({url,options});
+  if(url.endsWith('/files'))return Response.json({urls:{get:'https://api.pruna.ai/v1/files/file'+seen.length}});
+  return Response.json({id:'reference-task'});
+ });
+ const task=await client.submit(input);
+ assert.equal(task.id,'reference-task');
+ assert.equal(seen.filter(x=>x.url.endsWith('/files')).length,9);
+ assert.equal(seen.filter(x=>x.url.endsWith('/predictions')).length,1);
+ const request=JSON.parse(seen.at(-1).options.body);
+ assert.equal(request.input.image.length,9);assert.equal(request.input.resolution,'480p');assert.equal(request.input.mode,'cost');
+});
