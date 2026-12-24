@@ -1,5 +1,5 @@
 import { handleBilling } from './billing.js';
-import { handleFib } from './fib.js';
+import { handleFib, handleFastPay } from './fib.js';
 import { spendingPolicy } from './spending.js';
 import { handleVideo } from './video.js';
 import { handleLong } from './long-video.js';
@@ -237,6 +237,7 @@ export default {
       }
       if (url.pathname === '/api/chat') return handleChat(request, env);
       if (url.pathname.startsWith('/api/fib/')) return handleFib(request);
+      if (url.pathname.startsWith('/api/fastpay/')) return handleFastPay(request, env);
       if (url.pathname.startsWith('/api/billing/')) {
         const user=url.pathname==='/api/billing/webhook'?null:env.DB?await currentUser(request,env):null;
         return handleBilling(request,env,user);
