@@ -46,11 +46,11 @@ test('a start response arriving after logout cannot poll or display another sess
   const {$}=setup(t,async(path)=>{
     calls.push(path);
     if(path.endsWith('/start'))return new Promise(r=>{finish=()=>r({ok:true,json:async()=>({id:sourceId})});});
-    return {ok:true,json:async()=>({id:sourceId,model:'gemini-omni-1.2-flash',outputSeconds:60,segments:12,
+    return {ok:true,json:async()=>({id:sourceId,model:'gemini-omni-1.2-flash',outputSeconds:50,segments:12,
       apiUSD:1,totalEUR:1,canStart:true,nativeAudio:true})};
   });
   const w=$('longStart').ownerDocument.defaultView;w.confirm=()=>true;
-  $('longQuote').click();await wait();$('longStart').click();await wait();
+  $('prompt').value='A Kurdish animated family';$('longQuote').click();await wait();$('longStart').click();await wait();
   assert.ok(finish);$('logoutBtn').click();w.localStorage.setItem('kurdai_session_token','different-owner');finish();await wait();
   assert.equal(calls.some(p=>p.includes('/status')),false);assert.equal($('longVideo').hidden,true);
 });
@@ -58,7 +58,7 @@ test('a lost start response refreshes the reserved balance without retrying gene
  let starts=0,notifications=0;
  const {w,$}=setup(t,async(path)=>{
   if(path.endsWith('/start')){starts++;throw new TypeError('Synthetic lost response');}
-  return {ok:true,json:async()=>({id:sourceId,model:'gemini-omni-1.2-flash',outputSeconds:60,segments:12,
+  return {ok:true,json:async()=>({id:sourceId,model:'gemini-omni-1.2-flash',outputSeconds:50,segments:12,
    apiUSD:1,totalEUR:1,canStart:true,nativeAudio:true})};
  });
  w.confirm=()=>true;w.document.addEventListener('kurdai-balance-change',()=>notifications++);
