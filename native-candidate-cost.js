@@ -20,8 +20,8 @@ export function validateNativeCandidate(body,{internalPrompt=false}={}) {
  let image=null,referenceImages=[];
  if(referenceModel){
   for(const item of body.referenceImages){
-   if(typeof item!=='string'||item.length>28000000||!/^data:image\\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(item))throw new Error('Use PNG/JPEG reference images up to 20 MiB each.');
-   const bytes=atob(item.split(',')[1]);if(bytes.length>20*1024*1024||!(item.startsWith('data:image/png;')?bytes.startsWith('\\x89PNG\\r\\n\\x1a\\n'):bytes.startsWith('\\xff\\xd8\\xff')))throw new Error('Image content does not match type or exceeds 20 MiB.');
+   if(typeof item!=='string'||item.length>28000000||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(item))throw new Error('Use PNG/JPEG reference images up to 20 MiB each.');
+   const bytes=atob(item.split(',')[1]);if(bytes.length>20*1024*1024||!(item.startsWith('data:image/png;')?bytes.startsWith('\x89PNG\r\n\x1a\n'):bytes.startsWith('\xff\xd8\xff')))throw new Error('Image content does not match type or exceeds 20 MiB.');
    referenceImages.push(item);
   }
  }
