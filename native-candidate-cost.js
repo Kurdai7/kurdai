@@ -38,7 +38,8 @@ export function validateNativeCandidate(body,{internalPrompt=false}={}) {
  return {model:body.model,mode:body.mode||'new',...(body.mode==='extension'?{sourceJobId:body.sourceJobId}:{}),...(image?{image}:{}),...(referenceModel?{referenceImages}:{}),prompt,dialogueText,identity,language:body.language,duration:body.duration,resolution:body.resolution,aspectRatio:body.aspectRatio};
 }
 export function quoteNativeCandidate(input, costs={}) {
- if(input.model==='p-video-2-pro-reference')return quotePrunaReference(input,costs);\n if(input.model==='p-video'||input.model==='p-video-2')return quotePruna(input,costs);
+ if(input.model==='p-video-2-pro-reference')return quotePrunaReference(input,costs);
+ if(input.model==='p-video'||input.model==='p-video-2')return quotePruna(input,costs);
  // Published fal route rates; these are not final account invoices or EUR quotes.
  const kling=input.model==='kling-3.0-standard',pruna=input.model==='p-video-2';
  return {model:input.model,outputSeconds:input.duration,segments:1,segmentSeconds:input.duration,
