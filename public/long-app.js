@@ -14,15 +14,16 @@ function invalidate() { generation++; quote = null; $('longStart').disabled = tr
 for (const id of ['prompt', 'aspectRatio', 'longModel', 'longMode', 'longSource', 'longResolution', 'longDuration', 'longReference']) $(id).addEventListener('input', invalidate);
 function modelChanged() {
   invalidate();const selected=$('longModel').value;const omni=selected==='gemini-omni-1.2-flash';
-  const pruna=selected==='p-video-2';
-  const pending=['p-video-2','seedance-2.0-mini','heygen-video-1','pixverse-v6','kling-3.0-standard'].includes(selected);
+  const pruna=selected==='p-video-2';const prunaReference=selected==='p-video-2-pro-reference';
+  const pending=['p-video-2','p-video-2-pro-reference','seedance-2.0-mini','heygen-video-1','pixverse-v6','kling-3.0-standard'].includes(selected);
+  const referenceCount=$('longReference').files?.length||0;$('longReferenceCount').textContent=String(referenceCount)+' / '+String(omni?15:prunaReference?9:1);
   $('longModelNotice').textContent=pruna?'سۆرانیی P-Video 2 لە ڤیدیۆی API پەسەند کراوە. قەبارەی ڕاستەقینەی تاقیکردنەوە 1280×704 بوو؛ 720pی تەواو نییە. هەردوو زمان دەمێننەوە.':['pixverse-v6','kling-3.0-standard'].includes(selected)?'سۆرانی لەلایەن خاوەنی KurdAI تاقی کراوەتەوە؛ پەیوەندی API هێشتا ئامادە نییە. بادینی پێویستی بە تاقیکردنەوە هەیە.':pending?'ئەم مۆدێلە هێشتا پەیوەست نەکراوە؛ دەنگی سۆرانی و بادینی تاقی نەکراوەتەوە. دروستکردن داخراوە.': 'سۆرانی و بادینی هێشتا بە ڤیدیۆی ڕاستەقینە پشتڕاست نەکراونەتەوە.';
-  for(const option of $('longDuration').options) option.disabled=pending ? Number(option.value)>(pruna?70:15) : (!omni && !['60','70'].includes(option.value));
-  for(const option of $('longResolution').options) option.disabled=!([...(pruna?['704p']:['720p']),...(selected==='wan2.2-i2v-flash'?['480p']:[]),...(selected==='heygen-video-1'?['768p']:[])].includes(option.value)) || (selected==='heygen-video-1' && option.value==='720p');
-  if(omni || pending) $('longResolution').value=selected==='heygen-video-1'?'768p':pruna?'704p':'720p';
-  if(pending && Number($('longDuration').value)>(pruna?70:15)) $('longDuration').value='5';
+  for(const option of $('longDuration').options) option.disabled=prunaReference?(Number(option.value)<5||Number(option.value)>15):Number(option.value)>50 || (pending && Number(option.value)>(pruna?50:15)) || (!omni && !pending && Number(option.value)!==50);
+  for(const option of $('longResolution').options) option.disabled=!([...(prunaReference?['480p','768p']:pruna?['704p']:['720p']),...(selected==='wan2.2-i2v-flash'?['480p']:[]),...(selected==='heygen-video-1'?['768p']:[])].includes(option.value)) || (selected==='heygen-video-1' && option.value==='720p');
+  if(omni || pending) $('longResolution').value=prunaReference?'480p':selected==='heygen-video-1'?'768p':pruna?'704p':'720p';
+  if(Number($('longDuration').value)>50 || (pending && (Number($('longDuration').value)>(pruna?50:15)||(prunaReference&&Number($('longDuration').value)<5)))) $('longDuration').value=pending?'5':'50';
   if(selected==='wan2.2-i2v-flash' && !['720p','480p'].includes($('longResolution').value)) $('longResolution').value='720p';
-  if(!omni && !pending && !['60','70'].includes($('longDuration').value)) $('longDuration').value='60';
+  if(!pending && $('longDuration').value!=='50') $('longDuration').value='50';
   
   $('longMode').options[1].disabled=!(omni||pruna);
   if(!omni&&!pruna) $('longMode').value='new';
@@ -69,17 +70,18 @@ $('longQuote').addEventListener('click', async () => {
     if($('longModel').value==='p-video-2' && !scene) { $('prompt').focus(); throw new Error('خانەی «وەسفی دیمەنی ڤیدیۆ» پڕ بکەرەوە؛ دیالۆگەکەت پارێزراوە.'); }
     
     const files=Array.from($('longReference').files),images=[];
-    if(files.length>($('longModel').value==='gemini-omni-1.2-flash'?15:1)) throw new Error('Omni تا ١٥ وێنە، Wan تەنها یەک وێنە پەسەند دەکات.');
+    const selectedModel=$('longModel').value;const maxImages=selectedModel==='gemini-omni-1.2-flash'?15:selectedModel==='p-video-2-pro-reference'?9:1;
+    if(files.length>maxImages) throw new Error(`ئەم مۆدێلە تا ${maxImages} وێنە پەسەند دەکات.`);
     if(files.reduce((sum,file)=>sum+file.size,0)>12*1024*1024) throw new Error('کۆی قەبارەی ١٥ وێنە نابێت لە ١٢ MiB زیاتر بێت.');
     for (const file of files) {
-      if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 4 * 1024 * 1024) throw new Error('وێنەی PNG/JPEG بەکاربهێنە، تا 4 MiB.');
+      if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 4 * 1024 * 1024) throw new Error('وێنەی PNG/JPEG بەکاربهێنە، هەر وێنەیەک تا 4 MiB.');
       images.push(await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }));
     }
     if(session!==token() || version!==generation)return;
     const dialogueText=scene.split(/\r?\n/).map(line=>line.trim()).filter(line=>/^[^:：]{1,40}[:：]\s*\S/.test(line)).map(line=>line.replace(/^[^:：]{1,40}[:：]\s*/,'' )).join('\n').slice(0,5000);
     const data = await call('quote', { model:$('longModel').value,mode:$('longMode').value,
       ...($('longMode').value==='extension'?{sourceJobId:$('longSource').value}:{}),prompt: scene, aspectRatio: $('aspectRatio').value,
-      resolution: $('longResolution').value, duration: Number($('longDuration').value), identity: '', image:images[0] || null,referenceImages:images.slice(1),
+      resolution: $('longResolution').value, duration: Number($('longDuration').value), identity: '', image:selectedModel==='p-video-2-pro-reference'?null:(images[0] || null),referenceImages:selectedModel==='p-video-2-pro-reference'?images:images.slice(1),
       language: $('longModel').value==='wan2.2-i2v-flash'?'none':(sourceJob?.language || 'sorani'), dialogueText });
     if (session !== token() || version !== generation) return;
     if (data.outputSeconds !== Number($('longDuration').value) || data.model !== $('longModel').value)
@@ -208,7 +210,7 @@ if(referenceInput){
     previewURLs.forEach(url=>URL.revokeObjectURL(url));previewURLs=[];
     preview.replaceChildren();
     const files=Array.from(referenceInput.files||[]);
-    const max=$('longModel').value==='gemini-omni-1.2-flash'?15:1;
+    const max=$('longModel').value==='gemini-omni-1.2-flash'?15:$('longModel').value==='p-video-2-pro-reference'?9:1;
     count.textContent=String(files.length)+' / '+String(max);
     if(!files.length){const empty=document.createElement('span');empty.className='reference-empty';empty.textContent='هێشتا هیچ وێنەیەک هەڵنەبژێردراوە';preview.append(empty);return;}
     files.slice(0,max).forEach(file=>{

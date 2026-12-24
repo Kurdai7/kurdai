@@ -12,7 +12,7 @@ test('candidate quotes never become payable even with all legacy spending flags 
   assert.equal(q.providerReference.outputUSD,model==='kling-3.0-standard'?0.63:0.3);
  }
  assert.throws(()=>longInput({...base,model:'pixverse-v6',duration:70}),/3–15/);
- assert.throws(()=>longInput({...base,model:'pixverse-v6',image:'https://example.com/image'}),/references/);
+ assert.throws(()=>longInput({...base,model:'pixverse-v6',image:'https://example.com/image'}),/dedicated reference-image field/);
 });
 test('owner Worker quote fallback exposes a blocked candidate without provider traffic',async()=>{
  const req=new Request('https://kurdai.net/api/long/quote',{method:'POST',body:JSON.stringify({...base,model:'pixverse-v6'})});

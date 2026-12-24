@@ -2,13 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-test('70-second UI quotes freely, blocks unknown costs, requires approval, invalidates changed input and resumes without paid POST', async () => {
+test('50-second UI quotes freely, blocks unknown costs, requires approval, invalidates changed input and resumes without paid POST', async () => {
   const dom = new JSDOM(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), { url: 'https://kurdai.net', runScripts: 'outside-only' });
   const w = dom.window, $ = id => w.document.getElementById(id), records = [];
   w.localStorage.setItem('kurdai_session_token', 'owner');
   w.HTMLMediaElement.prototype.pause = w.HTMLMediaElement.prototype.load = () => {};
   w.URL.createObjectURL = () => 'blob:70'; w.URL.revokeObjectURL = () => {};
-  let enabled = false, consent = false, serverSeconds = 60;
+  let enabled = false, consent = false, serverSeconds = 50;
   w.confirm = () => consent;
   w.fetch = async (path, options = {}) => {
     records.push({ path, options });
@@ -26,13 +26,13 @@ test('70-second UI quotes freely, blocks unknown costs, requires approval, inval
   w.eval(readFileSync(new URL('../public/long-app.js', import.meta.url), 'utf8'));
   $('longReadiness').click();await wait();assert.match($('longCost').textContent,/LONG_VIDEO_SERVICE_URL/);assert.equal(records.filter(x=>x.options.method==='POST').length,0);
   $('prompt').value = 'Kurdish animation';
-  assert.equal($('longDuration').value,'60');
+  assert.equal($('longDuration').value,'50');
   $('longQuote').click(); await wait(); assert.equal($('longStart').disabled, true);
   assert.match($('longCost').textContent,/بودجەی خەمڵێنراوی کاتی: €1.3100/);
   assert.match($('longCost').textContent, /0.9412/);
-  assert.equal(JSON.parse(records.find(x=>x.path.endsWith('/quote')).options.body).duration,60);
+  assert.equal(JSON.parse(records.find(x=>x.path.endsWith('/quote')).options.body).duration,50);
   serverSeconds=70; $('longQuote').click(); await wait(); assert.equal($('longStart').disabled,true); assert.match($('longCost').textContent,/Deploy/);
-  serverSeconds=60;
+  serverSeconds=50;
   enabled = true; $('longQuote').click(); await wait(); assert.equal($('longStart').disabled, false);
   $('longStart').click(); await wait(); assert.equal(records.filter(x => x.path.endsWith('/start')).length, 0);
   $('prompt').dispatchEvent(new w.Event('input')); assert.equal($('longStart').disabled, true);
@@ -76,7 +76,7 @@ test('Omni UI handles unknown token costs, binds model and offers 5–70s withou
   assert.equal(JSON.parse(requests[0].options.body).model,model);assert.equal(requests.some(r=>r.path.endsWith('/start')),false);
   model='wan2.2-i2v-flash';$('longQuote').click();await wait();assert.match($('longCost').textContent,/Deploy/);assert.equal($('longStart').disabled,true);
   $('longModel').value=model;$('longModel').dispatchEvent(new w.Event('change'));
-  assert.equal($('longDuration').value,'60');dom.window.close();
+  assert.equal($('longDuration').value,'50');dom.window.close();
 });
 
 test('pending native models preserve dialects, enforce actual resolutions and cannot request generation',async()=>{
@@ -94,7 +94,7 @@ test('pending native models preserve dialects, enforce actual resolutions and ca
  }
  assert.equal(requests.length,0);
  $('longModel').value='wan2.2-i2v-flash';$('longModel').dispatchEvent(new w.Event('change'));
- assert.equal($('longResolution').value,'720p');assert.equal($('longDuration').value,'60');
+ assert.equal($('longResolution').value,'720p');assert.equal($('longDuration').value,'50');
  dom.window.close();
 });
 
@@ -120,7 +120,7 @@ test('P-Video 2 allows 20 seconds, preserves Badini, and exposes a blocked free 
  w.eval(readFileSync(new URL('../public/long-app.js',import.meta.url),'utf8'));
  $('longModel').value='p-video-2';$('longModel').dispatchEvent(new w.Event('change'));
  assert.equal($('language').value,'sorani');assert.equal($('longDuration').querySelector('[value="20"]').disabled,false);
- assert.equal($('longDuration').querySelector('[value="25"]').disabled,false);assert.equal($('longDuration').querySelector('[value="70"]').disabled,false);
+ assert.equal($('longDuration').querySelector('[value="25"]').disabled,false);assert.equal($('longDuration').querySelector('[value="70"]').disabled,true);
  $('prompt').value='A Kurdish family\nباوک: سڵاو';
  $('longDuration').value='20';$('longQuote').click();await new Promise(r=>setTimeout(r,20));
  assert.equal($('longStart').disabled,true);assert.match($('longCost').textContent,/401/);assert.deepEqual(requests,['/api/long/quote']);dom.window.close();
