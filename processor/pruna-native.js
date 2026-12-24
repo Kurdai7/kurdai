@@ -5,10 +5,13 @@ import {validateNativeCandidate} from '../native-candidate-cost.js';
 const origin='https://api.pruna.ai';
 export function prunaNativeRequest(raw, {silent=false}={}) {
  const i=validateNativeCandidate(silent?{...raw,dialogueText:'-'}:raw,{internalPrompt:true});
- if(i.duration>20)throw new Error('Pruna native request is limited to 20 seconds.');
- if(!['p-video','p-video-2'].includes(i.model))throw new Error('Unknown Pruna native model.');
+ const referenceModel=i.model==='p-video-2-pro-reference';
+ if(!referenceModel&&i.duration>20)throw new Error('Pruna native request is limited to 20 seconds.');
+ if(!['p-video','p-video-2','p-video-2-pro-reference'].includes(i.model))throw new Error('Unknown Pruna native model.');
  const dialect=i.language==='sorani'?'Sorani Kurdish (Central Kurdish)':'Badini Kurdish (Behdini, Duhok dialect)';
- return {input:{prompt:`${i.mode==='extension'?'Continue from the exact supplied final frame. Preserve faces, outfits, lighting and camera motion. No reset, cut or recap. ':''}Stylized 3D cartoon animation, one continuous shot, no live action. ${i.prompt}\n${KURDISH_WARDROBE}\nCharacter identities: ${i.identity}\n${silent?'No spoken dialogue in this segment.':`Speak only ${dialect}. Say exactly, without translation: ${i.dialogueText}`}\nAccurate lip sync. No other dialogue, subtitles or background music.`,duration:i.duration,resolution:'720p',aspect_ratio:i.aspectRatio,fps:24,draft:true,save_audio:true,prompt_upsampling:false,disable_safety_filter:false}};
+ const payload={prompt:`${i.mode==='extension'?'Continue from the exact supplied final frame. Preserve faces, outfits, lighting and camera motion. No reset, cut or recap. ':''}Stylized 3D cartoon animation, one continuous shot, no live action. ${i.prompt}\n${KURDISH_WARDROBE}\nCharacter identities: ${i.identity}\n${silent?'No spoken dialogue in this segment.':`Speak only ${dialect}. Say exactly, without translation: ${i.dialogueText}`}\nAccurate lip sync. No other dialogue, subtitles or background music.`,duration:i.duration,resolution:'720p',aspect_ratio:i.aspectRatio,fps:24,draft:true,save_audio:true,prompt_upsampling:false,disable_safety_filter:false};
+ if(referenceModel){payload.resolution=i.resolution;payload.mode=i.mode==='speed'?'speed':'cost';payload.aspect_ratio=i.aspectRatio;payload.duration=i.duration;payload.image=[];}
+ return {input:payload};
 }
 function id(value) {
  if(typeof value!=='string'||!/^[A-Za-z0-9_-]{1,200}$/.test(value))throw new Error('Invalid saved Pruna task; do not resubmit.');
@@ -36,7 +39,17 @@ export function createPrunaNativeClient(config={},fetcher=fetch) {
   async submit(input,options={}){
    if(config.enabled!==true)throw new Error('Pruna native generation is disabled.');
    const body=prunaNativeRequest(input,options);
-   if(input.image){
+   if(input.model==='p-video-2-pro-reference'){
+    const uploaded=[];
+    for(const [index,dataUri] of input.referenceImages.entries()){
+     const match=/^data:(image\\/(?:png|jpeg));base64,([A-Za-z0-9+/]+=*)$/.exec(dataUri);if(!match)throw new Error('Invalid uploaded reference image.');
+     const form=new FormData();form.append('content',new Blob([Buffer.from(match[2],'base64')],{type:match[1]}),`reference-${index+1}.${match[1]==='image/png'?'png':'jpg'}`);
+     const file=await json(`${origin}/v1/files`,{method:'POST',body:form});
+     const url=new URL(file.urls?.get);if(url.origin!==origin||url.username||url.password||url.search||url.hash||!/^\\/v1\\/files\\/[A-Za-z0-9_-]+$/.test(url.pathname))throw new Error('Untrusted uploaded file URL.');
+     uploaded.push(url.href);
+    }
+    body.input.image=uploaded;
+   } else if(input.image){
     const match=/^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/]+=*)$/.exec(input.image);if(!match)throw new Error('Invalid uploaded image.');
     const form=new FormData();form.append('content',new Blob([Buffer.from(match[2],'base64')],{type:match[1]}),match[1]==='image/png'?'frame.png':'frame.jpg');
     const uploaded=await json(`${origin}/v1/files`,{method:'POST',body:form});
@@ -47,7 +60,7 @@ export function createPrunaNativeClient(config={},fetcher=fetch) {
    return {model:input.model,id:id(data.id)};
   },
   async poll(task){
-   if(!['p-video','p-video-2'].includes(task?.model))throw new Error('Invalid Pruna task model.');
+   if(!['p-video','p-video-2','p-video-2-pro-reference'].includes(task?.model))throw new Error('Invalid Pruna task model.');
    const data=await json(`${origin}/v1/predictions/status/${id(task.id)}`,{method:'GET'});
    if(['starting','queued','pending','processing','running'].includes(data.status))return {status:'IN_PROGRESS'};
    if(!['succeeded','completed'].includes(data.status))throw new Error('Pruna task stopped or returned an unknown state; do not resubmit.');
