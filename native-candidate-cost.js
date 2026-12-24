@@ -48,7 +48,7 @@ function quotePruna(input,costs) {
  const model=input.model,videoDraft=model==='p-video';
  const rate=videoDraft ? 0.005 : 0.015;
  const segments=Math.ceil(input.duration/20),estimateSeconds=input.duration+segments;
- const nativeResolution=videoDraft?'720p':'704p',width=1280,height=videoDraft?720:704;
+ const nativeResolution='720p',width=1280,height=720;
  const reviewed=videoDraft?'2026-12-01':PRUNA_PRICE_REVIEWED;
  const priceSource=videoDraft?'https://docs.api.pruna.ai/guides/models/p-video':'https://docs.api.pruna.ai/guides/models/p-video-2';
  const result={model,provider:'pruna',draft:true,outputSeconds:input.duration,segments,segmentSeconds:Math.min(20,input.duration),reviewed,nativeAudio:true,audio:true,audioQuote:{native:true,language:input.language},retailMarkupEUR:0,apiUSD:null,apiEUR:null,mediaEUR:null,fxEUR:null,vatEUR:null,totalEUR:null,canStart:false,

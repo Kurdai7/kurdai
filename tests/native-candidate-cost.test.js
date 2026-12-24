@@ -35,11 +35,11 @@ test('P-Video 2 keeps both dialects and published Draft pricing without authoriz
 });
 
 test('Pruna retail quote requires reviewed flags, native resolution and explicit cost components',()=>{
- const i=longInput({...base,model:'p-video-2',resolution:'704p'});
+ const i=longInput({...base,model:'p-video-2',resolution:'720p'});
  const costs={durableStorage:true,prunaEnabled:true,prunaConfigured:true,prunaBillingVerified:true,usdPerEUR:1,mediaEUR:.01,fxPercent:2,vatPercent:25};
  const q=quoteLong(i,costs);assert.equal(q.canStart,true);assert.equal(q.provider,'pruna');assert.equal(q.draft,true);assert.equal(q.apiUSD,.09);assert.equal(q.estimateSeconds,6);assert.equal(q.totalEUR,.1273);
  for(const patch of [{durableStorage:false},{prunaEnabled:false},{prunaConfigured:false},{prunaBillingVerified:false},{usdPerEUR:''},{mediaEUR:''},{vatPercent:101}])assert.equal(quoteLong(i,{...costs,...patch}).canStart,false);
- assert.equal(quoteLong({...i,language:'badini'},costs).canStart,true);assert.match(quoteLong({...i,language:'badini'},costs).limitations.join(' '),/بادینی/);assert.equal(quoteLong({...i,resolution:'720p'},costs).canStart,false);
+ assert.equal(quoteLong({...i,language:'badini'},costs).canStart,true);assert.match(quoteLong({...i,language:'badini'},costs).limitations.join(' '),/بادینی/);assert.equal(quoteLong({...i,resolution:'704p'},costs).canStart,false);
 });
 
 test('long Sorani dialogue cannot be squeezed into a short Pruna clip',()=>{
@@ -49,7 +49,7 @@ test('long Sorani dialogue cannot be squeezed into a short Pruna clip',()=>{
 
 test('Pruna USD estimates remain visible without inventing missing EUR costs or allowing generation',()=>{
  for(const duration of [3,4,5,20,21,40,60,70]){
-  const input=longInput({...base,model:'p-video-2',resolution:'704p',duration});
+  const input=longInput({...base,model:'p-video-2',resolution:'720p',duration});
   const q=quoteLong(input,{});
   assert.equal(q.apiUSD,Number(((duration+Math.ceil(duration/20))*.015).toFixed(6)));
   assert.equal(q.apiEUR,null);assert.equal(q.totalEUR,null);assert.equal(q.canStart,false);
@@ -58,7 +58,7 @@ test('Pruna USD estimates remain visible without inventing missing EUR costs or 
 
 test('planning reserves never become payable costs even with generation flags enabled',()=>{
  for(const [duration,expected] of [[5,.14],[10,.24],[60,1.31]]){
-  const input=longInput({...base,model:'p-video-2',resolution:'704p',duration});
+  const input=longInput({...base,model:'p-video-2',resolution:'720p',duration});
   const flags={prunaEnabled:true,prunaConfigured:true,prunaBillingVerified:true,durableStorage:true};
   const q=quoteLong(input,flags);
   assert.equal(q.planningEstimate.totalEUR,expected);
@@ -76,14 +76,14 @@ test('P-Video 2 accepts a validated PNG/JPEG reference image without enabling pa
  const jpeg=Buffer.from([0xff,0xd8,0xff,0x00]);
  for(const [mime,bytes] of [['image/png',png],['image/jpeg',jpeg]]){
   const image=`data:${mime};base64,${bytes.toString('base64')}`;
-  const input=longInput({...base,model:'p-video-2',resolution:'704p',image});
+  const input=longInput({...base,model:'p-video-2',resolution:'720p',image});
   assert.equal(input.image,image);
   const quote=quoteLong(input,{});
   assert.equal(quote.canStart,false);
   assert.equal(quote.totalEUR,null);
  }
- assert.throws(()=>longInput({...base,model:'p-video-2',resolution:'704p',image:'data:image/png;base64,ZmFrZQ=='}),/content does not match type/);
- assert.throws(()=>longInput({...base,model:'p-video-2',resolution:'704p',image:'data:image/gif;base64,R0lGODlh'}),/PNG\/JPEG/);
+ assert.throws(()=>longInput({...base,model:'p-video-2',resolution:'720p',image:'data:image/png;base64,ZmFrZQ=='}),/content does not match type/);
+ assert.throws(()=>longInput({...base,model:'p-video-2',resolution:'720p',image:'data:image/gif;base64,R0lGODlh'}),/PNG\/JPEG/);
 });
 
 
