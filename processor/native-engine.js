@@ -47,7 +47,7 @@ export async function advanceNative(job,directory,config,dependencies={}) {
    if(input.model==='p-video-2-pro-reference'){
     job.providerUsage=job.providerUsage||{prunaTasks:[],currency:'USD'};
     job.providerUsage.prunaTasks.push({taskId:job.inflight.task.id,measuredOutputSeconds:info.duration,model:input.model,referenceImageCount:input.referenceImages.length,quotedListPriceUSD:job.quote.apiUSD,invoiceVerified:false});
-    job.providerUsage.prunaOutputUSD=Number((job.providerUsage.prunaOutputUSD||0).toFixed(6));
+    job.providerUsage.prunaOutputUSD=Number((job.providerUsage.prunaOutputUSD||0).toFixed(6));job.providerUsage.quotedTotalUSD=job.quote.apiUSD;
     job.providerUsage.basis='Reference model estimate includes output and reference-image rates; provider invoice reconciliation pending.';
    } else recordPrunaUsage(job,job.inflight.task.id,info.duration,input.model);
    await persist();
