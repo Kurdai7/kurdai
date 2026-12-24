@@ -3,7 +3,7 @@ import {prunaOutputCost,PRUNA_PRICE_REVIEWED} from './pruna-pricing.js';
 export const NATIVE_CANDIDATE_MODELS=Object.freeze(['pixverse-v6','kling-3.0-standard','p-video','p-video-2','p-video-2-pro-reference']);
 export function validateNativeCandidate(body,{internalPrompt=false}={}) {
  if(!NATIVE_CANDIDATE_MODELS.includes(body?.model))throw new Error('Unknown candidate model.');
- if(body.mode && body.mode!=='new' && !(body.model==='p-video-2'&&body.mode==='extension'))throw new Error('Candidate video extension is not integrated.');
+ if(body.mode && body.mode!=='new' && !(body.model==='p-video-2'&&body.mode==='extension') && !(body.model==='p-video-2-pro-reference'&&['cost','speed'].includes(body.mode)))throw new Error('Candidate video extension is not integrated.');
  if(body.mode==='extension'&&!/^[a-f0-9-]{36}$/.test(body.sourceJobId||''))throw new Error('Choose a completed source video.');
  const referenceModel=body.model==='p-video-2-pro-reference';
  if(referenceModel ? (body.image!==undefined && body.image!==null) : ((body.image && !['p-video','p-video-2'].includes(body.model)) || body.referenceImages?.length))throw new Error('Use the dedicated reference-image field for this model.');
