@@ -8,8 +8,15 @@ test('public workflow requires verified users and all live credit gates; owner a
  assert.equal(canUseVideoWorkflow(live,{verified:false}),false);assert.equal(canUseVideoWorkflow(live,null),false);
  assert.equal(canUseVideoWorkflow({VIDEO_TEST_EMAIL:'owner@example.com'},{verified:true,email:' Owner@example.com '}),true);
 });
-
-test('dedicated admin email takes priority and legacy owner is fallback only when unset',()=>{
+test('multiple configured admin emails are recognized and require verified accounts',()=>{
+ const env={VIDEO_ADMIN_EMAILS:'kingstyle.parturikampaamo@gmail.com, ahmad.shahooy@gmail.com',VIDEO_TEST_EMAIL:'legacy@example.com'};
+ assert.equal(isVideoAdmin(env,{verified:true,email:' KINGSTYLE.PARTURIKAMPAAMO@gmail.com '}),true);
+ assert.equal(isVideoAdmin(env,{verified:true,email:'ahmad.shahooy@gmail.com'}),true);
+ assert.equal(isVideoAdmin(env,{verified:true,email:'other@example.com'}),false);
+ assert.equal(isVideoAdmin(env,{verified:false,email:'ahmad.shahooy@gmail.com'}),false);
+ assert.equal(isVideoAdmin({VIDEO_ADMIN_EMAILS:'one@example.com,two@example.com'},{verified:true,email:'two@example.com'}),true);
+});
+test('single admin email and legacy owner fallback remain compatible',()=>{
  const env={VIDEO_ADMIN_EMAIL:'admin@example.com',VIDEO_TEST_EMAIL:'owner@example.com'};
  assert.equal(isVideoAdmin(env,{verified:true,email:' ADMIN@example.com '}),true);
  assert.equal(isVideoAdmin(env,{verified:true,email:'owner@example.com'}),false);
