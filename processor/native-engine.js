@@ -52,7 +52,7 @@ export async function advanceNative(job,directory,config,dependencies={}) {
    } else recordPrunaUsage(job,job.inflight.task.id,info.duration,input.model);
    await persist();
   }
-  const prunaHeight=input.model==='p-video-2'?704:input.model==='p-video-2-pro-reference'?(input.resolution==='480p'?480:768):720;const prunaWidth=input.model==='p-video-2-pro-reference'?(input.aspectRatio==='16:9'?Math.round(prunaHeight*16/9):prunaHeight):1280;const dimensions=input.aspectRatio==='16:9'?[prunaWidth,prunaHeight]:[prunaHeight,prunaWidth];
+  const prunaHeight=input.model==='p-video-2'?720:input.model==='p-video-2-pro-reference'?(input.resolution==='480p'?480:768):720;const prunaWidth=input.model==='p-video-2-pro-reference'?(input.aspectRatio==='16:9'?Math.round(prunaHeight*16/9):prunaHeight):1280;const dimensions=input.aspectRatio==='16:9'?[prunaWidth,prunaHeight]:[prunaHeight,prunaWidth];
   if(info.width<dimensions[0]||info.height<dimensions[1]||!info.audioPresent||!Number.isFinite(info.duration)||Math.abs(info.duration-input.duration)>.15)throw new Error('Native output does not meet the approved duration, audio or resolution.');
   if(pruna)await (dependencies.copy||copyFile)(source,clip);
   else await (dependencies.normalize||normalizeVoiced)(source,clip,input.aspectRatio,input.resolution,input.duration);
