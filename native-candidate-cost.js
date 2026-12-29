@@ -1,17 +1,30 @@
 // Candidate quotes are deliberately non-payable until their actual routes are qualified.
 import {prunaOutputCost,PRUNA_PRICE_REVIEWED} from './pruna-pricing.js';
-export const NATIVE_CANDIDATE_MODELS=Object.freeze(['pixverse-v6','kling-3.0-standard','p-video','p-video-2']);
+export const NATIVE_CANDIDATE_MODELS=Object.freeze(['pixverse-v6','kling-3.0-standard','p-video','p-video-2','p-video-2-pro-reference']);
 export function validateNativeCandidate(body,{internalPrompt=false}={}) {
  if(!NATIVE_CANDIDATE_MODELS.includes(body?.model))throw new Error('Unknown candidate model.');
- if(body.mode && body.mode!=='new' && !(body.model==='p-video-2'&&body.mode==='extension'))throw new Error('Candidate video extension is not integrated.');
+ if(body.mode && body.mode!=='new' && !(body.model==='p-video-2'&&body.mode==='extension') && !(body.model==='p-video-2-pro-reference'&&['cost','speed'].includes(body.mode)))throw new Error('Candidate video extension is not integrated.');
  if(body.mode==='extension'&&!/^[a-f0-9-]{36}$/.test(body.sourceJobId||''))throw new Error('Choose a completed source video.');
- if((body.image && !['p-video','p-video-2'].includes(body.model)) || body.referenceImages?.length)throw new Error('Candidate image references are not integrated yet.');
+ const referenceModel=body.model==='p-video-2-pro-reference';
+ if(referenceModel ? (body.image!==undefined && body.image!==null) : ((body.image && !['p-video','p-video-2'].includes(body.model)) || body.referenceImages?.length))throw new Error('Use the dedicated reference-image field for this model.');
  if(!Array.isArray(body.referenceImages || []))throw new Error('Invalid references.');
- if(!['720p',...(body.model==='p-video-2'?['704p']:[])].includes(body.resolution)||!['16:9','9:16'].includes(body.aspectRatio))throw new Error('Choose 720p and 16:9 or 9:16.');
- const maxSeconds=body.model.startsWith('p-video')?70:15;
- if(!Number.isInteger(body.duration)||body.duration<3||body.duration>maxSeconds)throw new Error(`Choose 3–${maxSeconds} seconds.`);
+ if(referenceModel && (body.referenceImages.length<1 || body.referenceImages.length>9))throw new Error('Choose 1–9 PNG/JPEG reference images.');
+ if(!referenceModel && body.referenceImages?.length)throw new Error('Candidate image references are not integrated yet.');
+ const resolutions=referenceModel?['480p','768p']:['720p',...(body.model==='p-video-2'?['704p']:[])];
+ if(!resolutions.includes(body.resolution)||!['16:9','9:16'].includes(body.aspectRatio))throw new Error('Choose a supported resolution and 16:9 or 9:16.');
+ if(referenceModel && body.mode && !['new','cost','speed'].includes(body.mode))throw new Error('Choose Cost or Speed mode.');
+ const maxSeconds=referenceModel?15:body.model.startsWith('p-video')?70:15;
+ const minSeconds=referenceModel?5:3;
+ if(!Number.isInteger(body.duration)||body.duration<minSeconds||body.duration>maxSeconds)throw new Error(`Choose ${minSeconds}–${maxSeconds} seconds.`);
  if(!['sorani','badini'].includes(body.language))throw new Error('Choose Sorani or Badini separately.');
- let image=null;
+ let image=null,referenceImages=[];
+ if(referenceModel){
+  for(const item of body.referenceImages){
+   if(typeof item!=='string'||item.length>28000000||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(item))throw new Error('Use PNG/JPEG reference images up to 20 MiB each.');
+   const bytes=atob(item.split(',')[1]);if(bytes.length>20*1024*1024||!(item.startsWith('data:image/png;')?bytes.startsWith('\x89PNG\r\n\x1a\n'):bytes.startsWith('\xff\xd8\xff')))throw new Error('Image content does not match type or exceeds 20 MiB.');
+   referenceImages.push(item);
+  }
+ }
  if(['p-video','p-video-2'].includes(body.model)&&body.image){
   if(typeof body.image!=='string'||body.image.length>5600000||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(body.image))throw new Error('Use an uploaded PNG/JPEG up to 4 MiB.');
   const bytes=atob(body.image.split(',')[1]);if(bytes.length>4194304||!(body.image.startsWith('data:image/png;')?bytes.startsWith('\x89PNG\r\n\x1a\n'):bytes.startsWith('\xff\xd8\xff')))throw new Error('Image content does not match type.');
@@ -22,9 +35,10 @@ export function validateNativeCandidate(body,{internalPrompt=false}={}) {
  if(body.model.startsWith('p-video') && dialogueText.split(/\s+/u).length>Math.floor(body.duration*2.5))throw new Error('دیالۆگەکە بۆ ئەم ماوەیە درێژە؛ دەقەکە کورت بکەرەوە یان ماوەکە زیاد بکە.');
  const maxBytes=body.model.startsWith('p-video')?(internalPrompt?11000:10000):1000;
  if(new TextEncoder().encode(prompt+dialogueText+identity).length>maxBytes)throw new Error(`Shorten the scene, identities and dialogue to ${maxBytes} UTF-8 bytes.`);
- return {model:body.model,mode:body.mode||'new',...(body.mode==='extension'?{sourceJobId:body.sourceJobId}:{}),...(image?{image}:{}),prompt,dialogueText,identity,language:body.language,duration:body.duration,resolution:body.resolution,aspectRatio:body.aspectRatio};
+ return {model:body.model,mode:body.mode||'new',...(body.mode==='extension'?{sourceJobId:body.sourceJobId}:{}),...(image?{image}:{}),...(referenceModel?{referenceImages}:{}),prompt,dialogueText,identity,language:body.language,duration:body.duration,resolution:body.resolution,aspectRatio:body.aspectRatio};
 }
 export function quoteNativeCandidate(input, costs={}) {
+ if(input.model==='p-video-2-pro-reference')return quotePrunaReference(input,costs);
  if(input.model==='p-video'||input.model==='p-video-2')return quotePruna(input,costs);
  // Published fal route rates; these are not final account invoices or EUR quotes.
  const kling=input.model==='kling-3.0-standard',pruna=input.model==='p-video-2';
@@ -82,4 +96,24 @@ function quotePruna(input,costs) {
  result.blockedReasons=missing;result.canStart=known&&missing.length===0;
  result.limitations=[...(videoDraft?['کوالێتی دەنگ و دروستی شێوەزاری سۆرانی/بادینی بۆ ئەم مۆدێلە هێشتا بە تاقیکردنەوە پشتڕاست نەکراوەتەوە.']:[]),...(input.language==='badini'?['کوالێتی بادینی هێشتا پەسەند نەکراوە؛ ئەنجامەکە پێویستی بە گوێگرتن هەیە.']:[]),'نرخەکە هەڵسەنگاندنە؛ یەک چرکە بۆ خەرجی ڕاوێژکراوی ماوە زیاد کراوە.',`${nativeResolution}ی ڕاستەقینە؛ گەورەکردنەوە نییە.`];
  return result;
+}
+
+function quotePrunaReference(input,costs){
+ const speed=input.mode==='speed',rate=input.resolution==='480p'?(speed?.02:.015):input.resolution==='768p'?(speed?.035:.025):null;
+ const imageRate=speed?.01:.005,apiUSD=rate===null?null:Number((input.duration*rate+input.referenceImages.length*imageRate).toFixed(6));
+ const valid=k=>['string','number'].includes(typeof costs[k])&&String(costs[k]).trim()!==''&&Number.isFinite(Number(costs[k]))&&Number(costs[k])>=0;
+ const known=['mediaEUR','fxPercent','vatPercent','usdPerEUR'].every(valid)&&Number(costs.usdPerEUR)>0&&Number(costs.fxPercent)<=100&&Number(costs.vatPercent)<=100;
+ const result={model:input.model,provider:'pruna',draft:true,outputSeconds:input.duration,segments:1,segmentSeconds:input.duration,
+  referenceImageCount:input.referenceImages.length,referenceImageUSD:Number((input.referenceImages.length*imageRate).toFixed(6)),
+  reviewed:'2026-12-24',nativeAudio:true,audio:true,audioQuote:{native:true,language:input.language},apiUSD,apiEUR:null,mediaEUR:null,fxEUR:null,vatEUR:null,totalEUR:null,retailMarkupEUR:0,canStart:false,
+  providerReference:{provider:'Pruna',resolution:input.resolution,mode:speed?'speed':'cost',outputUSD:rate===null?null:Number((input.duration*rate).toFixed(6)),referenceImageUSD:Number((input.referenceImages.length*imageRate).toFixed(6)),referenceImageRateUSD:imageRate,invoiceVerified:false,priceSource:'https://docs.api.pruna.ai/guides/models/p-video-2-pro-reference'},
+  blockedReasons:[],limitations:['ئەم مۆدێلە تەنها ٥–١٥ چرکەیە؛ بۆ ڤیدیۆی ٧٠ چرکە نییە.','دەنگی کوردی و یەکسانی کارەکتەر پێویستیان بە تاقیکردنەوەی ڕاستەقینە هەیە.','خەرجیی کۆتایی لە پسوڵەی پرۆڤایدەرەوە پشتڕاست دەکرێتەوە.']};
+ const missing=[];
+ if(costs.prunaEnabled!==true||costs.prunaConfigured!==true)missing.push('پەیوەندی Pruna چالاک نییە.');
+ if(costs.prunaReferenceVerified!==true)missing.push('ڕێگای Reference API و دەرئەنجامی ڤیدیۆ هێشتا پشتڕاست نەکراوەتەوە.');
+ if(costs.durableStorage!==true)missing.push('پاشەکەوتکردنی پارێزراو پشتڕاست نەکراوەتەوە.');
+ if(costs.prunaBillingVerified!==true)missing.push('نرخی فرۆشتن و کرێدیت چالاک نەکراون.');
+ if(!known)missing.push('گۆڕینی دراو، خەرجیی پرۆسێسکردن و باج دیاری نەکراون.');
+ if(known){const apiEUR=apiUSD/Number(costs.usdPerEUR),mediaEUR=Number(costs.mediaEUR),fxEUR=apiEUR*Number(costs.fxPercent)/100,vatEUR=(apiEUR+mediaEUR+fxEUR)*Number(costs.vatPercent)/100;Object.assign(result,{apiEUR,mediaEUR,fxEUR,vatEUR,totalEUR:Math.ceil((apiEUR+mediaEUR+fxEUR+vatEUR)*10000)/10000});}
+ result.blockedReasons=missing;result.canStart=missing.length===0;return result;
 }

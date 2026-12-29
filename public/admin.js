@@ -1,12 +1,13 @@
-const $=id=>document.getElementById(id),key='kurdai_session_token';let english=false,data=null;
+const $=id=>document.getElementById(id),key='kurdai_session_token';let english=localStorage.getItem('kurdai_site_language')==='en',data=null;
 const words={
- videoStudioLink:['🎬 ستۆدیۆی ڤیدیۆ','🎬 Video Studio'],title:['ستۆدیۆی ئەدمین','Admin Studio'],intro:['چاودێری هەژمارەکان، پڕۆژەکان، کرێدیت و پارەدان.','Monitor accounts, projects, credits and payments.'],refresh:['نوێکردنەوە','Refresh'],
+ videoStudioLink:['🎬 ستۆدیۆی ڤیدیۆ','🎬 Video Studio'],
+ homeLink:['ماڵەوە ←','Home ←'],videoStudioPrivateLink:['🎬 ستۆدیۆی تایبەتی دروستکردنی ڤیدیۆ','🎬 Private Video Studio'],title:['ستۆدیۆی ئەدمین','Admin Studio'],intro:['چاودێری هەژمارەکان، پڕۆژەکان، کرێدیت و پارەدان.','Monitor accounts, projects, credits and payments.'],refresh:['نوێکردنەوە','Refresh'],
  usersLabel:['کۆی هەژمارەکان','Total accounts'],verifiedLabel:['هەژماری پشتڕاستکراو','Verified accounts'],jobsLabel:['داواکاریی ڤیدیۆ','Video requests'],creditsLabel:['کرێدیتی تۆمارکراو','Credits issued'],
  readyLabel:['ڤیدیۆی ئامادە','Ready videos'],failedLabel:['ڤیدیۆی سەرنەکەوتوو','Failed videos'],ordersLabel:['داواکاریی پارەدان','Payment orders'],revenueLabel:['پارەی وەرگیراو (EUR)','Revenue (EUR)'],
  settingsTitle:['دۆخی خزمەتگوزارییەکان','Service status'],safeNote:['دروستکردنی ڤیدیۆ و پارەدان لەم داشبۆردەوە ناگۆڕدرێن؛ ئەم پەڕەیە تەنها چاودێرییە.','Video generation and payments cannot be changed here; this page is read-only.'],
  usersTitle:['دوایین هەژمارەکان','Recent accounts'],emailHead:['ئیمەیڵ','Email'],verifiedHead:['پشتڕاستکراو','Verified'],dateHead:['بەروار','Date'],videoTitle:['دوایین داواکارییەکانی ڤیدیۆ','Recent video requests'],userHead:['بەکارهێنەر','User'],modelHead:['مۆدێل','Model'],durationHead:['ماوە','Duration'],statusHead:['دۆخ','Status'],jobDateHead:['بەروار','Date']
 };
-function language(){document.documentElement.lang=english?'en':'ckb';document.documentElement.dir=english?'ltr':'rtl';for(const [id,pair] of Object.entries(words))$(id).textContent=pair[english?1:0];$('language').textContent=english?'EN / KU':'KU / EN';}
+function language(){document.documentElement.lang=english?'en':'ckb';document.documentElement.dir=english?'ltr':'rtl';localStorage.setItem('kurdai_site_language',english?'en':'ckb');for(const [id,pair] of Object.entries(words))$(id).textContent=pair[english?1:0];$('language').textContent=english?'EN / KU':'KU / EN';}
 function date(x){return x?new Date(x).toLocaleString(english?'en-GB':'ckb',{dateStyle:'short',timeStyle:'short'}):'—';}
 function cell(row,value){const td=document.createElement('td');td.textContent=value??'—';row.append(td);}
 async function load(){const token=localStorage.getItem(key);if(!token){$('dashboard').hidden=true;$('message').textContent=english?'Please sign in first.':'تکایە سەرەتا بچۆ ژوورەوە.';return;}
