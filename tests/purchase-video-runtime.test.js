@@ -17,7 +17,7 @@ const scenarios=[{model:'gemini-omni-1.2-flash',pack:{id:'small',priceId:'price_
  ...TEST_CREDIT_PACKS.map(pack=>({model:'p-video-2',pack}))];
 for(const {model,pack} of scenarios) test(`isolated Worker/D1: EUR${pack.amountCents/100} purchase funds one synthetic ${model} video without duplicate credits or debit`,async t=>{
  const root=await mkdtemp(join(tmpdir(),'kurdai-purchase-video-')),run=promisify(execFile),source=join(root,'source.mp4');
- await run('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','color=c=blue:s=1280x704:r=24','-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','5','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',source]);
+ await run('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','color=c=blue:s=1280x720:r=24','-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','5','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',source]);
  const bytes=await readFile(source),serviceSecret='synthetic-service-secret-'.repeat(3);
  let generated=0;
  const processor=await createProcessor({...durableTestFlags,LONG_DATA_DIR:join(root,'jobs'),LONG_VIDEO_SERVICE_SECRET:serviceSecret,
@@ -64,7 +64,7 @@ for(const {model,pack} of scenarios) test(`isolated Worker/D1: EUR${pack.amountC
  await db.prepare('INSERT INTO sessions VALUES (?,?,?,?)').bind(hash,'owner',new Date(Date.now()+3600000).toISOString(),new Date().toISOString()).run();
  const call=(path,body)=>mf.dispatchFetch('https://kurdai.net/api/'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
  const balance=async()=>(await(await call('billing/balance')).json()).credits;
- const input={model,prompt:'Animated greeting',duration:5,resolution:model==='p-video-2'?'704p':'720p',aspectRatio:'16:9',language:'sorani',dialogueText:'سڵاو، بەخێربێن.'};
+ const input={model,prompt:'Animated greeting',duration:5,resolution:'720p',aspectRatio:'16:9',language:'sorani',dialogueText:'سڵاو، بەخێربێن.'};
  const quoteResponse=await call('long/quote',input);assert.equal(quoteResponse.status,200);
  const quote=await quoteResponse.json();assert.equal(quote.canStart,true);assert.ok(quote.creditPrice>0 && quote.creditPrice<pack.credits);
  const approval={id:quote.id,approved:true,approvedTotalEUR:quote.totalEUR,approvedCredits:quote.creditPrice};
