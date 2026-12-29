@@ -10,9 +10,9 @@ import {save} from '../processor/engine.js';
 
 test('Pruna extension quotes enforce ownership and source settings, deriving the actual retained final frame without AI calls',async t=>{
  const root=await mkdtemp(join(tmpdir(),'pruna-extension-')),id='11111111-1111-4111-8111-111111111111',dir=join(root,id),secret='local-test-only-'.repeat(4);
- const input={model:'p-video-2',duration:4,resolution:'704p',aspectRatio:'16:9',language:'sorani',prompt:'Continue walking',identity:'A family in Kurdish clothes',dialogueText:'سڵاو'};
+ const input={model:'p-video-2',duration:4,resolution:'720p',aspectRatio:'16:9',language:'sorani',prompt:'Continue walking',identity:'A family in Kurdish clothes',dialogueText:'سڵاو'};
  await save({id,owner:'owner',status:'ready',input,completedSegments:1},dir);
- await promisify(execFile)('ffmpeg',['-v','error','-y','-f','lavfi','-i','color=c=blue:s=1280x704:r=24','-t','0.1','-c:v','libx264','-pix_fmt','yuv420p',join(dir,'final.mp4')]);
+ await promisify(execFile)('ffmpeg',['-v','error','-y','-f','lavfi','-i','color=c=blue:s=1280x720:r=24','-t','0.1','-c:v','libx264','-pix_fmt','yuv420p',join(dir,'final.mp4')]);
  const processor=await createProcessor({LONG_DATA_DIR:root,LONG_VIDEO_SERVICE_SECRET:secret});
  await new Promise(resolve=>processor.server.listen(0,'127.0.0.1',resolve));
  t.after(async()=>{await new Promise(resolve=>processor.server.close(resolve));await processor.close();await rm(root,{recursive:true,force:true});});

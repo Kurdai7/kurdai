@@ -8,7 +8,7 @@ const input={model:'p-video-2',language:'sorani',duration:5,resolution:'720p',as
 test('Pruna requests native audio and preserves separate dialect dialogue without audio input',()=>{
  for(const language of ['sorani','badini']){
   const b=prunaNativeRequest({...input,language}).input;
-  assert.equal(b.save_audio,true);assert.equal(b.draft,true);assert.equal(b.disable_safety_filter,false);
+  assert.equal(b.save_audio,true);assert.equal(b.draft,true);assert.equal(b.resolution,'720p');assert.equal(b.disable_safety_filter,false);
   assert.equal(b.audio,undefined);assert.ok(b.prompt.includes(input.dialogueText));assert.match(b.prompt,language==='sorani'?/Sorani Kurdish/:/Badini Kurdish/);
  }
  assert.throws(()=>prunaNativeRequest({...input,mode:'extension'}),/completed source/);assert.throws(()=>prunaNativeRequest({...input,duration:70}),/20 seconds/);

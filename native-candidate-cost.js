@@ -10,7 +10,7 @@ export function validateNativeCandidate(body,{internalPrompt=false}={}) {
  if(!Array.isArray(body.referenceImages || []))throw new Error('Invalid references.');
  if(referenceModel && (body.referenceImages.length<1 || body.referenceImages.length>9))throw new Error('Choose 1–9 PNG/JPEG reference images.');
  if(!referenceModel && body.referenceImages?.length)throw new Error('Candidate image references are not integrated yet.');
- const resolutions=referenceModel?['480p','768p']:['720p',...(body.model==='p-video-2'?['704p']:[])];
+ const resolutions=referenceModel?['480p','768p']:['720p'];
  if(!resolutions.includes(body.resolution)||!['16:9','9:16'].includes(body.aspectRatio))throw new Error('Choose a supported resolution and 16:9 or 9:16.');
  if(referenceModel && body.mode && !['new','cost','speed'].includes(body.mode))throw new Error('Choose Cost or Speed mode.');
  const maxSeconds=referenceModel?15:body.model.startsWith('p-video')?70:15;
@@ -62,7 +62,7 @@ function quotePruna(input,costs) {
  const model=input.model,videoDraft=model==='p-video';
  const rate=videoDraft ? 0.005 : 0.015;
  const segments=Math.ceil(input.duration/20),estimateSeconds=input.duration+segments;
- const nativeResolution=videoDraft?'720p':'704p',width=1280,height=videoDraft?720:704;
+ const nativeResolution='720p',width=1280,height=720;
  const reviewed=videoDraft?'2026-12-01':PRUNA_PRICE_REVIEWED;
  const priceSource=videoDraft?'https://docs.api.pruna.ai/guides/models/p-video':'https://docs.api.pruna.ai/guides/models/p-video-2';
  const result={model,provider:'pruna',draft:true,outputSeconds:input.duration,segments,segmentSeconds:Math.min(20,input.duration),reviewed,nativeAudio:true,audio:true,audioQuote:{native:true,language:input.language},retailMarkupEUR:0,apiUSD:null,apiEUR:null,mediaEUR:null,fxEUR:null,vatEUR:null,totalEUR:null,canStart:false,
