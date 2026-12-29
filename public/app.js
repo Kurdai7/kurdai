@@ -521,26 +521,34 @@ const originalText = new WeakMap();
 const originalAttributes = new WeakMap();
 function translateNode(node, english) {
   if (node.nodeType === Node.TEXT_NODE) {
-    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
-    const original = originalText.get(node);
-    const key = original.trim();
-    if (!key) return;
-    const translated = english ? translations.get(key) : [...translations.entries()].find(([, value]) => value === key)?.[0];
-    if (translated) node.nodeValue = original.replace(key, translated);
+    const current=node.nodeValue;
+    let state=originalText.get(node);
+    if(!state){state={original:current,last:current};originalText.set(node,state);}
+    else if(current!==state.last)state.original=current;
+    const original=state.original,key=original.trim();
+    if(!key)return;
+    const translated=english?translations.get(key):[...translations.entries()].find(([,value])=>value===key)?.[0];
+    const next=translated?original.replace(key,translated):original;
+    if(next!==current)node.nodeValue=next;
+    state.last=next;
     return;
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return;
   for (const name of ['placeholder','title','aria-label','alt']) {
-    const value = node.getAttribute(name);
-    if (value == null) continue;
-    let saved = originalAttributes.get(node);
-    if (!saved) { saved = new Map(); originalAttributes.set(node, saved); }
-    if (!saved.has(name)) saved.set(name, value);
-    const original = saved.get(name);
-    const translated = english ? translations.get(original) : [...translations.entries()].find(([, v]) => v === original)?.[0];
-    if (translated) node.setAttribute(name, translated);
+    const value=node.getAttribute(name);
+    if(value==null)continue;
+    let saved=originalAttributes.get(node);
+    if(!saved){saved=new Map();originalAttributes.set(node,saved);}
+    let state=saved.get(name);
+    if(!state){state={original:value,last:value};saved.set(name,state);}
+    else if(value!==state.last)state.original=value;
+    const original=state.original;
+    const translated=english?translations.get(original):[...translations.entries()].find(([,v])=>v===original)?.[0];
+    const next=translated||original;
+    if(next!==value)node.setAttribute(name,next);
+    state.last=next;
   }
-  for (const child of node.childNodes) translateNode(child, english);
+  for(const child of node.childNodes)translateNode(child,english);
 }
 function applyWebsiteLanguage(english, save = true) {
   document.documentElement.lang = english ? 'en' : 'ckb';
@@ -555,8 +563,12 @@ const savedLanguage = localStorage.getItem('kurdai_site_language');
 applyWebsiteLanguage(savedLanguage === 'en', false);
 new MutationObserver(records => {
   const english = document.documentElement.lang === 'en';
-  for (const record of records) for (const node of record.addedNodes) translateNode(node, english);
-}).observe(document.body, { childList: true, subtree: true });
+  for (const record of records) {
+    if(record.type==='characterData') translateNode(record.target,english);
+    else if(record.type==='attributes') translateNode(record.target,english);
+    else for (const node of record.addedNodes) translateNode(node,english);
+  }
+}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder','title','aria-label','alt'] });
 updateControls(); updateDialogueSupport(); refreshAccount();
 api('/api/health').then(state=>{
   if(state.registrationConfigured===false) {
