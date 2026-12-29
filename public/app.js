@@ -120,10 +120,10 @@ async function refreshJobs() {
 }
 async function refreshAccount() {
   document.dispatchEvent(new Event('kurdai-account-change'));
-  generationAllowed=false;adminAllowed=false;setBusy(busy);$('longPanel').hidden=true;
+  generationAllowed=false;adminAllowed=false;setBusy(busy);$('longPanel').hidden=true;$('adminNav').hidden=true;
   
   $('logoutBtn').hidden = !token();
-  if (!token()) { $('creditStatus').textContent = ku('تکایە بچۆ ژوورەوە.', 'Please log in.'); return; }
+  if (!token()) { $('adminNav').hidden=true; $('creditStatus').textContent = ku('تکایە بچۆ ژوورەوە.', 'Please log in.'); return; }
   const expected = token();
   try {
     const data = await api('/api/me');
@@ -133,6 +133,7 @@ async function refreshAccount() {
     if (token() !== expected) return;
     generationAllowed=capability.configured===true && capability.accountAllowed===true && capability.accountVerified!==false;
     adminAllowed=capability.isAdmin===true;
+    $('adminNav').hidden=!adminAllowed;
     // Keep the long-video studio and its safe technical checks visible to admins after account capabilities load.
     $('longPanel').hidden=!adminAllowed;
     setBusy(busy);
