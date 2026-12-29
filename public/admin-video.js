@@ -61,3 +61,40 @@ $('start').addEventListener('click',async()=>{
 });
 for(const id of ['prompt','duration','ratio'])$(id).addEventListener('input',()=>{quoteData=null;$('start').disabled=true;$('quoteBox').hidden=true;$('quoteError').hidden=true;});
 check();
+
+const languagePairs=[
+['← ستۆدیۆی ئەدمین','← Admin Studio'],
+['ستۆدیۆی تایبەتی ڤیدیۆی ئەدمین','Admin Video Studio'],
+['مۆدێلی هەرزانتر بۆ تاقیکردنەوە؛ پێش هەر داواکارییەکی پارەدار نرخ و سنووری خەرجی دەبینیت.','Lower-cost model for testing. Review the price and spending limits before any paid request.'],
+['پشکنینی دەستگەیشتن...','Checking access...'],
+['P-Video Draft — Pruna','P-Video Draft — Pruna'],
+['هەرزانترین ڕێگای ئێستای پێداچوونەوەکراو: 720p Draft، $0.005 بۆ هەر چرکەی دەرچوو. بۆ ڤیدیۆی 5–70 چرکە، بەشەکان بە زنجیرە بەردەوام دەبن؛ یەک چرکەی زیادە بۆ هەر بەش لە هەڵسەنگاندنی پارەدا هەژمار دەکرێت.','Current reviewed low-cost option: 720p Draft at $0.005 per output second. Videos of 5–70 seconds are chained from segments; one extra second per segment is included in the cost estimate.'],
+['پرۆمپتی تەواوی ڤیدیۆ (هەموو شت لە یەک خانە)','Complete video prompt (everything in one field)'],
+['چیرۆک، کردار، ڕووخساری کارەکتەر، جل‌وبەرگ، کامێرا، شێوازی ئەنیمەیشن و دیالۆگی کوردی هەمووی لێرە بنووسە...','Write the story, action, character appearance, clothing, camera, animation style, and Kurdish dialogue here...'],
+['بۆ دیالۆگی دەنگدار، هەر قسەیەک بە شێوەی «ناوی کارەکتەر: دەق» بنووسە. نموونە: باوک: سڵاو مێریەم گیان.','For spoken dialogue, write each line as “Character: text”. Example: Father: Hello, dear Merjam.'],
+['وێنەی سەرچاوە (Reference Image) — PNG/JPEG، تا 4MB','Reference image — PNG/JPEG, up to 4MB'],
+['وێنەی کارەکتەر یان دیمەن باربکە بۆ پاراستنی شێوە و ناسنامەی وێنەکە.','Upload a character or scene image to help preserve its appearance and identity.'],
+['ماوە','Duration'],['ڕێژەی وێنە','Aspect ratio'],
+['کوالێتیی ئەم مۆدێلە 720p ـە و Draft ـە (کوالێتیی کەمتر بۆ پێشبینین). دەرچوونی دەنگ پشتیوانی دەکرێت، بەڵام کوالێتی و ڕاستیی دیالۆگی سۆرانی/بادینی لە API ـی ئێمەدا هێشتا پشتڕاست نەکراوەتەوە.','This model outputs 720p Draft (lower quality for preview). Audio output is supported, but Sorani/Badini dialogue quality and accuracy have not been verified in our API.'],
+['هەژمارکردنی نرخ','Calculate price'],['دەستپێکردنی ڤیدیۆ','Start video'],
+['تێبینیی گرنگ','Important note'],
+['ئەم مۆدێلە هەرزانترین کاندیدی ئێستای پڕۆژەکەیە، بەڵام نرخەکە هێشتا پسوولەی کۆتایی نییە؛ تاقیکردنەوەی ڕێگای API و کوالێتی دەنگی کوردی هێشتا نەکراوە. خەرجییەکانی میدیا، گۆڕینی دراو و باج دەبێت دیاری و پشتڕاست بکرێنەوە. تا ئەو کاتە هیچ داواکارییەکی پارەدار دەست پێ ناکرێت.','This is the current lowest-cost candidate, not a final invoice. The API route and Kurdish audio quality have not been tested. Media costs, currency conversion, and taxes must be confirmed. No paid request will start before then.'],
+['ئەم پەڕەیە تەنها بە API ـی پارێزراوی ئەدمین کار دەکات. هەموو پشکنین و ڕێگەپێدانەکان لە سێرڤەرەوە دەکرێن، نەک تەنها لە وێبگەڕ.','This page works only through the protected admin API. All checks and authorization are enforced server-side, not only in the browser.']
+];
+const languageOriginals=new WeakMap();
+function translateStudio(english){
+ document.documentElement.lang=english?'en':'ckb';document.documentElement.dir=english?'ltr':'rtl';
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walk.nextNode()){
+  const n=walk.currentNode;if(!languageOriginals.has(n))languageOriginals.set(n,n.nodeValue);
+  const original=languageOriginals.get(n).trim();if(!original)continue;
+  const pair=languagePairs.find(p=>p[0]===original||p[1]===original);if(pair)n.nodeValue=languageOriginals.get(n).replace(original,pair[english?1:0]);
+ }
+ for(const el of document.querySelectorAll('[placeholder]')){
+  const pair=languagePairs.find(p=>p[0]===el.placeholder||p[1]===el.placeholder);if(pair)el.placeholder=pair[english?1:0];
+ }
+ const b=$('siteLanguageToggle');if(b)b.textContent=english?'🌐 کوردی':'🌐 English';
+ localStorage.setItem('kurdai_site_language',english?'en':'ckb');
+}
+$('siteLanguageToggle')?.addEventListener('click',()=>translateStudio(document.documentElement.lang!=='en'));
+translateStudio(localStorage.getItem('kurdai_site_language')==='en');
