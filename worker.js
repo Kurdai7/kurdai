@@ -216,7 +216,7 @@ export default {
           WHERE (?='' OR u.email LIKE ?)
           ORDER BY u.created_at DESC LIMIT ?
         `).bind(nowIso(), search, '%' + search.replaceAll('%','\\%').replaceAll('_','\\_') + '%', limit).all();
-        return json({ok:true,users:rows.results||[]});
+        return json({ok:true,currentAdminId:admin.id,users:rows.results||[]});
       }
       if (url.pathname === '/api/admin/users/revoke-sessions' && request.method === 'POST') {
         if (!env.DB) return json({error:'Database unavailable.'},503);
