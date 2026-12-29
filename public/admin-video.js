@@ -110,7 +110,7 @@ function translateStudio(english){
   const original=state.original.trim();if(!original)continue;
   const pair=languagePairs.find(p=>p[0]===original||p[1]===original);
   const next=pair?state.original.replace(original,pair[english?1:0]):state.original;
-  n.nodeValue=next;state.last=next;
+  if(next!==current)n.nodeValue=next;state.last=next;
  }
  for(const el of document.querySelectorAll('[placeholder],[title],[aria-label]')){
   for(const attr of ['placeholder','title','aria-label']){
