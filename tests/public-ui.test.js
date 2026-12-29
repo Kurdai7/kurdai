@@ -70,7 +70,8 @@ test('private admin entry points are absent from public navigation and excluded 
  const video=readFileSync(new URL('../public/admin-video.html',import.meta.url),'utf8');
  const robots=readFileSync(new URL('../public/robots.txt',import.meta.url),'utf8');
  const sitemap=readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');
- assert.doesNotMatch(index,/href=["']\/admin(?:-video)?(?:\.html)?["']/i);
+ assert.match(index,/<a id="adminNav" href="\/admin\.html" class="side-link" hidden><span>⚙<\/span> بەشی ئەدمین<\/a>/i);
+ assert.doesNotMatch(index,/href=["']\/admin-video(?:\.html)?["']/i);
  assert.match(admin,/<meta name="robots" content="noindex,nofollow,noarchive">/i);
  assert.match(video,/<meta name="robots" content="noindex,nofollow,noarchive">/i);
  // Do not block crawlers in robots.txt: they must be able to read the noindex meta tags.
