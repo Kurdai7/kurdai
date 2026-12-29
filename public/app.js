@@ -142,7 +142,7 @@ async function refreshAccount() {
     else if (!capability.accountAllowed && !capability.longWorkflowAllowed) message('toast', 'Generation is currently available only to the configured test account.', true);
     await refreshJobs();
   } catch (error) {
-    generationAllowed=false;adminAllowed=false;setBusy(busy);$('longPanel').hidden=true;
+    generationAllowed=false;adminAllowed=false;setBusy(busy);$('longPanel').hidden=true;$('adminNav').hidden=true;
     
     if(error.status===401){localStorage.removeItem(tokenKey);$('logoutBtn').hidden=true;}
     message('accountMessage', error.message, true);
