@@ -96,7 +96,20 @@ const languagePairs=[
 ['تەنها هەڵسەنگاندن','Estimate only'],
 ['ئەم خەرجییە قبوڵ دەکەیت؟ تەنها کاتێک دەست پێ دەکات کە هەموو سنوور و نرخەکان پشتڕاست کرابنەوە.','Do you approve this cost? It will start only after all limits and prices are verified.'],
 ['داواکاری تۆمارکرا:','Request submitted:'],
-['ئەم داواکارییە تەنها لە ڕێگەی ئەدمینەوە بەڕێوە دەچێت.','This request is managed by the admin only.']
+['ئەم داواکارییە تەنها لە ڕێگەی ئەدمینەوە بەڕێوە دەچێت.','This request is managed by the admin only.'],
+['دەستگەیشتنی ئەدمین پشتڕاست کراوەتەوە؛ پڕۆسێسەر ئامادەیە. هێشتا دروستکردنی پارەدار بە پشکنینی خەرجی دەبەسترێتەوە.','Admin access confirmed; the processor is ready. Paid generation remains gated by cost verification.'],
+['دەستگەیشتنی ئەدمین پشتڕاست کراوەتەوە؛ پڕۆسێسەر پەیوەستە بەڵام دروستکردنی پارەدار هێشتا داخراوە.','Admin access confirmed; the processor is reachable, but paid generation remains disabled.'],
+['دەستگەیشتنی ئەدمین پشتڕاست کراوەتەوە؛ پشکنینی پڕۆسێسەر ئێستا بەردەست نییە.','Admin access confirmed; processor check is currently unavailable.'],
+['تەنها PNG یان JPEG قبوڵ دەکرێت.','Only PNG or JPEG files are accepted.'],
+['قەبارەی وێنە نابێت لە 4MB زیاتر بێت.','Image size must not exceed 4 MB.'],
+['خوێندنەوەی وێنەکە سەرکەوتوو نەبوو.','Could not read the image.'],
+['هەڵە: تەنها PNG/JPEG تا 4MB.','Error: PNG/JPEG only, up to 4 MB.'],
+['وێنەکە ئامادەیە؛ لە هەژمارکردنی نرخدا بەکاردێت.','Image is ready; it will be included in the price quote.'],
+['چاوەڕێ بکە...','Please wait...'],
+['تکایە چیرۆک و کردار بنووسە.','Please enter a story and action.'],
+['نرخ دیاری نەکراوە','Price unavailable'],
+['دەستپێکردنی ڤیدیۆ','Start video'],
+['ئەم خەرجییە قبوڵ دەکەیت؟ تەنها کاتێک دەست پێ دەکات کە هەموو سنوور و نرخەکان پشتڕاست کرابنەوە.','Do you approve this cost? It will start only after all limits and prices are verified.']
 ];
 const languageOriginals=new WeakMap();
 function translateStudio(english){
