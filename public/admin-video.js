@@ -79,22 +79,49 @@ const languagePairs=[
 ['هەژمارکردنی نرخ','Calculate price'],['دەستپێکردنی ڤیدیۆ','Start video'],
 ['تێبینیی گرنگ','Important note'],
 ['ئەم مۆدێلە هەرزانترین کاندیدی ئێستای پڕۆژەکەیە، بەڵام نرخەکە هێشتا پسوولەی کۆتایی نییە؛ تاقیکردنەوەی ڕێگای API و کوالێتی دەنگی کوردی هێشتا نەکراوە. خەرجییەکانی میدیا، گۆڕینی دراو و باج دەبێت دیاری و پشتڕاست بکرێنەوە. تا ئەو کاتە هیچ داواکارییەکی پارەدار دەست پێ ناکرێت.','This is the current lowest-cost candidate, not a final invoice. The API route and Kurdish audio quality have not been tested. Media costs, currency conversion, and taxes must be confirmed. No paid request will start before then.'],
-['ئەم پەڕەیە تەنها بە API ـی پارێزراوی ئەدمین کار دەکات. هەموو پشکنین و ڕێگەپێدانەکان لە سێرڤەرەوە دەکرێن، نەک تەنها لە وێبگەڕ.','This page works only through the protected admin API. All checks and authorization are enforced server-side, not only in the browser.']
+['ئەم پەڕەیە تەنها بە API ـی پارێزراوی ئەدمین کار دەکات. هەموو پشکنین و ڕێگەپێدانەکان لە سێرڤەرەوە دەکرێن، نەک تەنها لە وێبگەڕ.','This page works only through the protected admin API. All checks and authorization are enforced server-side, not only in the browser.'],
+['ADMIN ONLY VIDEO WORKSPACE','ADMIN ONLY VIDEO WORKSPACE'],
+['ستۆدیۆی تایبەتی ڤیدیۆی ئەدمین','Private Admin Video Studio'],
+['وێنەی کارەکتەر یان دیمەن باربکە بۆ پاراستنی شێوە و ناسنامەی وێنەکە.','Upload a character or scene image to help preserve its appearance and identity.'],
+['پشکنینی دەستگەیشتن...','Checking access...'],
+['پشکنینی هەژمار...','Checking account...'],
+['تکایە سەرەتا بچۆ ژوورەوە.','Please sign in first.'],
+['دەستگەیشتن ڕەت کرایەوە.','Access denied.'],
+['ئەم هەژمارە دەسەڵاتی ئەدمینی نییە.','This account is not an administrator.'],
+['تکایە چیرۆک و کردار بنووسە.','Please enter a story and action.'],
+['هەژمارکردنی نرخ','Calculate price'],
+['داواکاریی نرخ سەرکەوتوو نەبوو.','Price quote request failed.'],
+['هەڵەیەک ڕوویدا؛ دووبارە هەوڵ بدەرەوە.','Something went wrong. Please try again.'],
+['نرخ دیاری نەکراوە','Price unavailable'],
+['تەنها هەڵسەنگاندن','Estimate only'],
+['ئەم خەرجییە قبوڵ دەکەیت؟ تەنها کاتێک دەست پێ دەکات کە هەموو سنوور و نرخەکان پشتڕاست کرابنەوە.','Do you approve this cost? It will start only after all limits and prices are verified.'],
+['داواکاری تۆمارکرا:','Request submitted:'],
+['ئەم داواکارییە تەنها لە ڕێگەی ئەدمینەوە بەڕێوە دەچێت.','This request is managed by the admin only.']
 ];
 const languageOriginals=new WeakMap();
 function translateStudio(english){
  document.documentElement.lang=english?'en':'ckb';document.documentElement.dir=english?'ltr':'rtl';
  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  while(walk.nextNode()){
-  const n=walk.currentNode;if(!languageOriginals.has(n))languageOriginals.set(n,n.nodeValue);
-  const original=languageOriginals.get(n).trim();if(!original)continue;
-  const pair=languagePairs.find(p=>p[0]===original||p[1]===original);if(pair)n.nodeValue=languageOriginals.get(n).replace(original,pair[english?1:0]);
+  const n=walk.currentNode,current=n.nodeValue;
+  let state=languageOriginals.get(n);
+  if(!state){state={original:current,last:current};languageOriginals.set(n,state);}
+  else if(current!==state.last){state.original=current;}
+  const original=state.original.trim();if(!original)continue;
+  const pair=languagePairs.find(p=>p[0]===original||p[1]===original);
+  const next=pair?state.original.replace(original,pair[english?1:0]):state.original;
+  n.nodeValue=next;state.last=next;
  }
- for(const el of document.querySelectorAll('[placeholder]')){
-  const pair=languagePairs.find(p=>p[0]===el.placeholder||p[1]===el.placeholder);if(pair)el.placeholder=pair[english?1:0];
+ for(const el of document.querySelectorAll('[placeholder],[title],[aria-label]')){
+  for(const attr of ['placeholder','title','aria-label']){
+   const value=el.getAttribute(attr);if(!value)continue;
+   const pair=languagePairs.find(p=>p[0]===value||p[1]===value);
+   if(pair)el.setAttribute(attr,pair[english?1:0]);
+  }
  }
  const b=$('siteLanguageToggle');if(b)b.textContent=english?'🌐 کوردی':'🌐 English';
  localStorage.setItem('kurdai_site_language',english?'en':'ckb');
 }
 $('siteLanguageToggle')?.addEventListener('click',()=>translateStudio(document.documentElement.lang!=='en'));
 translateStudio(localStorage.getItem('kurdai_site_language')==='en');
+new MutationObserver(()=>translateStudio(document.documentElement.lang==='en')).observe(document.body,{childList:true,subtree:true,characterData:true});
