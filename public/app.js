@@ -543,7 +543,7 @@ const translations = new Map([
   ['نوێکردنەوە','Refresh'],
   ['ئامادەی کار','Ready'],
   ['سەرکەوتوو','Successful'],
-  ['سەرنەکەوتوو','Failed']
+  ['سەرنەکەوتوو','Failed'],
   ["داهێنان بە زمانی ", "Create in "],
   ["کوردی", "Kurdish"],
   ["بەخێربێیت بۆ KurdAI؛ هەژمار دروست بکە و چات و خزمەتگوزارییە بەردەستەکانی بەکاربهێنە.", "Welcome to KurdAI. Create an account to use chat and the available services."],
