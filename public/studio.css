@@ -813,3 +813,9 @@ header a.chat-nav:hover{background:#19452f!important;border-color:#42e987!import
 @media(max-width:390px){
   header a.chat-nav{font-size:10px!important;padding:7px 5px!important}
 }
+
+/* Prevent Sorani sidebar labels from clipping at the sidebar edge. */
+.dashboard-sidebar{box-sizing:border-box;}
+.sidebar-links{min-width:0;width:100%;}
+.side-link{box-sizing:border-box;width:100%;min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.55;}
+.side-link span{flex:0 0 27px;}
