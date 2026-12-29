@@ -202,6 +202,34 @@ export default {
           videoConfigured: !!env.GEMINI_API_KEY && env.VIDEO_GENERATION_ENABLED === 'true' && spendingPolicy(env).enabled
         }, databaseReady && env.ASSETS ? 200 : 503);
       }
+      if (url.pathname === '/api/admin/users' && request.method === 'GET') {
+        if (!env.DB) return json({error:'Database unavailable.'},503);
+        const admin = await currentUser(request, env);
+        if (!isVideoAdmin(env, admin)) return json({error:'Admin access required.'},403);
+        const search = (url.searchParams.get('q') || '').trim().slice(0,120);
+        const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
+        const rows = await env.DB.prepare(`
+          SELECT u.id,u.email,u.verified,u.created_at AS createdAt,
+            (SELECT COUNT(*) FROM sessions s WHERE s.user_id=u.id AND s.expires_at>?) AS activeSessions,
+            (SELECT COALESCE(SUM(c.amount),0) FROM credit_ledger c WHERE c.user_id=u.id) AS credits
+          FROM users u
+          WHERE (?='' OR u.email LIKE ?)
+          ORDER BY u.created_at DESC LIMIT ?
+        `).bind(nowIso(), search, '%' + search.replaceAll('%','\\%').replaceAll('_','\\_') + '%', limit).all();
+        return json({ok:true,users:rows.results||[]});
+      }
+      if (url.pathname === '/api/admin/users/revoke-sessions' && request.method === 'POST') {
+        if (!env.DB) return json({error:'Database unavailable.'},503);
+        const admin = await currentUser(request, env);
+        if (!isVideoAdmin(env, admin)) return json({error:'Admin access required.'},403);
+        let body;
+        try { body = await authBody(request); } catch { return json({error:'Invalid request body.'},400); }
+        const userId = String(body.userId || '');
+        if (!userId || userId.length > 128) return json({error:'A valid user ID is required.'},400);
+        if (userId === admin.id) return json({error:'You cannot revoke your own administrator session here.'},400);
+        const result = await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(userId).run();
+        return json({ok:true,revoked:result.meta?.changes||0});
+      }
       if (url.pathname === '/api/admin/overview' && request.method === 'GET') {
         if (!env.DB) return json({error:'Database unavailable.'},503);
         const admin = await currentUser(request, env);
