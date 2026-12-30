@@ -113,6 +113,14 @@ select{line-height:1.6;min-height:48px}
   .features{margin-top:8px!important}
 }
 
+
+/* Prominent admin shortcut: shown only after the server confirms admin capability. */
+.admin-quick-nav{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 15px;border:1px solid #f2cf55;border-radius:12px;background:linear-gradient(120deg,#f4d35e,#c99a25);color:#182416!important;text-decoration:none;font-size:13px;font-weight:850;box-shadow:0 5px 16px #0002;white-space:nowrap}
+.admin-quick-nav:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.admin-quick-nav[hidden]{display:none!important}
+@media(max-width:900px){.admin-quick-nav{min-height:38px;padding:7px 10px;font-size:12px}}
+@media(max-width:480px){.admin-quick-nav{min-height:34px;padding:6px 8px;font-size:10px;gap:4px}}
+
 </style>
 
 <link rel="stylesheet" href="/studio.css?v=99169fbe">
@@ -129,6 +137,7 @@ select{line-height:1.6;min-height:48px}
   </div>
   <div class="top-profile"><div class="top-avatar">K</div><div><strong>KurdAI</strong><small>خزمەتگوزاریی کوردی</small></div></div>
   <button type="button" id="languageToggle" class="top-locale" aria-label="Change website language"><span class="top-flag">🌐</span><span id="languageLabel">KU / EN</span></button>
+  <a id="adminQuickNav" class="admin-quick-nav" href="/admin.html" hidden>👑 بەشی ئەدمین</a>
   <nav class="studio-nav" aria-label="Main navigation"><a href="#studio">ستۆدیۆ</a><a href="#preview">پێشبینین</a><a href="#account">ئەکاونت</a></nav>
 <a class="chat-nav" href="/chat.html">💬 چاتی بەخۆڕایی</a>
 <a class="chat-nav" href="/image.html">🎨 دروستکردنی وێنە</a>
