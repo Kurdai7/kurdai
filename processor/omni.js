@@ -58,7 +58,7 @@ export function omniRequest(input, previousInteractionId) {
     return {type:'image', mime_type:match[1], data:match[2]};
   });
   return {model:OMNI_MODEL, input:[...content,{type:'text',text}],
-    response_format:{type:'video',aspect_ratio:input.aspectRatio,resolution:input.resolution,delivery:'uri'},
+    response_format:{type:'video',duration:`${input.segmentSeconds}s`,aspect_ratio:input.aspectRatio,resolution:input.resolution,delivery:'uri'},
     store:true, background:false, stream:false,
     ...(previousInteractionId ? {previous_interaction_id:previousInteractionId} : {})};
 }
