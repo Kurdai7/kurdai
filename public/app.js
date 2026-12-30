@@ -174,6 +174,17 @@ document.querySelectorAll('[data-style]').forEach(button => button.addEventListe
   document.querySelectorAll('[data-style]').forEach(item => item.classList.toggle('active', item === button));
   selectedStyle = button.dataset.style;
 }));
+function updateModelAvailability() {
+  const model = $('model').value;
+  const names = {
+    'veo-3.1-fast-generate-preview': ku('Veo 3.1 Fast هەڵبژێردرا. دەنگی ناوخۆیی لەگەڵ ڤیدیۆ دروست دەکرێت؛ دروستیی شێوەزاری سۆرانی هێشتا گەرەنتی نەکراوە.', 'Veo 3.1 Fast selected. Native audio is generated with the video; Sorani dialect accuracy is not guaranteed.'),
+    'veo-3.1-generate-preview': ku('Veo 3.1 هەڵبژێردرا. دەنگی ناوخۆیی لەگەڵ ڤیدیۆ دروست دەکرێت؛ دروستیی شێوەزاری سۆرانی هێشتا گەرەنتی نەکراوە.', 'Veo 3.1 selected. Native audio is generated with the video; Sorani dialect accuracy is not guaranteed.'),
+    'veo-3.1-lite-generate-preview': ku('Veo 3.1 Lite هەڵبژێردرا. نرخەکە کەمترە، بەڵام Reference Images و Extension پشتگیری ناکات؛ سۆرانی گەرەنتی نەکراوە.', 'Veo 3.1 Lite selected. It costs less but does not support reference images or extension; Sorani is not guaranteed.')
+  };
+  $('modelAvailability').textContent = names[model] || ku('ئەم مۆدێلە لەم وەشانەدا پەیوەست نییە.', 'This model is not connected in this release.');
+}
+$('model').addEventListener('change', updateModelAvailability);
+updateModelAvailability();
 function updateControls() {
   if ($('model').value==='p-video-2') {
     $('longPanel').hidden=true;
