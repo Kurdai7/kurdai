@@ -12,8 +12,11 @@ async function call(path, body) {
 }
 function invalidate() { generation++; quote = null; $('longStart').disabled = true; }
 for (const id of ['prompt', 'aspectRatio', 'longModel', 'longMode', 'longSource', 'longResolution', 'longDuration', 'longReference']) $(id).addEventListener('input', invalidate);
+let previousModel=$('longModel').value;
 function modelChanged() {
-  invalidate();const selected=$('longModel').value;const omni=selected==='gemini-omni-1.2-flash';
+  invalidate();const selected=$('longModel').value;
+  if(selected==='wan2.2-i2v-flash' && ['p-video-2','p-video-2-pro-reference','seedance-2.0-mini','heygen-video-1','pixverse-v6','kling-3.0-standard'].includes(previousModel)) $('longDuration').value='50';
+  previousModel=selected;const omni=selected==='gemini-omni-1.2-flash';
   const pruna=selected==='p-video-2';const prunaReference=selected==='p-video-2-pro-reference';
   const pending=['p-video-2','p-video-2-pro-reference','seedance-2.0-mini','heygen-video-1','pixverse-v6','kling-3.0-standard'].includes(selected);
   const referenceCount=$('longReference').files?.length||0;$('longReferenceCount').textContent=String(referenceCount)+' / '+String(omni?15:prunaReference?9:1);
