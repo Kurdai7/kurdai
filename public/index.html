@@ -198,7 +198,7 @@ select{line-height:1.6;min-height:48px}
           <select id="duration"><option value="4">٤ چرکە</option><option value="6">٦ چرکە</option><option value="8" selected="">٨ چرکە</option></select>
         </div>
       </div>
-      <details class="studio-details"><summary><span class="fold-ku">ڕێنمایی زمان و مۆدێل</span><span class="fold-en" lang="en">Language and model guidance</span></summary><p class="note" id="dialogueSupport" role="status" aria-live="polite">Veo: داواکردنی سۆرانی؛ کوالێتیی دەنگ و شێوەزار هێشتا تاقی نەکراوەتەوە. دەنگ لە نرخی Veo دایە؛ TTS ـی جیاواز چالاک نییە.</p><div class="actions"><button class="chip" type="button" id="recommendSorani">سۆرانی → Omni 1.2 Flash</button><button class="chip" type="button" id="recommendBadini">بادینی → Veo 3.1 Lite</button></div><p class="note" id="dialectRecommendation" role="status">پێشنیار بەپێی ئەزموونی خاوەن پڕۆژە؛ دەنگی هەردوو مۆدێل لە API ـی KurdAI هێشتا پشتڕاست نەکراوەتەوە. هەڵبژاردن هیچ ڤیدیۆیەک دروست ناکات.</p></details>
+      <details class="studio-details" open><summary><span class="fold-ku">ڕێنمایی زمان و مۆدێل</span><span class="fold-en" lang="en">Language and model guidance</span></summary><p class="note" id="dialogueSupport" role="status" aria-live="polite">Veo: داواکردنی سۆرانی؛ کوالێتیی دەنگ و شێوەزار هێشتا تاقی نەکراوەتەوە. دەنگ لە نرخی Veo دایە؛ TTS ـی جیاواز چالاک نییە.</p><div class="actions"><button class="chip" type="button" id="recommendSorani">سۆرانی → Omni 1.2 Flash</button><button class="chip" type="button" id="recommendBadini">بادینی → Veo 3.1 Lite</button></div><p class="note" id="dialectRecommendation" role="status">پێشنیار بەپێی ئەزموونی خاوەن پڕۆژە؛ دەنگی هەردوو مۆدێل لە API ـی KurdAI هێشتا پشتڕاست نەکراوەتەوە. هەڵبژاردن هیچ ڤیدیۆیەک دروست ناکات.</p></details>
       
       
       </fieldset>
@@ -211,7 +211,7 @@ select{line-height:1.6;min-height:48px}
       <select id="model"><option value="p-video-2">Pruna P-Video 2 — دەنگ و ڤیدیۆی کوردی</option><option value="veo-3.1-fast-generate-preview" selected="">Veo 3.1 Fast</option><option value="veo-3.1-generate-preview">Veo 3.1</option><option value="veo-3.1-lite-generate-preview">Veo 3.1 Lite — هەرزانتر، بێ Reference/Extension</option></select>
       <label class="field-label" for="videoMode">جۆری دروستکردن</label>
       <select id="videoMode"><option value="new">ڤیدیۆی نوێ / Reference Images</option><option value="extend">Video Extension — زیادکردنی ٧ چرکە</option><option value="frame">Image to Video / وێنە یان دوا فڕەیم</option></select>
-      <details class="studio-details"><summary><span class="fold-ku">وێنە و ڤیدیۆی ڕەفەرەنس</span><span class="fold-en" lang="en">Reference images and video</span></summary><div id="sourceFields" hidden="">
+      <details class="studio-details" open><summary><span class="fold-ku">وێنە و ڤیدیۆی ڕەفەرەنس</span><span class="fold-en" lang="en">Reference images and video</span></summary><div id="sourceFields" hidden="">
         <label class="field-label" for="sourceJob">ڤیدیۆی پێشووی ئەم ئەکاونتە</label><select id="sourceJob"><option value="">ڤیدیۆیەکی ئامادە هەڵبژێرە</option></select>
         <p class="note">Extension تەنها بۆ ڤیدیۆی Veo بە 720p ـە کە لەم ئەکاونتە دروست کراوە و لە ٤٨ کاتژمێری ڕابردوودا هێشتا بەردەستە.</p>
       </div><div id="frameFields" hidden="">
@@ -223,7 +223,7 @@ select{line-height:1.6;min-height:48px}
       
       
       </fieldset>
-      <details class="studio-details"><summary><span class="fold-ku">شێوەی ڤیدیۆ — 3D، سینەمایی، کارتۆن، ڕاستەقینە</span><span class="fold-en" lang="en">Video style — 3D, cinematic, cartoon, realistic</span></summary><fieldset class="form-group"><legend>٣. شێوەی ڤیدیۆ</legend>
+      <details class="studio-details" open><summary><span class="fold-ku">شێوەی ڤیدیۆ — 3D، سینەمایی، کارتۆن، ڕاستەقینە</span><span class="fold-en" lang="en">Video style — 3D, cinematic, cartoon, realistic</span></summary><fieldset class="form-group"><legend>٣. شێوەی ڤیدیۆ</legend>
       <label class="field-label">جۆری ڤیدیۆ</label>
       <div class="chips" id="styles">
         <button type="button" class="chip active" data-style="3D Animation">٣D ئەنیمەیشن</button>
