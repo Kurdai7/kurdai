@@ -207,8 +207,9 @@ select{line-height:1.6;min-height:48px}
         <div><label class="field-label" for="aspectRatio">قەبارەی ڤیدیۆ</label><select id="aspectRatio"><option value="16:9">16:9 — ئاسۆیی</option><option value="9:16">9:16 — ستوونی / Reels</option></select></div>
         <div><label class="field-label" for="resolution">کوالێتی</label><select id="resolution"><option value="720p">720p — گونجاو بۆ Extension</option><option value="1080p">1080p — ٨ چرکە</option></select></div>
       </div>
-      <label class="field-label" for="model">مۆدێلی ڤیدیۆ</label>
-      <select id="model"><option value="p-video-2">Pruna P-Video 2 — دەنگ و ڤیدیۆی کوردی</option><option value="veo-3.1-fast-generate-preview" selected="">Veo 3.1 Fast</option><option value="veo-3.1-generate-preview">Veo 3.1</option><option value="veo-3.1-lite-generate-preview">Veo 3.1 Lite — هەرزانتر، بێ Reference/Extension</option></select>
+      <label class="field-label" for="model">مۆدێلی ڤیدیۆ — خۆت هەڵیبژێرە</label>
+      <select id="model"><optgroup label="Google Veo — API پەیوەستە"><option value="veo-3.1-fast-generate-preview" selected="">Veo 3.1 Fast — خێراتر</option><option value="veo-3.1-generate-preview">Veo 3.1 — وەشانی ستاندارد</option><option value="veo-3.1-lite-generate-preview">Veo 3.1 Lite — هەرزانتر</option></optgroup><optgroup label="مۆدێلەکانی داهاتوو — API هێشتا پەیوەست نییە"><option value="pixverse-v7" disabled>PixVerse V7 — چاوەڕوانی پەیوەندی API</option><option value="kling-4.5" disabled>Kling 4.5 — چاوەڕوانی پەیوەندی API</option><option value="seedance-2.0" disabled>Seedance 2.0 — چاوەڕوانی پەیوەندی API</option></optgroup></select>
+      <p class="note" id="modelAvailability" role="status" aria-live="polite">تەنها مۆدێلە پەیوەستکراوەکان هەڵدەبژێردرێن. هەر مۆدێلێکی نوێ دوای پشتڕاستکردنەوەی API، نرخ و دەنگی سۆرانی چالاک دەکرێت.</p>
       <label class="field-label" for="videoMode">جۆری دروستکردن</label>
       <select id="videoMode"><option value="new">ڤیدیۆی نوێ / Reference Images</option><option value="extend">Video Extension — زیادکردنی ٧ چرکە</option><option value="frame">Image to Video / وێنە یان دوا فڕەیم</option></select>
       <details class="studio-details"><summary><span class="fold-ku">وێنە و ڤیدیۆی ڕەفەرەنس</span><span class="fold-en" lang="en">Reference images and video</span></summary><div id="sourceFields" hidden="">
