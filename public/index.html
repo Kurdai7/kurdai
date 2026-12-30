@@ -52,7 +52,17 @@ select{line-height:1.6;min-height:48px}
 
 #account.account-panel{display:block;position:relative;z-index:2;width:calc(100% - 40px);max-width:1080px;margin:22px auto 26px}
 @media(max-width:760px){#account.account-panel{width:calc(100% - 24px);margin:14px auto 20px}}
-\n.public-reference-fields{margin:16px 0 10px;padding:16px;border:1px solid #2e7658;border-radius:18px;background:rgba(22,77,55,.08)}.public-reference-fields input{display:block;width:100%;margin-top:10px}.public-reference-fields .note{margin-bottom:0}\n/* Video Studio preparation workspace: generation remains gated by server-side access checks. */
+\n.public-reference-fields{margin:16px 0 10px;padding:16px;border:1px solid #2e7658;border-radius:18px;background:rgba(22,77,55,.08)}.public-reference-fields input{display:block;width:100%;margin-top:10px}.public-reference-fields .note{margin-bottom:0}\n/* Unified video form: keep prompt, references and all settings visible together. */
+.studio-unified-form{display:block}
+.studio-settings-heading,.studio-reference-options,.studio-style-options{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.studio-settings-heading{font-weight:800;color:var(--green);font-size:15px}
+.studio-inline-guidance{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f5faf5}
+.studio-reference-options>strong,.studio-style-options>strong{display:block;margin-bottom:10px;color:var(--green)}
+.studio-reference-options #sourceFields,.studio-reference-options #frameFields{margin-top:10px}
+.studio-unified-form .two{margin-top:12px}
+.studio-unified-form .studio-style-options #styles{margin-top:10px}
+@media(max-width:600px){.studio-unified-form{padding:12px}.studio-inline-guidance{padding:10px}.studio-settings-heading,.studio-reference-options,.studio-style-options{margin-top:14px;padding-top:12px}}
+/* Video Studio preparation workspace: generation remains gated by server-side access checks. */
 .studio-nav,.dashboard-shortcuts{display:none!important}
 #studio.workspace{display:grid!important}
 #preview{display:flex!important}
@@ -103,6 +113,14 @@ select{line-height:1.6;min-height:48px}
   .features{margin-top:8px!important}
 }
 
+
+/* Prominent admin shortcut: shown only after the server confirms admin capability. */
+.admin-quick-nav{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 15px;border:1px solid #f2cf55;border-radius:12px;background:linear-gradient(120deg,#f4d35e,#c99a25);color:#182416!important;text-decoration:none;font-size:13px;font-weight:850;box-shadow:0 5px 16px #0002;white-space:nowrap}
+.admin-quick-nav:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.admin-quick-nav[hidden]{display:none!important}
+@media(max-width:900px){.admin-quick-nav{min-height:38px;padding:7px 10px;font-size:12px}}
+@media(max-width:480px){.admin-quick-nav{min-height:34px;padding:6px 8px;font-size:10px;gap:4px}}
+
 </style>
 
 <link rel="stylesheet" href="/studio.css?v=99169fbe">
@@ -119,6 +137,7 @@ select{line-height:1.6;min-height:48px}
   </div>
   <div class="top-profile"><div class="top-avatar">K</div><div><strong>KurdAI</strong><small>خزمەتگوزاریی کوردی</small></div></div>
   <button type="button" id="languageToggle" class="top-locale" aria-label="Change website language"><span class="top-flag">🌐</span><span id="languageLabel">KU / EN</span></button>
+  <a id="adminQuickNav" class="admin-quick-nav" href="/admin.html" hidden>👑 بەشی ئەدمین</a>
   <nav class="studio-nav" aria-label="Main navigation"><a href="#studio">ستۆدیۆ</a><a href="#preview">پێشبینین</a><a href="#account">ئەکاونت</a></nav>
 <a class="chat-nav" href="/chat.html">💬 چاتی بەخۆڕایی</a>
 <a class="chat-nav" href="/image.html">🎨 دروستکردنی وێنە</a>
@@ -175,7 +194,7 @@ select{line-height:1.6;min-height:48px}
     <div class="panel">
       <h2>ڤیدیۆی نوێ دروست بکە</h2>
       <p class="sub">وردەکارییەکان دیاری بکە بۆ ئامادەکردنی ڤیدیۆکەت.</p>
-      <fieldset class="form-group"><legend>١. بیرۆکە و دەنگ</legend>
+      <fieldset class="form-group studio-unified-form"><legend>١. پرۆمپت، وێنەی ڕەفەرەنس و هەموو ڕێکخستنەکان</legend>
       <label class="field-label" for="prompt">چیرۆک یان بیرۆکەی ڤیدیۆ</label>
       <div class="prompt-steps" aria-label="هەنگاوەکان"><span>١. پرۆمپت</span><span>٢. وێنەی ڕەفەرەنس</span><span>٣. ڕێکخستن</span><span>٤. پێشبینین</span></div>
       <div class="prompt-presets" aria-label="پرۆمپتی ئامادە">
@@ -198,11 +217,7 @@ select{line-height:1.6;min-height:48px}
           <select id="duration"><option value="4">٤ چرکە</option><option value="6">٦ چرکە</option><option value="8" selected="">٨ چرکە</option></select>
         </div>
       </div>
-      <details class="studio-details"><summary><span class="fold-ku">ڕێنمایی زمان و مۆدێل</span><span class="fold-en" lang="en">Language and model guidance</span></summary><p class="note" id="dialogueSupport" role="status" aria-live="polite">Veo: داواکردنی سۆرانی؛ کوالێتیی دەنگ و شێوەزار هێشتا تاقی نەکراوەتەوە. دەنگ لە نرخی Veo دایە؛ TTS ـی جیاواز چالاک نییە.</p><div class="actions"><button class="chip" type="button" id="recommendSorani">سۆرانی → Omni 1.2 Flash</button><button class="chip" type="button" id="recommendBadini">بادینی → Veo 3.1 Lite</button></div><p class="note" id="dialectRecommendation" role="status">پێشنیار بەپێی ئەزموونی خاوەن پڕۆژە؛ دەنگی هەردوو مۆدێل لە API ـی KurdAI هێشتا پشتڕاست نەکراوەتەوە. هەڵبژاردن هیچ ڤیدیۆیەک دروست ناکات.</p></details>
-      
-      
-      </fieldset>
-      <fieldset class="form-group"><legend>٢. ڕێکخستنی ڤیدیۆ</legend>
+      <div class="studio-inline-guidance"><strong>ڕێنمایی زمان و مۆدێل</strong><p class="note" id="dialogueSupport" role="status" aria-live="polite">Veo: داواکردنی سۆرانی؛ کوالێتیی دەنگ و شێوەزار هێشتا تاقی نەکراوەتەوە. دەنگ لە نرخی Veo دایە؛ TTS ـی جیاواز چالاک نییە.</p><div class="actions"><button class="chip" type="button" id="recommendSorani">سۆرانی → Omni 1.2 Flash</button><button class="chip" type="button" id="recommendBadini">بادینی → Veo 3.1 Lite</button></div><p class="note" id="dialectRecommendation" role="status">پێشنیار بەپێی ئەزموونی خاوەن پڕۆژە؛ دەنگی هەردوو مۆدێل لە API ـی KurdAI هێشتا پشتڕاست نەکراوەتەوە. هەڵبژاردن هیچ ڤیدیۆیەک دروست ناکات.</p></div><div class="studio-settings-heading">٢. ڕێکخستنی ڤیدیۆ</div>
       <div class="two">
         <div><label class="field-label" for="aspectRatio">قەبارەی ڤیدیۆ</label><select id="aspectRatio"><option value="16:9">16:9 — ئاسۆیی</option><option value="9:16">9:16 — ستوونی / Reels</option></select></div>
         <div><label class="field-label" for="resolution">کوالێتی</label><select id="resolution"><option value="720p">720p — گونجاو بۆ Extension</option><option value="1080p">1080p — ٨ چرکە</option></select></div>
@@ -211,19 +226,14 @@ select{line-height:1.6;min-height:48px}
       <select id="model"><option value="p-video-2">Pruna P-Video 2 — دەنگ و ڤیدیۆی کوردی</option><option value="veo-3.1-fast-generate-preview" selected="">Veo 3.1 Fast</option><option value="veo-3.1-generate-preview">Veo 3.1</option><option value="veo-3.1-lite-generate-preview">Veo 3.1 Lite — هەرزانتر، بێ Reference/Extension</option></select>
       <label class="field-label" for="videoMode">جۆری دروستکردن</label>
       <select id="videoMode"><option value="new">ڤیدیۆی نوێ / Reference Images</option><option value="extend">Video Extension — زیادکردنی ٧ چرکە</option><option value="frame">Image to Video / وێنە یان دوا فڕەیم</option></select>
-      <details class="studio-details"><summary><span class="fold-ku">وێنە و ڤیدیۆی ڕەفەرەنس</span><span class="fold-en" lang="en">Reference images and video</span></summary><div id="sourceFields" hidden="">
+      <div class="studio-reference-options"><strong>وێنە و ڤیدیۆی ڕەفەرەنس</strong><div id="sourceFields" hidden="">
         <label class="field-label" for="sourceJob">ڤیدیۆی پێشووی ئەم ئەکاونتە</label><select id="sourceJob"><option value="">ڤیدیۆیەکی ئامادە هەڵبژێرە</option></select>
         <p class="note">Extension تەنها بۆ ڤیدیۆی Veo بە 720p ـە کە لەم ئەکاونتە دروست کراوە و لە ٤٨ کاتژمێری ڕابردوودا هێشتا بەردەستە.</p>
       </div><div id="frameFields" hidden="">
         <label class="field-label" for="previousFrame">وێنەی سەرەتا یان دوا فڕەیم (PNG / JPEG)</label><input id="previousFrame" type="file" accept="image/png,image/jpeg">
         <button type="button" class="chip" id="captureFrame">وەرگرتنی دوا فڕەیمی ڤیدیۆی پیشاندراو</button>
         <p class="note">ئەمە کلیپێکی نوێ لەو وێنەیەوە دەست پێ دەکات؛ بە خۆکار لەگەڵ ڤیدیۆی پێشوو یەک ناخات.</p>
-      </div></details>
-      
-      
-      
-      </fieldset>
-      <details class="studio-details"><summary><span class="fold-ku">شێوەی ڤیدیۆ — 3D، سینەمایی، کارتۆن، ڕاستەقینە</span><span class="fold-en" lang="en">Video style — 3D, cinematic, cartoon, realistic</span></summary><fieldset class="form-group"><legend>٣. شێوەی ڤیدیۆ</legend>
+      </div></div><div class="studio-style-options"><strong>٣. شێوەی ڤیدیۆ</strong>
       <label class="field-label">جۆری ڤیدیۆ</label>
       <div class="chips" id="styles">
         <button type="button" class="chip active" data-style="3D Animation">٣D ئەنیمەیشن</button>
@@ -231,7 +241,7 @@ select{line-height:1.6;min-height:48px}
         <button type="button" class="chip" data-style="Cartoon">کارتۆن</button>
         <button type="button" class="chip" data-style="Realistic">ڕاستەقینە</button>
       </div>
-      </fieldset></details>
+      </div>
       <div class="generation-actions">
       <p class="note" id="billingNote">دروستکردنی ڤیدیۆ خەرجی Google API هەیە. کرێدیتی ڕۆژانەی پیشاندراو لێرە پارەی Google نادات. ئێستا دروستکردن بۆ ئەکاونتی تاقیکردنەوەی ڕێکخراوە.</p>
       <button class="chip" id="nativeQuote" type="button" disabled="">پیشاندانی خەرجی API — بێ پارە</button>

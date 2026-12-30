@@ -120,10 +120,10 @@ async function refreshJobs() {
 }
 async function refreshAccount() {
   document.dispatchEvent(new Event('kurdai-account-change'));
-  generationAllowed=false;adminAllowed=false;setBusy(busy);$('longPanel').hidden=true;if($('adminNav'))$('adminNav').hidden=true;
+  generationAllowed=false;adminAllowed=false;setBusy(busy);$('longPanel').hidden=true;if($('adminNav'))$('adminNav').hidden=true;if($('adminQuickNav'))$('adminQuickNav').hidden=true;
   
   $('logoutBtn').hidden = !token();
-  if (!token()) { if($('adminNav'))$('adminNav').hidden=true; $('creditStatus').textContent = ku('تکایە بچۆ ژوورەوە.', 'Please log in.'); return; }
+  if (!token()) { if($('adminNav'))$('adminNav').hidden=true;if($('adminQuickNav'))$('adminQuickNav').hidden=true; $('creditStatus').textContent = ku('تکایە بچۆ ژوورەوە.', 'Please log in.'); return; }
   const expected = token();
   try {
     const data = await api('/api/me');
@@ -133,7 +133,7 @@ async function refreshAccount() {
     if (token() !== expected) return;
     generationAllowed=capability.configured===true && capability.accountAllowed===true && capability.accountVerified!==false;
     adminAllowed=capability.isAdmin===true;
-    if($('adminNav'))$('adminNav').hidden=!adminAllowed;
+    if($('adminNav'))$('adminNav').hidden=!adminAllowed;if($('adminQuickNav'))$('adminQuickNav').hidden=!adminAllowed;
     // Keep the long-video studio and its safe technical checks visible to admins after account capabilities load.
     $('longPanel').hidden=!adminAllowed;
     setBusy(busy);
@@ -142,7 +142,7 @@ async function refreshAccount() {
     else if (!capability.accountAllowed && !capability.longWorkflowAllowed) message('toast', 'Generation is currently available only to the configured test account.', true);
     await refreshJobs();
   } catch (error) {
-    generationAllowed=false;adminAllowed=false;setBusy(busy);$('longPanel').hidden=true;if($('adminNav'))$('adminNav').hidden=true;
+    generationAllowed=false;adminAllowed=false;setBusy(busy);$('longPanel').hidden=true;if($('adminNav'))$('adminNav').hidden=true;if($('adminQuickNav'))$('adminQuickNav').hidden=true;
     
     if(error.status===401){localStorage.removeItem(tokenKey);$('logoutBtn').hidden=true;}
     message('accountMessage', error.message, true);
