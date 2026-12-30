@@ -15,7 +15,7 @@ for (const id of ['prompt', 'aspectRatio', 'longModel', 'longMode', 'longSource'
 let previousModel=$('longModel').value;
 function modelChanged() {
   invalidate();const selected=$('longModel').value;
-  if(selected==='wan2.2-i2v-flash' && ['p-video-2','p-video-2-pro-reference','seedance-2.0-mini','heygen-video-1','pixverse-v6','kling-3.0-standard'].includes(previousModel)) $('longDuration').value='50';
+  if(selected==='wan2.2-i2v-flash' && ['gemini-omni-1.2-flash','p-video-2','p-video-2-pro-reference','seedance-2.0-mini','heygen-video-1','pixverse-v6','kling-3.0-standard'].includes(previousModel)) $('longDuration').value='50';
   previousModel=selected;const omni=selected==='gemini-omni-1.2-flash';
   const pruna=selected==='p-video-2';const prunaReference=selected==='p-video-2-pro-reference';
   const pending=['p-video-2','p-video-2-pro-reference','seedance-2.0-mini','heygen-video-1','pixverse-v6','kling-3.0-standard'].includes(selected);
