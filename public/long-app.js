@@ -26,7 +26,7 @@ function modelChanged() {
   if(omni || pending) $('longResolution').value=prunaReference?'480p':selected==='heygen-video-1'?'768p':pruna?'704p':'720p';
   if(Number($('longDuration').value)>(omni||selected==='wan2.2-i2v-flash'?70:pruna?30:pending?15:30) || (prunaReference && Number($('longDuration').value)<5)) $('longDuration').value=omni?'50':pending?'5':'30';
   if(selected==='wan2.2-i2v-flash' && !['720p','480p'].includes($('longResolution').value)) $('longResolution').value='720p';
-  if(!pending && !omni && $('longDuration').value!=='30') $('longDuration').value='30';
+  if(!pending && !omni && selected!=='wan2.2-i2v-flash' && $('longDuration').value!=='30') $('longDuration').value='30';
   
   $('longMode').options[1].disabled=!(omni||pruna);
   if(!omni&&!pruna) $('longMode').value='new';
