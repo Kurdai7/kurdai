@@ -19,10 +19,10 @@ A source-based owner-review draft is available at [docs/PRIVACY_POLICY_DRAFT.md]
 
 ## Not yet ready for public release
 
-- Native registration and email verification UX.
+- Registration is implemented in the app through the existing `/api/register` endpoint; the verification-email and return-to-app experience still needs a physical-device test, including opening the verification link and signing in afterward.
 - Full customer video studio: model and duration selection, reference uploads, server quote, explicit approval, job tracking/recovery and MP4 download.
 - A verified, customer-safe video provider and billing configuration. Existing backend access gates intentionally block public generation until provider/API behavior, speech quality, durable storage, pricing, purchased-credit accounting and release controls have all been verified.
-- Verify shared chat-history sync and deletion on physical devices and on the live backend; the code and API are implemented in this branch but are not production-deployed.
+- Verify shared chat-history sync and deletion on physical devices against the deployed backend, including confirming that one account cannot read or delete another account's conversations.
 - Signed Android App Bundle (AAB), Play Console listing, a public privacy policy URL, Data safety/content-rating declarations, testing tracks and release testing on physical devices.
 
 ## Video generation release gate
