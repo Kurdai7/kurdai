@@ -17,7 +17,7 @@ test('Omni preserves separate dialects, references and multi-turn voice context'
   for(const language of ['sorani','badini']) {
     const body=omniRequest({...input,language},'v1_previous');
     assert.equal(body.model,OMNI_MODEL);assert.equal(body.previous_interaction_id,'v1_previous');
-    assert.equal(body.store,true);assert.equal(body.response_format.delivery,'uri');
+    assert.equal(body.store,true);assert.equal(body.response_format.delivery,'uri');assert.equal(body.response_format.duration,'5s');
     assert.match(body.input.at(-1).text,/exact final frame/);
     if(language==='sorani') {
       assert.match(body.input.at(-1).text,/PRIMARY LANGUAGE: Sorani Kurdish/);
