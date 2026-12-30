@@ -20,7 +20,9 @@ LONG_VIDEO_SERVICE_URL = "https://kurdai-processor-staging.onrender.com"
 [previews.vars]
 STRIPE_MODE = "test"
 VIDEO_CREDITS_PER_EUR = "100"
-STRIPE_CHECKOUT_ENABLED = "false"
+# Allow sandbox checkout only; without test secrets and a test price catalogue,
+# billingConfiguration fails closed. Production variables are unchanged.
+STRIPE_CHECKOUT_ENABLED = "true"
 BILLABLE_REQUESTS_ENABLED = "false"
 API_MAX_JOB_USD = "0"
 API_MAX_DAY_USD = "0"
