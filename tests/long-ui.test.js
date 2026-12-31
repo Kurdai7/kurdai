@@ -8,7 +8,7 @@ test('50-second UI quotes freely, blocks unknown costs, requires approval, inval
   w.localStorage.setItem('kurdai_session_token', 'owner');
   w.HTMLMediaElement.prototype.pause = w.HTMLMediaElement.prototype.load = () => {};
   w.URL.createObjectURL = () => 'blob:70'; w.URL.revokeObjectURL = () => {};
-  let enabled = false, consent = false, serverSeconds = 50;
+  let enabled = false, consent = false, serverSeconds = 30;
   w.confirm = () => consent;
   w.fetch = async (path, options = {}) => {
     records.push({ path, options });
@@ -26,13 +26,13 @@ test('50-second UI quotes freely, blocks unknown costs, requires approval, inval
   w.eval(readFileSync(new URL('../public/long-app.js', import.meta.url), 'utf8'));
   $('longReadiness').click();await wait();assert.match($('longCost').textContent,/LONG_VIDEO_SERVICE_URL/);assert.equal(records.filter(x=>x.options.method==='POST').length,0);
   $('prompt').value = 'Kurdish animation';
-  assert.equal($('longDuration').value,'50');
+  assert.equal($('longDuration').value,'30');
   $('longQuote').click(); await wait(); assert.equal($('longStart').disabled, true);
   assert.match($('longCost').textContent,/بودجەی خەمڵێنراوی کاتی: €1.3100/);
   assert.match($('longCost').textContent, /0.9412/);
-  assert.equal(JSON.parse(records.find(x=>x.path.endsWith('/quote')).options.body).duration,50);
-  serverSeconds=70; $('longQuote').click(); await wait(); assert.equal($('longStart').disabled,true); assert.match($('longCost').textContent,/Deploy/);
-  serverSeconds=50;
+  assert.equal(JSON.parse(records.find(x=>x.path.endsWith('/quote')).options.body).duration,30);
+  serverSeconds=35; $('longQuote').click(); await wait(); assert.equal($('longStart').disabled,true); assert.match($('longCost').textContent,/Deploy/);
+  serverSeconds=30;
   enabled = true; $('longQuote').click(); await wait(); assert.equal($('longStart').disabled, false);
   $('longStart').click(); await wait(); assert.equal(records.filter(x => x.path.endsWith('/start')).length, 0);
   $('prompt').dispatchEvent(new w.Event('input')); assert.equal($('longStart').disabled, true);
@@ -70,7 +70,8 @@ test('Omni UI handles unknown token costs, binds model and offers 5–70s withou
     nativeAudio:true,audioQuote:{native:true,language:'sorani'},canStart:false,blockedReasons:['Missing context costs']})};};
   w.eval(readFileSync(new URL('../public/long-app.js',import.meta.url),'utf8'));
   assert.equal($('longModel').value,model);assert.equal($('longResolution').value,'720p');
-  assert.equal($('longDuration').options.length,11);$('longDuration').value='4';$('prompt').value='Animated family';
+  assert.equal($('longDuration').options.length,16);
+  for (const seconds of [35,40,45,50,55,60,65,70]) assert.equal([...$('longDuration').options].find(o=>o.value===String(seconds)).disabled,true);$('longDuration').value='4';$('prompt').value='Animated family';
   const wait=()=>new Promise(resolve=>setTimeout(resolve,10));$('longQuote').click();await wait();
   assert.equal($('longStart').disabled,true);assert.match($('longCost').textContent,/0.4527/);assert.match($('longCost').textContent,/Missing context/);
   assert.equal(JSON.parse(requests[0].options.body).model,model);assert.equal(requests.some(r=>r.path.endsWith('/start')),false);
