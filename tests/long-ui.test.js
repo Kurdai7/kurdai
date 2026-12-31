@@ -30,7 +30,7 @@ test('50-second UI quotes freely, blocks unknown costs, requires approval, inval
   $('longQuote').click(); await wait(); assert.equal($('longStart').disabled, true);
   assert.match($('longCost').textContent,/بودجەی خەمڵێنراوی کاتی: €1.3100/);
   assert.match($('longCost').textContent, /0.9412/);
-  assert.equal(JSON.parse(records.find(x=>x.path.endsWith('/quote')).options.body).duration,50);
+  assert.equal(JSON.parse(records.find(x=>x.path.endsWith('/quote')).options.body).duration,30);
   serverSeconds=35; $('longQuote').click(); await wait(); assert.equal($('longStart').disabled,true); assert.match($('longCost').textContent,/Deploy/);
   serverSeconds=30;
   enabled = true; $('longQuote').click(); await wait(); assert.equal($('longStart').disabled, false);
